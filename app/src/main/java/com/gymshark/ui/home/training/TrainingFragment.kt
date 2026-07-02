@@ -74,7 +74,7 @@ class TrainingFragment : BaseFragment<FragmentTrainingBinding>(FragmentTrainingB
                 }
                 launch {
                     trainingVm.draft.collect { draft ->
-                        adapter.submitList(draft.exercises)
+                        adapter.submitExercises(draft.exercises)
                         renderProgress(draft)
                     }
                 }
@@ -86,15 +86,15 @@ class TrainingFragment : BaseFragment<FragmentTrainingBinding>(FragmentTrainingB
         val totalSets = draft.exercises.sumOf { it.sets.size }
         val completedSets = draft.exercises.sumOf { ex -> ex.sets.count { it.isPerformed() } }
         val progress = if (totalSets == 0) 0 else completedSets * 100 / totalSets
-
-        binding.tvProgressMeta.text = "$completedSets/$totalSets sets"
-        binding.progressSets.animateProgressTo(progress)
-        binding.tvProgressTitle.text = when {
-            totalSets == 0 -> "Session progress"
-            completedSets == totalSets -> "All planned sets done"
-            completedSets > 0 -> "Keep the rhythm"
-            else -> "Session progress"
+        val currentSet = when {
+            totalSets == 0 -> 0
+            completedSets >= totalSets -> totalSets
+            else -> completedSets + 1
         }
+
+        binding.tvProgressMeta.text = "Set $currentSet of $totalSets"
+        binding.progressSets.animateProgressTo(progress)
+        binding.tvProgressTitle.text = "Current Block"
     }
 
     private fun applyActionBarInsets() = with(binding) {
@@ -145,8 +145,6 @@ class TrainingFragment : BaseFragment<FragmentTrainingBinding>(FragmentTrainingB
     }
 
     private fun renderRunningState(isRunning: Boolean) = with(binding) {
-        tvTrainingStatus.text = if (isRunning) "Live workout" else "Workout paused"
-
         btnPlayPause.apply {
             if (isRunning) {
                 setImageResource(R.drawable.ic_pause)

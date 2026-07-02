@@ -13,7 +13,6 @@ import com.gymshark.domain.models.TrainingCalendarDay
 import com.gymshark.utils.view.calendarview.adapter.DaysAdapter
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.YearMonth
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
@@ -30,15 +29,16 @@ class CalendarView @JvmOverloads constructor(
     private var trains: List<Train> = emptyList()
     private var plannedDays: Set<DayOfWeek> = emptySet()
     private var selectedDate: LocalDate? = null
-    private var currentMonth: YearMonth = YearMonth.now()
+    private var visibleWeekStart: LocalDate = weekStartFor(LocalDate.now())
 
-    private var isMonthAnimating = false
+    private var isWeekAnimating = false
     private var lastAutoSelectKey: String? = null
     private var pendingAutoSelectToday = false
-    private var pendingMonthRefresh = false
+    private var pendingWeekRefresh = false
 
     private val adapter = DaysAdapter(
         typesProvider = ::typesForDate,
+        hasWorkoutProvider = ::hasScheduledWorkout,
         onClick = { day, types ->
             handleDayClick(day, types)
         },
@@ -63,31 +63,37 @@ class CalendarView @JvmOverloads constructor(
             LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
         binding.daysRecycler.adapter = adapter
         binding.daysRecycler.itemAnimator = null
+        binding.daysRecycler.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) {
+                updateDayTileMetrics()
+            }
+        }
 
         binding.arrowLeft.setOnClickListener {
-            if (isMonthAnimating) return@setOnClickListener
+            if (isWeekAnimating) return@setOnClickListener
             animateArrow(binding.arrowLeft)
-            currentMonth = currentMonth.minusMonths(1)
+            visibleWeekStart = visibleWeekStart.minusWeeks(1)
             lastAutoSelectKey = null
-            updateMonth()
+            updateWeek()
         }
 
         binding.arrowRight.setOnClickListener {
-            if (isMonthAnimating) return@setOnClickListener
+            if (isWeekAnimating) return@setOnClickListener
             animateArrow(binding.arrowRight)
-            currentMonth = currentMonth.plusMonths(1)
+            visibleWeekStart = visibleWeekStart.plusWeeks(1)
             lastAutoSelectKey = null
-            updateMonth()
+            updateWeek()
         }
 
-        updateMonth()
+        updateWeek()
+        binding.daysRecycler.post { updateDayTileMetrics() }
     }
 
     fun setTrains(list: List<Train>) {
         if (trains == list) return
         trains = list
         requestAutoSelectToday()
-        requestMonthRefresh()
+        requestWeekRefresh()
     }
 
     fun setTrainingDays(days: Set<DayOfWeek>) {
@@ -95,7 +101,7 @@ class CalendarView @JvmOverloads constructor(
         plannedDays = days
         adapter.updatePlannedDays(days)
         requestAutoSelectToday()
-        requestMonthRefresh()
+        requestWeekRefresh()
     }
 
     fun setTrainingSlots(slots: List<DaySlot>) {
@@ -103,34 +109,38 @@ class CalendarView @JvmOverloads constructor(
         trainingSlots = slots
         adapter.refreshStyles()
         requestAutoSelectToday()
-        requestMonthRefresh()
+        requestWeekRefresh()
     }
 
     private fun requestAutoSelectToday() {
         pendingAutoSelectToday = true
     }
 
-    private fun requestMonthRefresh() {
-        if (pendingMonthRefresh) return
-        pendingMonthRefresh = true
+    private fun requestWeekRefresh() {
+        if (pendingWeekRefresh) return
+        pendingWeekRefresh = true
 
         post {
-            pendingMonthRefresh = false
-            updateMonth()
+            pendingWeekRefresh = false
+            updateWeek()
         }
     }
 
-    private fun updateMonth() {
+    private fun updateWeek() {
         val locale = Locale.getDefault()
-        val monthName = currentMonth.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
-        binding.monthText.text = monthName.replaceFirstChar { it.titlecase(locale) }
-        binding.yearText.text = currentMonth.year.toString()
+        val visibleWeekEnd = visibleWeekStart.plusDays(WEEK_DAYS - 1L)
+        binding.monthText.text = formatWeekRange(visibleWeekStart, visibleWeekEnd, locale)
+        binding.yearText.text = if (visibleWeekStart.year == visibleWeekEnd.year) {
+            visibleWeekStart.year.toString()
+        } else {
+            "${visibleWeekStart.year}/${visibleWeekEnd.year}"
+        }
 
-        val days = buildMonthDays()
-        val today = LocalDate.now()
-        val isCurrentMonth = today.year == currentMonth.year && today.month == currentMonth.month
+        val days = buildWeekDays()
+        adapter.updateNextWorkoutDate(computeNextWorkoutDate())
+        updateDayTileMetrics()
 
-        isMonthAnimating = true
+        isWeekAnimating = true
 
         binding.daysRecycler.animate().cancel()
         binding.daysRecycler.alpha = 0f
@@ -138,20 +148,26 @@ class CalendarView @JvmOverloads constructor(
         adapter.submitList(days) {
             binding.daysRecycler.post {
                 val layoutManager = binding.daysRecycler.layoutManager as LinearLayoutManager
-
-                if (isCurrentMonth) {
-                    val pos = today.dayOfMonth - 1
-                    layoutManager.scrollToPositionWithOffset(pos, 0)
-                } else {
-                    layoutManager.scrollToPositionWithOffset(0, 0)
-                }
+                layoutManager.scrollToPositionWithOffset(0, 0)
 
                 binding.daysRecycler.animate().cancel()
                 binding.daysRecycler.alpha = 1f
-                isMonthAnimating = false
+                isWeekAnimating = false
                 maybeAutoSelectToday()
             }
         }
+    }
+
+    private fun updateDayTileMetrics() {
+        val availableWidth = binding.daysRecycler.width -
+            binding.daysRecycler.paddingStart -
+            binding.daysRecycler.paddingEnd
+
+        if (availableWidth <= 0) return
+
+        val gap = resources.getDimensionPixelSize(R.dimen.calendar_day_gap)
+        val tileWidth = (availableWidth - gap * (WEEK_DAYS - 1)) / WEEK_DAYS
+        adapter.updateTileMetrics(tileWidth.coerceAtLeast(1), gap)
     }
 
     private fun animateArrow(view: android.view.View) {
@@ -171,11 +187,9 @@ class CalendarView @JvmOverloads constructor(
             .start()
     }
 
-    private fun buildMonthDays(): List<TrainingCalendarDay> {
-        val length = currentMonth.lengthOfMonth()
-
-        return List(length) { index ->
-            val date = currentMonth.atDay(index + 1)
+    private fun buildWeekDays(): List<TrainingCalendarDay> {
+        return List(WEEK_DAYS) { index ->
+            val date = visibleWeekStart.plusDays(index.toLong())
             val train = trains.firstOrNull { it.localDate == date }
             TrainingCalendarDay(date = date, train = train)
         }
@@ -186,16 +200,12 @@ class CalendarView @JvmOverloads constructor(
 
         val today = LocalDate.now()
 
-        if (today.year != currentMonth.year || today.month != currentMonth.month) {
+        if (today.isBefore(visibleWeekStart) || today.isAfter(visibleWeekStart.plusDays(WEEK_DAYS - 1L))) {
             pendingAutoSelectToday = false
             return
         }
 
-        if (trainingSlots.isEmpty()) return
-        if (plannedDays.isEmpty()) return
-
         val types = typesForDate(today)
-        if (types.isEmpty()) return
 
         val key = buildString {
             append(today)
@@ -223,10 +233,14 @@ class CalendarView @JvmOverloads constructor(
     }
 
     private fun animateTodayCell(today: LocalDate, onEnd: (() -> Unit)? = null) {
-        val position = today.dayOfMonth - 1
+        val position = ChronoUnit.DAYS.between(visibleWeekStart, today).toInt()
+        if (position !in 0 until WEEK_DAYS) {
+            onEnd?.invoke()
+            return
+        }
 
         binding.daysRecycler.post {
-            if (isMonthAnimating) return@post
+            if (isWeekAnimating) return@post
 
             val viewHolder =
                 binding.daysRecycler.findViewHolderForAdapterPosition(position) ?: run {
@@ -260,7 +274,23 @@ class CalendarView @JvmOverloads constructor(
         }
     }
 
+    private fun hasScheduledWorkout(date: LocalDate): Boolean {
+        if (!plannedDays.contains(date.dayOfWeek)) return false
+        return scheduledTypesForDate(date).isNotEmpty()
+    }
+
     private fun typesForDate(date: LocalDate): List<String> {
+        if (!plannedDays.contains(date.dayOfWeek)) return emptyList()
+
+        val today = LocalDate.now()
+        val firstPlannedDate = today.with(TemporalAdjusters.nextOrSame(date.dayOfWeek))
+
+        if (date.isBefore(firstPlannedDate)) return emptyList()
+
+        return scheduledTypesForDate(date)
+    }
+
+    private fun scheduledTypesForDate(date: LocalDate): List<String> {
         val dayOfWeek = date.dayOfWeek
 
         val slotsForDay = trainingSlots
@@ -272,11 +302,42 @@ class CalendarView @JvmOverloads constructor(
         val today = LocalDate.now()
         val firstPlannedDate = today.with(TemporalAdjusters.nextOrSame(dayOfWeek))
 
-        if (date.isBefore(firstPlannedDate)) return emptyList()
-
         val weeksBetween = ChronoUnit.WEEKS.between(firstPlannedDate, date)
-        val index = (weeksBetween % slotsForDay.size).toInt()
+        val index = Math.floorMod(weeksBetween.toInt(), slotsForDay.size)
 
         return slotsForDay[index].types
+    }
+
+    private fun computeNextWorkoutDate(): LocalDate? {
+        return (1..NEXT_WORKOUT_LOOKAHEAD_DAYS)
+            .asSequence()
+            .map { LocalDate.now().plusDays(it.toLong()) }
+            .firstOrNull { typesForDate(it).isNotEmpty() }
+    }
+
+    private fun formatWeekRange(
+        start: LocalDate,
+        end: LocalDate,
+        locale: Locale
+    ): String {
+        val startMonth = start.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale)
+            .replaceFirstChar { it.titlecase(locale) }
+        val endMonth = end.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale)
+            .replaceFirstChar { it.titlecase(locale) }
+
+        return if (start.month == end.month) {
+            "$startMonth ${start.dayOfMonth}-${end.dayOfMonth}"
+        } else {
+            "$startMonth ${start.dayOfMonth}-$endMonth ${end.dayOfMonth}"
+        }
+    }
+
+    private companion object {
+        const val WEEK_DAYS = 7
+        const val NEXT_WORKOUT_LOOKAHEAD_DAYS = 56
+
+        fun weekStartFor(date: LocalDate): LocalDate {
+            return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        }
     }
 }

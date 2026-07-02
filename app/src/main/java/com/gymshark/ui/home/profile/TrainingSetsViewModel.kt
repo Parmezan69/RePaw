@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.gymshark.data.exercises.ExercisesCatalog
 import com.gymshark.data.user.UserRepository
 import com.gymshark.domain.models.DaySlot
+import com.gymshark.domain.models.MuscleRegion
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,8 +56,9 @@ class TrainingSetsViewModel(
     )
 
     val categories: StateFlow<List<String>> = flow {
-        emit(catalog.loadCategories().ifEmpty { fallbackCategories })
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, fallbackCategories)
+        val catalogCategories = catalog.loadCategories()
+        emit((catalogCategories.ifEmpty { fallbackCategories } + MuscleRegion.storageNames).distinct())
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, (fallbackCategories + MuscleRegion.storageNames).distinct())
 
     val baseDays: StateFlow<List<DayOfWeek>> =
         userRepository.observePlannedDays()

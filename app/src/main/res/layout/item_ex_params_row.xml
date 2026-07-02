@@ -1,80 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="64dp"
+    android:layout_height="44dp"
     android:layout_marginBottom="8dp"
-    android:background="@drawable/bg_set_row"
+    android:background="@drawable/bg_exercise_sheet_row"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="10dp">
+    android:paddingHorizontal="8dp">
 
     <TextView
         android:id="@+id/tvSetNumber"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        android:background="@drawable/bg_training_step"
+        android:layout_width="48dp"
+        android:layout_height="match_parent"
         android:gravity="center"
         android:text="1"
         android:textColor="@color/textPrimary"
-        android:textSize="14sp"
+        android:textSize="15sp"
         android:textStyle="bold" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etLeft"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="34dp"
         android:layout_marginStart="10dp"
         android:layout_weight="1"
-        android:hint="reps"
-        app:boxBackgroundColor="@color/trainingSurface"
-        app:boxCornerRadiusBottomEnd="16dp"
-        app:boxCornerRadiusBottomStart="16dp"
-        app:boxCornerRadiusTopEnd="16dp"
-        app:boxCornerRadiusTopStart="16dp"
-        app:boxStrokeColor="@color/training_field_stroke"
-        app:hintTextColor="@color/textSecondary">
+        android:background="@drawable/bg_exercise_sheet_input"
+        android:gravity="center"
+        android:inputType="numberDecimal"
+        android:maxLength="5"
+        android:padding="0dp"
+        android:selectAllOnFocus="true"
+        android:textColor="@color/textPrimary"
+        android:textColorHint="@color/textSecondary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etLeft"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:gravity="center"
-            android:inputType="number"
-            android:maxLength="3"
-            android:padding="0dp"
-            android:textColor="@color/textPrimary"
-            android:textColorHint="@color/textSecondary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <com.google.android.material.textfield.TextInputLayout
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etRight"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="34dp"
         android:layout_marginStart="10dp"
         android:layout_weight="1"
-        android:hint="kg"
-        app:boxBackgroundColor="@color/trainingSurface"
-        app:boxCornerRadiusBottomEnd="16dp"
-        app:boxCornerRadiusBottomStart="16dp"
-        app:boxCornerRadiusTopEnd="16dp"
-        app:boxCornerRadiusTopStart="16dp"
-        app:boxStrokeColor="@color/training_field_stroke"
-        app:hintTextColor="@color/textSecondary">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etRight"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:gravity="center"
-            android:inputType="numberDecimal"
-            android:maxLength="5"
-            android:padding="0dp"
-            android:textColor="@color/textPrimary"
-            android:textColorHint="@color/textSecondary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-    </com.google.android.material.textfield.TextInputLayout>
+        android:background="@drawable/bg_exercise_sheet_input"
+        android:gravity="center"
+        android:inputType="number"
+        android:maxLength="3"
+        android:padding="0dp"
+        android:selectAllOnFocus="true"
+        android:textColor="@color/textPrimary"
+        android:textColorHint="@color/textSecondary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
 </LinearLayout>

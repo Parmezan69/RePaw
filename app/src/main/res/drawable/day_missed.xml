@@ -1,0 +1,10 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:endColor="@color/calendarRoseSurface"
+        android:startColor="@color/calendarGraphite" />
+    <stroke
+        android:width="2dp"
+        android:color="@color/calendarRoseMuted" />
+    <corners android:radius="@dimen/radius_16" />
+</shape>

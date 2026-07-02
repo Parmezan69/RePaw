@@ -13,6 +13,7 @@ import com.gymshark.domain.models.CategoryDayRow
 import com.gymshark.domain.models.CategoryStatRow
 import com.gymshark.domain.models.DailyStatsRow
 import com.gymshark.domain.models.ExerciseOneRmRow
+import com.gymshark.domain.models.MuscleRegion
 import com.gymshark.domain.models.MoodRow
 import com.gymshark.domain.models.Train
 import com.gymshark.domain.models.WeeklyVolumeRow
@@ -130,7 +131,8 @@ class TrainingRepositoryImpl(
     override suspend fun getTrainByTypes(types: List<String>): Train? {
         if (types.isEmpty()) return null
 
-        val allExercises = types.flatMap { category ->
+        val exerciseCategories = MuscleRegion.exerciseCategoriesFor(types)
+        val allExercises = exerciseCategories.flatMap { category ->
             exercisesDao.getByCategory(listOf(category))
         }
 

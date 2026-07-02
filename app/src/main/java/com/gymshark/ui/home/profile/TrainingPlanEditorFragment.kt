@@ -16,7 +16,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.gymshark.R
 import com.gymshark.databinding.FragmentTrainingPlanEditorBinding
 import com.gymshark.domain.models.DaySlot
+import com.gymshark.domain.models.MuscleRegion
 import com.gymshark.utils.BaseFragment
+import com.gymshark.utils.view.hapticTick
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
@@ -53,17 +55,42 @@ class TrainingPlanEditorFragment :
         daysList.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         daysList.adapter = daysAdapter
 
-        muscleAdapter = MuscleToggleAdapter { type -> toggleType(type) }
+        muscleAdapter = MuscleToggleAdapter { type ->
+            binding.muscleList.hapticTick()
+            toggleType(type)
+        }
         muscleList.layoutManager = GridLayoutManager(requireContext(), 2)
         muscleList.adapter = muscleAdapter
+
+        muscleMap.onMuscleClick = { type -> toggleType(type) }
     }
 
     private fun setupActions() = with(binding) {
         btnBack.setOnClickListener { findNavController().navigateUp() }
         btnChooseDays.setOnClickListener { openTrainingDaysSettings() }
+        btnSavePlan.setOnClickListener {
+            planVm.commitChanges()
+            it.hapticTick()
+        }
+        btnModelFront.setOnClickListener {
+            muscleMap.showFront()
+            renderModelViewToggle(ModelView.Front)
+            it.hapticTick()
+        }
+        btnModelBack.setOnClickListener {
+            muscleMap.showBack()
+            renderModelViewToggle(ModelView.Back)
+            it.hapticTick()
+        }
+        btnModelReset.setOnClickListener {
+            muscleMap.resetCamera()
+            renderModelViewToggle(ModelView.Front)
+            it.hapticTick()
+        }
         btnClearDay.setOnClickListener {
             activeSlot()?.let { slot -> planVm.clearSlot(slot.id) }
         }
+        renderModelViewToggle(ModelView.Front)
     }
 
     private fun observeState() {
@@ -150,20 +177,37 @@ class TrainingPlanEditorFragment :
         tvActiveDay.text = day?.getDisplayName(TextStyle.FULL, locale) ?: "Training day"
         tvActiveSummary.text = when (assignedTypes.size) {
             0 -> "No focus selected"
-            1 -> assignedTypes.first()
-            else -> assignedTypes.joinToString()
+            1 -> MuscleRegion.displayNameFor(assignedTypes.first())
+            else -> assignedTypes.joinToString { MuscleRegion.displayNameFor(it) }
         }
         btnClearDay.alpha = if (assignedTypes.isEmpty()) 0.45f else 1f
         renderAssignedTypes(assignedTypes)
     }
 
-    private fun renderAssignedTypes(types: List<String>) = with(binding.assignedTypesContainer) {
+    private fun renderAssignedTypes(types: List<String>) {
+        renderTypeChips(
+            container = binding.assignedTypesContainer,
+            types = types,
+            emptyText = "Tap the 3D model below to build this day."
+        )
+        renderTypeChips(
+            container = binding.selectedMusclesContainer,
+            types = types,
+            emptyText = "No muscles selected for this day."
+        )
+    }
+
+    private fun renderTypeChips(
+        container: LinearLayout,
+        types: List<String>,
+        emptyText: String
+    ) = with(container) {
         removeAllViews()
 
         if (types.isEmpty()) {
             addView(
                 TextView(requireContext()).apply {
-                    text = "Tap focus areas below to build this day."
+                    text = emptyText
                     setTextColor(ContextCompat.getColor(context, R.color.textSecondary))
                     textSize = 13f
                     gravity = android.view.Gravity.CENTER_VERTICAL
@@ -179,7 +223,7 @@ class TrainingPlanEditorFragment :
         types.forEach { type ->
             addView(
                 TextView(requireContext()).apply {
-                    text = "$type  x"
+                    text = "${MuscleRegion.displayNameFor(type)}  x"
                     setTextColor(ContextCompat.getColor(context, R.color.textPrimary))
                     textSize = 12f
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
@@ -200,8 +244,17 @@ class TrainingPlanEditorFragment :
 
     private fun renderMuscles() {
         val selectedTypes = activeSlot()?.types.orEmpty().toSet()
+        val fallbackCategories = currentCategories.filterNot { MuscleSelector3DView.isMappedMuscle(it) }
+
+        binding.muscleMap.setAvailableMuscles(currentCategories)
+        binding.muscleMap.setSelectedMuscles(selectedTypes)
+        binding.tvFallbackMusclesLabel.visibility =
+            if (fallbackCategories.isEmpty()) View.GONE else View.VISIBLE
+        binding.muscleList.visibility =
+            if (fallbackCategories.isEmpty()) View.GONE else View.VISIBLE
+
         muscleAdapter.submitList(
-            currentCategories.map { type ->
+            fallbackCategories.map { type ->
                 MuscleToggleChip(name = type, selected = type in selectedTypes)
             }
         )
@@ -250,6 +303,31 @@ class TrainingPlanEditorFragment :
         super.onDestroyView()
     }
 
+    private fun renderModelViewToggle(selected: ModelView) = with(binding) {
+        renderSegment(btnModelFront, selected == ModelView.Front)
+        renderSegment(btnModelBack, selected == ModelView.Back)
+        renderSegment(btnModelReset, selected == ModelView.Reset)
+    }
+
+    private fun renderSegment(view: TextView, selected: Boolean) {
+        view.background = ContextCompat.getDrawable(
+            view.context,
+            if (selected) R.drawable.bg_profile_settings_tab_selected else R.drawable.bg_profile_settings_tab
+        )
+        view.setTextColor(
+            ContextCompat.getColor(
+                view.context,
+                if (selected) R.color.trainingAction else R.color.textSecondary
+            )
+        )
+    }
+
     private fun Int.dp(): Int =
         (this * resources.displayMetrics.density).toInt()
+
+    private enum class ModelView {
+        Front,
+        Back,
+        Reset
+    }
 }

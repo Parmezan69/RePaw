@@ -8,9 +8,9 @@
     <dimen name="radius_16">16dp</dimen>
     <dimen name="radius_24">24dp</dimen>
 
-    <dimen name="calendar_day_w">66dp</dimen>
-    <dimen name="calendar_day_h">86dp</dimen>
-    <dimen name="calendar_day_gap">8dp</dimen>
+    <dimen name="calendar_day_w">46dp</dimen>
+    <dimen name="calendar_day_h">72dp</dimen>
+    <dimen name="calendar_day_gap">4dp</dimen>
 
     <dimen name="radius_card">20dp</dimen>
 

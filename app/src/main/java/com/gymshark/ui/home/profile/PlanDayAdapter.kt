@@ -1,10 +1,13 @@
 package com.gymshark.ui.home.profile
 
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.gymshark.R
 import com.gymshark.databinding.ItemPlanDayChipBinding
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -30,13 +33,44 @@ class PlanDayAdapter(
     inner class DayVH(private val b: ItemPlanDayChipBinding) : RecyclerView.ViewHolder(b.root) {
         fun bind(item: PlanDayChip) = with(b) {
             val locale = Locale.getDefault()
+            val context = root.context
+            val isFilled = item.assignedCount > 0
             tvDayName.text = item.day.getDisplayName(TextStyle.SHORT, locale).uppercase(locale)
             tvCount.text = when (item.assignedCount) {
-                0 -> "No focus"
+                0 -> "Empty"
                 1 -> "1 focus"
                 else -> "${item.assignedCount} focuses"
             }
             root.isSelected = item.selected
+            tvDayName.setTextColor(
+                ContextCompat.getColor(
+                    context,
+                    if (item.selected) R.color.trainingAction else R.color.textPrimary
+                )
+            )
+            tvCount.setTextColor(
+                ContextCompat.getColor(
+                    context,
+                    when {
+                        item.selected -> R.color.trainingAction
+                        isFilled -> R.color.trainingStatus
+                        else -> R.color.textSecondary
+                    }
+                )
+            )
+            statusDot.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(
+                    ContextCompat.getColor(
+                        context,
+                        when {
+                            item.selected -> R.color.trainingAction
+                            isFilled -> R.color.trainingStatus
+                            else -> R.color.trainingOutline
+                        }
+                    )
+                )
+            }
             root.setOnClickListener { onDayClick(item.day) }
         }
     }

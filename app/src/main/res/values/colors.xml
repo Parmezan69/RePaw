@@ -44,6 +44,17 @@
     <color name="trainingAccentDark">#075985</color>
     <color name="trainingProgress">#34D399</color>
     <color name="trainingProgressDark">#047857</color>
+    <color name="calendarGraphite">#171A22</color>
+    <color name="calendarGraphiteSoft">#10131A</color>
+    <color name="calendarGraphiteRaised">#20242E</color>
+    <color name="calendarGraphiteStroke">#303644</color>
+    <color name="calendarOrange">#FF8A3D</color>
+    <color name="calendarOrangeDark">#9A4217</color>
+    <color name="calendarOrangeSurface">#3A2117</color>
+    <color name="calendarCyanMuted">#4EA8DE</color>
+    <color name="calendarCyanSurface">#142938</color>
+    <color name="calendarRoseMuted">#D65A6A</color>
+    <color name="calendarRoseSurface">#321B24</color>
     <color name="bottom_nav_haze">#4D1A1824</color>
     <color name="bottom_nav_haze_stroke">#402A2738</color>
     <color name="profile_glass">#A61A1824</color>

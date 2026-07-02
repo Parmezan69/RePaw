@@ -11,7 +11,15 @@
         <action
             android:id="@+id/action_prepareFragment_to_trainingFragment"
             app:destination="@id/trainingFragment" />
+        <action
+            android:id="@+id/action_prepareFragment_to_warmupTimerFragment"
+            app:destination="@id/warmupTimerFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/warmupTimerFragment"
+        android:name="com.gymshark.ui.home.training.WarmupTimerFragment"
+        android:label="WarmupTimerFragment" />
 
     <fragment
         android:id="@+id/trainingFragment"

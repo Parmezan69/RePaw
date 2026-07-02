@@ -23,6 +23,7 @@ import java.util.Locale
 
 class DaysAdapter(
     private val typesProvider: (LocalDate) -> List<String>,
+    private val hasWorkoutProvider: (LocalDate) -> Boolean,
     private val onClick: (TrainingCalendarDay, List<String>) -> Unit,
     private val onTrainingDropped: (sourceDate: LocalDate, targetDate: LocalDate) -> Unit
 ) : ListAdapter<TrainingCalendarDay, DaysAdapter.DayVH>(DiffCallback()) {
@@ -31,9 +32,21 @@ class DaysAdapter(
         private set
 
     private var selectedDate: LocalDate? = null
+    private var nextWorkoutDate: LocalDate? = null
+    private var itemWidthPx: Int = 0
+    private var itemGapPx: Int = 0
 
     private val today: LocalDate
         get() = LocalDate.now()
+
+    fun updateTileMetrics(widthPx: Int, gapPx: Int) {
+        if (itemWidthPx == widthPx && itemGapPx == gapPx) return
+        itemWidthPx = widthPx
+        itemGapPx = gapPx
+        if (currentList.isNotEmpty()) {
+            notifyItemRangeChanged(0, currentList.size, PAYLOAD_STYLE_ONLY)
+        }
+    }
 
     fun updatePlannedDays(days: Set<DayOfWeek>) {
         if (plannedDays == days) return
@@ -46,6 +59,18 @@ class DaysAdapter(
             val isPlannedNow = plannedDays.contains(item.date.dayOfWeek)
 
             if (wasPlanned != isPlannedNow) {
+                notifyItemChanged(index, PAYLOAD_STYLE_ONLY)
+            }
+        }
+    }
+
+    fun updateNextWorkoutDate(date: LocalDate?) {
+        if (nextWorkoutDate == date) return
+        val oldDate = nextWorkoutDate
+        nextWorkoutDate = date
+
+        currentList.forEachIndexed { index, item ->
+            if (item.date == oldDate || item.date == nextWorkoutDate) {
                 notifyItemChanged(index, PAYLOAD_STYLE_ONLY)
             }
         }
@@ -98,6 +123,7 @@ class DaysAdapter(
             val locale = Locale.getDefault()
             val date = item.date
             val typesForDay = typesProvider(date)
+            applyTileLayout()
 
             if (fullBind) {
                 binding.dayNumber.text = date.dayOfMonth.toString()
@@ -158,49 +184,111 @@ class DaysAdapter(
             applyVisualState(item, typesForDay)
         }
 
+        private fun applyTileLayout() {
+            if (itemWidthPx <= 0) return
+
+            val params = binding.root.layoutParams as? ViewGroup.MarginLayoutParams
+                ?: return
+            val isLast = bindingAdapterPosition == itemCount - 1
+
+            if (params.width == itemWidthPx &&
+                params.marginEnd == if (isLast) 0 else itemGapPx
+            ) {
+                return
+            }
+
+            params.width = itemWidthPx
+            params.marginEnd = if (isLast) 0 else itemGapPx
+            binding.root.layoutParams = params
+        }
+
         private fun applyVisualState(item: TrainingCalendarDay, typesForDay: List<String>) {
             val date = item.date
-            val isToday = date == today
-            val hasCompletedTrain = item.train != null
-            val isPlanned = plannedDays.contains(date.dayOfWeek)
-            val hasPlannedTrain = isPlanned && typesForDay.isNotEmpty()
+            val state = resolveDayState(item, typesForDay)
+
             binding.root.foreground = if (date == selectedDate) {
                 ContextCompat.getDrawable(binding.root.context, R.drawable.day_selected_foreground)
             } else {
                 null
             }
 
-            when {
-                isToday && (hasCompletedTrain || hasPlannedTrain) -> applyTodayWithTraining()
-                isToday -> applyToday()
-                hasCompletedTrain -> applyCompleted()
-                hasPlannedTrain -> applyPlanned()
-                else -> applyDefault()
+            when (state) {
+                DayState.SELECTED_TODAY -> applySelectedToday()
+                DayState.SELECTED -> applySelected()
+                DayState.TODAY -> applyToday()
+                DayState.COMPLETED -> applyCompleted()
+                DayState.MISSED -> applyMissed()
+                DayState.NEXT_WORKOUT -> applyNextWorkout()
+                DayState.UPCOMING_WORKOUT -> applyUpcoming()
+                DayState.REST -> applyDefault()
             }
+        }
+
+        private fun resolveDayState(
+            item: TrainingCalendarDay,
+            typesForDay: List<String>
+        ): DayState {
+            val date = item.date
+            val isSelected = date == selectedDate
+            val isToday = date == today
+            val hasCompletedTrain = item.train != null
+            val hasUpcomingWorkout = !date.isBefore(today) && typesForDay.isNotEmpty()
+            val isMissedWorkout = date.isBefore(today) &&
+                !hasCompletedTrain &&
+                hasWorkoutProvider(date)
+
+            return when {
+                isSelected && isToday -> DayState.SELECTED_TODAY
+                isSelected -> DayState.SELECTED
+                isToday -> DayState.TODAY
+                date.isBefore(today) && hasCompletedTrain -> DayState.COMPLETED
+                isMissedWorkout -> DayState.MISSED
+                date == nextWorkoutDate -> DayState.NEXT_WORKOUT
+                hasUpcomingWorkout -> DayState.UPCOMING_WORKOUT
+                else -> DayState.REST
+            }
+        }
+
+        private fun applySelectedToday() {
+            binding.root.setBackgroundResource(R.drawable.day_selected_today)
+            binding.dayNumber.setTextColor(getColor(R.color.trainingOnAction))
+            binding.dayName.setTextColor(getColor(R.color.trainingOnAction))
+        }
+
+        private fun applySelected() {
+            binding.root.setBackgroundResource(R.drawable.day_selected)
+            binding.dayNumber.setTextColor(getColor(R.color.trainingOnAction))
+            binding.dayName.setTextColor(getColor(R.color.trainingOnAction))
         }
 
         private fun applyToday() {
             binding.root.setBackgroundResource(R.drawable.day_today)
-            binding.dayNumber.setTextColor(getColor(R.color.trainingOnAction))
-            binding.dayName.setTextColor(getColor(R.color.trainingOnAction))
-        }
-
-        private fun applyTodayWithTraining() {
-            binding.root.setBackgroundResource(R.drawable.day_today_planned)
-            binding.dayNumber.setTextColor(getColor(R.color.trainingOnAction))
-            binding.dayName.setTextColor(getColor(R.color.trainingOnAction))
+            binding.dayNumber.setTextColor(getColor(R.color.text_primary))
+            binding.dayName.setTextColor(getColor(R.color.calendarOrange))
         }
 
         private fun applyCompleted() {
             binding.root.setBackgroundResource(R.drawable.day_completed)
             binding.dayNumber.setTextColor(getColor(R.color.text_primary))
-            binding.dayName.setTextColor(getColor(R.color.text_primary))
+            binding.dayName.setTextColor(getColor(R.color.trainingAction))
         }
 
-        private fun applyPlanned() {
+        private fun applyNextWorkout() {
+            binding.root.setBackgroundResource(R.drawable.day_next_workout)
+            binding.dayNumber.setTextColor(getColor(R.color.text_primary))
+            binding.dayName.setTextColor(getColor(R.color.trainingAction))
+        }
+
+        private fun applyUpcoming() {
             binding.root.setBackgroundResource(R.drawable.day_planned)
             binding.dayNumber.setTextColor(getColor(R.color.text_primary))
-            binding.dayName.setTextColor(getColor(R.color.text_secondary))
+            binding.dayName.setTextColor(getColor(R.color.calendarCyanMuted))
+        }
+
+        private fun applyMissed() {
+            binding.root.setBackgroundResource(R.drawable.day_missed)
+            binding.dayNumber.setTextColor(getColor(R.color.text_primary))
+            binding.dayName.setTextColor(getColor(R.color.calendarRoseMuted))
         }
 
         private fun applyDefault() {
@@ -299,6 +387,17 @@ class DaysAdapter(
     private data class CalendarDragPayload(
         val sourceDate: LocalDate
     )
+
+    private enum class DayState {
+        SELECTED_TODAY,
+        SELECTED,
+        TODAY,
+        COMPLETED,
+        MISSED,
+        NEXT_WORKOUT,
+        UPCOMING_WORKOUT,
+        REST
+    }
 
     private class TrainingOutlineShadow(
         private val sourceView: View

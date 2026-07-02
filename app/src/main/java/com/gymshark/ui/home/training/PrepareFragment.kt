@@ -2,13 +2,13 @@ package com.gymshark.ui.home.training
 
 import android.os.Bundle
 import android.view.View
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.gymshark.R
 import com.gymshark.databinding.FragmentPrepareTrainBinding
-import com.gymshark.ui.home.training.drafts.isPerformed
 import com.gymshark.utils.BaseFragment
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
@@ -20,7 +20,6 @@ class PrepareFragment : BaseFragment<FragmentPrepareTrainBinding>(FragmentPrepar
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        setupSteps()
         playIntro()
 
         binding.btnBack.setOnClickListener {
@@ -28,7 +27,16 @@ class PrepareFragment : BaseFragment<FragmentPrepareTrainBinding>(FragmentPrepar
             findNavController().navigateUp()
         }
 
-        binding.btnStartTrain.setOnClickListener {
+        binding.btnMore.setOnClickListener {
+            it.pressPulse()
+        }
+
+        binding.btnWarmupTimer.setOnClickListener {
+            it.pressPulse()
+            findNavController().navigate(R.id.action_prepareFragment_to_warmupTimerFragment)
+        }
+
+        binding.btnStartWorkout.setOnClickListener {
             it.pressPulse()
             statVm.start()
             findNavController().navigate(R.id.trainingFragment)
@@ -36,32 +44,61 @@ class PrepareFragment : BaseFragment<FragmentPrepareTrainBinding>(FragmentPrepar
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                trainingVm.draft.collect { draft ->
-                    binding.tvExerciseCount.text = draft.exercises.size.toString()
-                    binding.tvSetCount.text = draft.exercises.sumOf { it.sets.size }.toString()
-                    val hasPerformedSets = draft.exercises.any { ex -> ex.sets.any { it.isPerformed() } }
-                    binding.tvReadiness.text = if (hasPerformedSets) "4" else "3"
+                launch {
+                    trainingVm.draft.collect { draft ->
+                        binding.tvExerciseCount.text = draft.exercises.size.toString()
+                        binding.tvSetCount.text = draft.exercises.sumOf { it.sets.size }.toString()
+                        binding.tvMinutesCount.text = "55"
+                    }
+                }
+                launch {
+                    statVm.isWarmupCompleted.collect { completed ->
+                        renderWarmupState(completed)
+                    }
                 }
             }
         }
     }
 
-    private fun setupSteps() = with(binding) {
-        stepPlan.tvStepNumber.text = "1"
-        stepPlan.tvStepTitle.text = "Plan"
-        stepPlan.tvStepSubtitle.text = "Suggested exercises are already loaded from today."
+    private fun renderWarmupState(completed: Boolean) = with(binding) {
+        val primary = ContextCompat.getColor(requireContext(), R.color.textPrimary)
+        val secondary = ContextCompat.getColor(requireContext(), R.color.textSecondary)
+        val disabled = ContextCompat.getColor(requireContext(), R.color.textDisabled)
+        val action = ContextCompat.getColor(requireContext(), R.color.trainingAction)
 
-        stepWarmup.tvStepNumber.text = "2"
-        stepWarmup.tvStepTitle.text = "Warm up"
-        stepWarmup.tvStepSubtitle.text = "Prepare joints and first working weights."
+        if (completed) {
+            iconWarmup.setBackgroundResource(R.drawable.bg_prepare_step_done)
+            tvWarmupTitle.setTextColor(primary)
+            tvWarmupCtaText.text = "Review Warm-up Timer"
+            lineFuture.setBackgroundColor(action)
 
-        stepExecute.tvStepNumber.text = "3"
-        stepExecute.tvStepTitle.text = "Execute"
-        stepExecute.tvStepSubtitle.text = "Track sets, weights and reps without leaving the flow."
+            iconExecute.setBackgroundResource(R.drawable.bg_prepare_step_active)
+            ivExecute.alpha = 1f
+            tvExecuteTitle.setTextColor(primary)
+            tvExecuteSubtitle.setTextColor(secondary)
+        } else {
+            iconWarmup.setBackgroundResource(R.drawable.bg_prepare_step_active)
+            tvWarmupTitle.setTextColor(action)
+            tvWarmupCtaText.text = "Launch Warm-up Timer"
+            lineFuture.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.trainingOutline))
+
+            iconExecute.setBackgroundResource(R.drawable.bg_prepare_step_disabled)
+            ivExecute.alpha = 0.55f
+            tvExecuteTitle.setTextColor(disabled)
+            tvExecuteSubtitle.setTextColor(disabled)
+        }
     }
 
     private fun playIntro() = with(binding) {
-        listOf(btnBack, tvKicker, tvTitle, tvSubtitle, cardOverview, stepper, btnStartTrain)
+        listOf(
+            btnBack,
+            btnMore,
+            tvTitle,
+            tvSubtitle,
+            statsRow,
+            timeline,
+            btnStartWorkout
+        )
             .forEachIndexed { index, target ->
                 target.alpha = 0f
                 target.translationY = 24f

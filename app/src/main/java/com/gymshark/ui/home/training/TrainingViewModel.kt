@@ -9,6 +9,7 @@ import com.gymshark.data.exercises.ExerciseRepository
 import com.gymshark.data.training.TrainingRepository
 import com.gymshark.data.user.UserRepository
 import com.gymshark.domain.models.DaySlot
+import com.gymshark.domain.models.MuscleRegion
 import com.gymshark.domain.models.Train
 import com.gymshark.ui.home.training.drafts.ExerciseDraft
 import com.gymshark.ui.home.training.drafts.SetEntry
@@ -247,8 +248,13 @@ class TrainingViewModel(
 
     fun loadSuggestedExercises(category: List<String>) {
         viewModelScope.launch {
+            val exerciseCategories = MuscleRegion.exerciseCategoriesFor(category)
+            if (exerciseCategories.isEmpty()) {
+                _suggestedExercisesFlow.value = emptyList()
+                return@launch
+            }
             runCatching {
-                exerciseRepository.getByCategory(category)
+                exerciseRepository.getByCategory(exerciseCategories)
             }.onSuccess {
                 _suggestedExercisesFlow.value = it
             }.onFailure {

@@ -10,7 +10,6 @@ import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import androidx.core.view.isEmpty
@@ -66,6 +65,7 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
         val ex = trainingVm.getExerciseDraft(exerciseId)
 
         binding.tvTitle.text = ex?.title ?: "Exercise"
+        binding.tvCategory.text = ex?.baseCategory.orEmpty().ifBlank { "Training" }
         playIntro()
 
         val sets = ex?.sets.orEmpty()
@@ -129,9 +129,9 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
         repeat(binding.rowsContainer.childCount) { i ->
             val row = binding.rowsContainer.getChildAt(i)
 
-            val repsRaw = row.findViewById<TextInputEditText>(R.id.etLeft)
+            val weightRaw = row.findViewById<TextInputEditText>(R.id.etLeft)
                 ?.text?.toString().orEmpty()
-            val weightRaw = row.findViewById<TextInputEditText>(R.id.etRight)
+            val repsRaw = row.findViewById<TextInputEditText>(R.id.etRight)
                 ?.text?.toString().orEmpty()
 
             val reps = repsRaw.filter { it.isDigit() }.toIntOrNull()
@@ -154,8 +154,8 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
 
     private fun addRowWithValues(set: SetEntry) {
         val row = layoutInflater.inflate(R.layout.item_ex_params_row, binding.rowsContainer, false)
-        row.findViewById<TextInputEditText>(R.id.etLeft)?.setText(set.reps?.toString().orEmpty())
-        row.findViewById<TextInputEditText>(R.id.etRight)?.setText(formatWeight(set.weight))
+        row.findViewById<TextInputEditText>(R.id.etLeft)?.setText(formatWeight(set.weight))
+        row.findViewById<TextInputEditText>(R.id.etRight)?.setText(set.reps?.toString().orEmpty())
         binding.rowsContainer.addView(row)
         configureRow(row, binding.rowsContainer.childCount)
         animateRowIn(row)
@@ -190,6 +190,7 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 updateSummary()
+                updateRowStates()
             }
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         }
@@ -207,12 +208,34 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
 
     private fun updateSummary() {
         val sets = collectSets()
-        val totalReps = sets.sumOf { it.reps ?: 0 }
-        val topWeight = sets.mapNotNull { it.weight }.maxOrNull()
+        val validSets = sets.filter { (it.reps ?: 0) > 0 && (it.weight ?: 0f) > 0f }
+        val volume = validSets.sumOf { set ->
+            ((set.weight ?: 0f) * (set.reps ?: 0)).toDouble()
+        }
+        val estimatedOneRm = validSets.maxOfOrNull { set ->
+            val reps = set.reps ?: 0
+            val weight = set.weight ?: 0f
+            weight * (1f + reps / 30f)
+        }
 
-        binding.tvSetCount.text = binding.rowsContainer.childCount.toString()
-        binding.tvTotalReps.text = totalReps.toString()
-        binding.tvTopWeight.text = formatWeight(topWeight).ifBlank { "-" }
+        binding.tvEstimatedOneRm.text = estimatedOneRm?.let { "${formatWeight(it)} kg" } ?: "-"
+        binding.tvVolume.text = if (volume > 0.0) "${formatWhole(volume)} kg" else "-"
+        updateRowStates()
+    }
+
+    private fun updateRowStates() {
+        val sets = collectSets()
+        val activeIndex = sets.indexOfFirst { (it.reps ?: 0) <= 0 }.let { if (it == -1) -1 else it }
+        repeat(binding.rowsContainer.childCount) { index ->
+            val row = binding.rowsContainer.getChildAt(index)
+            row.setBackgroundResource(
+                if (index == activeIndex) {
+                    R.drawable.bg_exercise_sheet_row_active
+                } else {
+                    R.drawable.bg_exercise_sheet_row
+                }
+            )
+        }
     }
 
     private fun formatWeight(value: Float?): String {
@@ -220,8 +243,11 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
         return if (weight % 1f == 0f) weight.toInt().toString() else "%.1f".format(weight)
     }
 
+    private fun formatWhole(value: Double): String =
+        if (value % 1.0 == 0.0) value.toInt().toString() else "%.1f".format(value)
+
     private fun playIntro() = with(binding) {
-        listOf(tvKicker, tvTitle, summaryRow, tableHeader, rowsContainer, btnPlus, btnDone)
+        listOf(tvTitle, tvCategory, summaryRow, tableHeader, rowsContainer, btnPlus, btnDone)
             .forEachIndexed { index, target ->
                 target.alpha = 0f
                 target.translationY = 18f
