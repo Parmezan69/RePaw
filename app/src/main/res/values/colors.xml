@@ -3,81 +3,81 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="chip_bg">#F4F1FA</color>
-    <color name="chip_selected">#6E5ACD</color>
-    <color name="chip_text">#1C1B1F</color>
+    <color name="chip_bg">#EAF6F1</color>
+    <color name="chip_selected">#009C8A</color>
+    <color name="chip_text">#10201C</color>
 
 
-    <color name="bgMain">#0F0E17</color>
-    <color name="surfaceCard">#1A1824</color>
-    <color name="surfaceElevated">#211F2D</color>
+    <color name="bgMain">#F3FBF8</color>
+    <color name="surfaceCard">#FFFFFF</color>
+    <color name="surfaceElevated">#EAF6F1</color>
 
     <color name="primaryPurple">#8B5CF6</color>
     <color name="primaryPurpleGlow">#A78BFA</color>
 
-    <color name="textPrimary">#F4F4F5</color>
-    <color name="textSecondary">#B8B5C6</color>
-    <color name="textDisabled">#66FFFFFF</color>
+    <color name="textPrimary">#10201C</color>
+    <color name="textSecondary">#60756E</color>
+    <color name="textDisabled">#99A9A4</color>
 
-    <color name="strokeSubtle">#2A2738</color>
-    <color name="chartGrid">#3A3648</color>
-    <color name="chartBlue">#4CC9F0</color>
-    <color name="chartGreen">#22C55E</color>
-    <color name="chartAmber">#FBBF24</color>
-    <color name="chartRose">#FB7185</color>
-    <color name="chartViolet">#A78BFA</color>
-    <color name="chartTeal">#2DD4BF</color>
-    <color name="chartLime">#A3E635</color>
-    <color name="chartPeak">#FF6B6B</color>
-    <color name="trainingAction">#38BDF8</color>
-    <color name="trainingActionDark">#075985</color>
-    <color name="trainingActionSurface">#123044</color>
-    <color name="trainingOnAction">#04131D</color>
-    <color name="trainingStatus">#34D399</color>
-    <color name="trainingStatusDark">#047857</color>
-    <color name="trainingStatusSurface">#12382D</color>
-    <color name="trainingWarmup">#F59E0B</color>
-    <color name="trainingSurface">#181A25</color>
-    <color name="trainingSurfaceRaised">#202332</color>
-    <color name="trainingOutline">#334155</color>
-    <color name="trainingAccent">#38BDF8</color>
-    <color name="trainingAccentDark">#075985</color>
-    <color name="trainingProgress">#34D399</color>
-    <color name="trainingProgressDark">#047857</color>
-    <color name="calendarGraphite">#171A22</color>
-    <color name="calendarGraphiteSoft">#10131A</color>
-    <color name="calendarGraphiteRaised">#20242E</color>
-    <color name="calendarGraphiteStroke">#303644</color>
-    <color name="calendarOrange">#FF8A3D</color>
-    <color name="calendarOrangeDark">#9A4217</color>
-    <color name="calendarOrangeSurface">#3A2117</color>
-    <color name="calendarCyanMuted">#4EA8DE</color>
-    <color name="calendarCyanSurface">#142938</color>
-    <color name="calendarRoseMuted">#D65A6A</color>
-    <color name="calendarRoseSurface">#321B24</color>
-    <color name="bottom_nav_haze">#4D1A1824</color>
-    <color name="bottom_nav_haze_stroke">#402A2738</color>
-    <color name="profile_glass">#A61A1824</color>
-    <color name="profile_glass_soft">#66211F2D</color>
-    <color name="profile_glass_stroke">#38FFFFFF</color>
-    <color name="profile_accent_glow">#3338BDF8</color>
-    <color name="profile_status_glow">#3034D399</color>
-    <color name="profile_sheet_panel">#221F2D</color>
-    <color name="profile_sheet_panel_soft">#191724</color>
-    <color name="profile_sheet_divider">#2F2B3D</color>
-    <color name="md_theme_background">#0F0F17</color>
-    <color name="md_theme_surface">#171726</color>
-    <color name="md_theme_surfaceContainer">#1E1E30</color>
+    <color name="strokeSubtle">#BFD8D0</color>
+    <color name="chartGrid">#D1E6DF</color>
+    <color name="chartBlue">#2C83C5</color>
+    <color name="chartGreen">#22A06B</color>
+    <color name="chartAmber">#D89120</color>
+    <color name="chartRose">#D94C5C</color>
+    <color name="chartViolet">#7A6FD1</color>
+    <color name="chartTeal">#009C8A</color>
+    <color name="chartLime">#86B93B</color>
+    <color name="chartPeak">#D94C5C</color>
+    <color name="trainingAction">#009C8A</color>
+    <color name="trainingActionDark">#006B5F</color>
+    <color name="trainingActionSurface">#D5F3EE</color>
+    <color name="trainingOnAction">#FFFFFF</color>
+    <color name="trainingStatus">#22A06B</color>
+    <color name="trainingStatusDark">#13794D</color>
+    <color name="trainingStatusSurface">#DDF6EA</color>
+    <color name="trainingWarmup">#D89120</color>
+    <color name="trainingSurface">#EAF6F1</color>
+    <color name="trainingSurfaceRaised">#FFFFFF</color>
+    <color name="trainingOutline">#BFD8D0</color>
+    <color name="trainingAccent">#009C8A</color>
+    <color name="trainingAccentDark">#006B5F</color>
+    <color name="trainingProgress">#22A06B</color>
+    <color name="trainingProgressDark">#13794D</color>
+    <color name="calendarGraphite">#FFFFFF</color>
+    <color name="calendarGraphiteSoft">#F3FBF8</color>
+    <color name="calendarGraphiteRaised">#EAF6F1</color>
+    <color name="calendarGraphiteStroke">#BFD8D0</color>
+    <color name="calendarOrange">#D89120</color>
+    <color name="calendarOrangeDark">#A8660D</color>
+    <color name="calendarOrangeSurface">#FFF2D7</color>
+    <color name="calendarCyanMuted">#009C8A</color>
+    <color name="calendarCyanSurface">#D5F3EE</color>
+    <color name="calendarRoseMuted">#D94C5C</color>
+    <color name="calendarRoseSurface">#FCE4E8</color>
+    <color name="bottom_nav_haze">#DFFFFFFF</color>
+    <color name="bottom_nav_haze_stroke">#80BFD8D0</color>
+    <color name="profile_glass">#CCFFFFFF</color>
+    <color name="profile_glass_soft">#99EAF6F1</color>
+    <color name="profile_glass_stroke">#80BFD8D0</color>
+    <color name="profile_accent_glow">#33009C8A</color>
+    <color name="profile_status_glow">#3322A06B</color>
+    <color name="profile_sheet_panel">#FFFFFF</color>
+    <color name="profile_sheet_panel_soft">#EAF6F1</color>
+    <color name="profile_sheet_divider">#BFD8D0</color>
+    <color name="md_theme_background">#F3FBF8</color>
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_surfaceContainer">#EAF6F1</color>
 
-    <color name="md_theme_primary">#38BDF8</color>
+    <color name="md_theme_primary">#009C8A</color>
     <color name="md_theme_onPrimary">#FFFFFF</color>
 
-    <color name="md_theme_onBackground">#F2F2F7</color>
-    <color name="md_theme_onSurface">#E6E6FA</color>
+    <color name="md_theme_onBackground">#10201C</color>
+    <color name="md_theme_onSurface">#10201C</color>
 
-    <color name="bg_primary">#0F0D17</color>
-    <color name="bg_surface">#161425</color>
-    <color name="bg_surface_2">#1D1A2E</color>
+    <color name="bg_primary">#F3FBF8</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="bg_surface_2">#EAF6F1</color>
 
     <color name="accent_700">#6A00F4</color>
     <color name="accent_500">#9A3BFF</color>
@@ -85,8 +85,8 @@
     <color name="emerald_700">#008F5A</color>
     <color name="emerald_500">#00C878</color>
 
-    <color name="text_primary">#F1F0FF</color>
-    <color name="text_secondary">#A8A3C7</color>
+    <color name="text_primary">#10201C</color>
+    <color name="text_secondary">#60756E</color>
 
     <color name="danger">#FF5A6A</color>
 

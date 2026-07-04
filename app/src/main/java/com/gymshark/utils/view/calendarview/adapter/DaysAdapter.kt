@@ -263,38 +263,38 @@ class DaysAdapter(
 
         private fun applyToday() {
             binding.root.setBackgroundResource(R.drawable.day_today)
-            binding.dayNumber.setTextColor(getColor(R.color.text_primary))
-            binding.dayName.setTextColor(getColor(R.color.calendarOrange))
+            binding.dayNumber.setTextColor(getColor(R.color.textPrimary))
+            binding.dayName.setTextColor(getColor(R.color.trainingAction))
         }
 
         private fun applyCompleted() {
             binding.root.setBackgroundResource(R.drawable.day_completed)
-            binding.dayNumber.setTextColor(getColor(R.color.text_primary))
-            binding.dayName.setTextColor(getColor(R.color.trainingAction))
+            binding.dayNumber.setTextColor(getColor(R.color.textPrimary))
+            binding.dayName.setTextColor(getColor(R.color.trainingStatus))
         }
 
         private fun applyNextWorkout() {
             binding.root.setBackgroundResource(R.drawable.day_next_workout)
-            binding.dayNumber.setTextColor(getColor(R.color.text_primary))
+            binding.dayNumber.setTextColor(getColor(R.color.textPrimary))
             binding.dayName.setTextColor(getColor(R.color.trainingAction))
         }
 
         private fun applyUpcoming() {
             binding.root.setBackgroundResource(R.drawable.day_planned)
-            binding.dayNumber.setTextColor(getColor(R.color.text_primary))
-            binding.dayName.setTextColor(getColor(R.color.calendarCyanMuted))
+            binding.dayNumber.setTextColor(getColor(R.color.textPrimary))
+            binding.dayName.setTextColor(getColor(R.color.trainingAction))
         }
 
         private fun applyMissed() {
             binding.root.setBackgroundResource(R.drawable.day_missed)
-            binding.dayNumber.setTextColor(getColor(R.color.text_primary))
-            binding.dayName.setTextColor(getColor(R.color.calendarRoseMuted))
+            binding.dayNumber.setTextColor(getColor(R.color.textPrimary))
+            binding.dayName.setTextColor(getColor(R.color.trainingWarmup))
         }
 
         private fun applyDefault() {
             binding.root.setBackgroundResource(R.drawable.day_default)
-            binding.dayNumber.setTextColor(getColor(R.color.text_secondary))
-            binding.dayName.setTextColor(getColor(R.color.text_secondary))
+            binding.dayNumber.setTextColor(getColor(R.color.textSecondary))
+            binding.dayName.setTextColor(getColor(R.color.textSecondary))
         }
 
         private fun getColor(id: Int): Int {

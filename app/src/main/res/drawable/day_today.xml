@@ -1,10 +1,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient
-        android:angle="270"
-        android:endColor="@color/calendarOrangeSurface"
-        android:startColor="@color/calendarGraphiteRaised" />
+    <solid android:color="@color/surfaceCard" />
     <stroke
         android:width="2dp"
-        android:color="@color/calendarOrange" />
+        android:color="@color/trainingAction" />
     <corners android:radius="@dimen/radius_16" />
 </shape>

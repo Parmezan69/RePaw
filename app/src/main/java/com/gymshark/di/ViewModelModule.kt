@@ -22,7 +22,7 @@ val viewModelModule = module {
     viewModelOf(::AuthViewModel)
     viewModel { HomeViewModel(get()) }
 
-    viewModel { ProfileViewModel(get()) }
+    viewModel { ProfileViewModel(get(), get()) }
 
     viewModel { SplashViewModel(get(), get()) }
 

@@ -1,18 +1,34 @@
 package com.gymshark.ui.home.profile
 
+import android.animation.AnimatorSet
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.gymshark.R
+import com.gymshark.data.db.entity.UserEntity
 import com.gymshark.databinding.FragmentProfileBinding
-import com.gymshark.ui.home.profile.row.ProfileRowModel
+import com.gymshark.domain.models.DaySlot
+import com.gymshark.domain.models.MuscleRegion
+import com.gymshark.ui.home.HomeActivity
 import com.gymshark.utils.BaseFragment
+import com.gymshark.utils.theme.AppThemeMode
+import com.gymshark.utils.theme.ThemeModeStore
+import com.gymshark.utils.theme.ThemeTransitionStore
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.format.TextStyle
 import java.util.Locale
 
 class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBinding::inflate) {
@@ -24,20 +40,28 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        renderThemeIcon()
         setupActions()
         observeProfileState()
+        if (!ThemeTransitionStore.isTransitionActive) {
+            playHeroIntro()
+        }
         vm.refreshSeriesState()
     }
 
     private fun setupActions() = with(binding) {
-        ivAvatar.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_PERSONAL) }
+        avatarContainer.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_PERSONAL) }
         tvName.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_PERSONAL) }
         tvProfileSummary.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_PERSONAL) }
 
-        rowPersonalData.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_PERSONAL) }
-        rowTrainingDays.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_DAYS) }
-        rowTrainingSet.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_PLAN) }
-        rowWeight.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_WEIGHT) }
+        btnThemeToggle.setOnClickListener { toggleTheme() }
+        weekCard.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_DAYS) }
+        splitCard.setOnClickListener { openPlanEditor() }
+        tvSplitAction.setOnClickListener { openPlanEditor() }
+        tvMetricHeight.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_PERSONAL) }
+        tvMetricAge.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_PERSONAL) }
+        tvMetricWeight.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_WEIGHT) }
+        tvMetricDays.setOnClickListener { openSettings(ProfileSettingsFragment.SECTION_DAYS) }
     }
 
     private fun observeProfileState() {
@@ -53,41 +77,173 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
     private fun renderProfile(state: ProfileState) = with(binding) {
         val user = state.user
-        val detailsPreview = ProfilePreviewFormatter.personalDetails(user)
 
         tvName.text = user?.name?.takeIf { it.isNotBlank() } ?: "Your profile"
-        tvProfileSummary.text = detailsPreview.takeUnless { it == "Not set" } ?: "Set up your profile"
-        tvVisitSeries.text = "Current streak\n${user?.series?.current ?: 0}"
-        tvVisitMaxSeries.text = "Best streak\n${user?.series?.maxSeries ?: 0}"
+        tvProfileSummary.text = heroSummary(user, state.selectedDays.size)
+        ivAvatar.setImageResource(state.hero.companion.drawableRes)
+        tvMotivationBubble.text = state.hero.motivationText
+        tvHeroCurrentStreakValue.text = (user?.series?.current ?: 0).toString()
+        tvHeroBestStreakValue.text = (user?.series?.maxSeries ?: 0).toString()
 
-        rowPersonalData.bind(
-            ProfileRowModel(
-                title = "Personal details",
-                value = detailsPreview
+        renderWeek(state.selectedDays)
+        renderSplit(state.trainingSlots, state.selectedDays)
+        renderMetrics(user, state.selectedDays.size)
+    }
+
+    private fun renderWeek(days: Set<DayOfWeek>) = with(binding) {
+        weekStrip.removeAllViews()
+        val today = LocalDate.now().dayOfWeek
+        ProfilePreviewFormatter.weekOrder().forEach { day ->
+            val selected = day in days
+            val isToday = day == today
+            weekStrip.addView(
+                TextView(requireContext()).apply {
+                    text = day.getDisplayName(TextStyle.SHORT, locale).take(3).uppercase(locale)
+                    gravity = android.view.Gravity.CENTER
+                    textSize = 11f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setTextColor(
+                        ContextCompat.getColor(
+                            context,
+                            when {
+                                selected -> R.color.trainingAction
+                                isToday -> R.color.textPrimary
+                                else -> R.color.textSecondary
+                            }
+                        )
+                    )
+                    background = ContextCompat.getDrawable(
+                        context,
+                        when {
+                            selected -> R.drawable.bg_week_day_selected
+                            isToday -> R.drawable.bg_week_day_today
+                            else -> R.drawable.bg_week_day_rest
+                        }
+                    )
+                },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                    marginEnd = if (day != DayOfWeek.SUNDAY) 7.dp() else 0
+                }
+            )
+        }
+        tvNextWorkout.text = nextWorkoutText(days, today)
+        tvNextWorkout.setTextColor(
+            ContextCompat.getColor(
+                requireContext(),
+                if (days.isEmpty()) R.color.trainingWarmup else R.color.textSecondary
             )
         )
-        rowTrainingDays.bind(
-            ProfileRowModel(
-                title = "Training days",
-                value = ProfilePreviewFormatter.trainingDays(state.selectedDays, locale)
-            )
+    }
+
+    private fun nextWorkoutText(days: Set<DayOfWeek>, today: DayOfWeek): String {
+        if (days.isEmpty()) return "Choose training days"
+        val ordered = ProfilePreviewFormatter.weekOrder()
+        val todayIndex = ordered.indexOf(today).coerceAtLeast(0)
+        val next = (0..6)
+            .map { ordered[(todayIndex + it) % ordered.size] }
+            .first { it in days }
+        val label = if (next == today) "Today" else next.getDisplayName(TextStyle.FULL, locale)
+        return "Next workout: $label"
+    }
+
+    private fun renderSplit(slots: List<DaySlot>, selectedDays: Set<DayOfWeek>) = with(binding) {
+        val focus = slots
+            .filter { it.day in selectedDays }
+            .flatMap { it.types }
+            .map { MuscleRegion.displayNameFor(it) }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .take(6)
+        val hasSplit = focus.isNotEmpty()
+        tvSplitSummary.text = if (hasSplit) focus.joinToString(" · ") else "No split configured"
+        tvSplitAction.text = if (hasSplit) "Edit training plan" else "Build training plan"
+        tvSplitSummary.setTextColor(
+            ContextCompat.getColor(requireContext(), if (hasSplit) R.color.textPrimary else R.color.textSecondary)
         )
-        rowTrainingSet.bind(
-            ProfileRowModel(
-                title = "Training plan",
-                value = ProfilePreviewFormatter.trainingPlan(
-                    state.trainingSlots,
-                    state.selectedDays,
-                    locale
-                )
-            )
+    }
+
+    private fun renderMetrics(user: UserEntity?, daysPerWeek: Int) = with(binding) {
+        tvMetricHeight.text = "HEIGHT\n${user?.height?.takeIf { it > 0 }?.let { "$it cm" } ?: "Not set"}"
+        tvMetricWeight.text = "WEIGHT\n${formatWeight(user)}"
+        tvMetricAge.text = "AGE\n${user?.age?.takeIf { it > 0 }?.let { "$it y.o." } ?: "Not set"}"
+        tvMetricDays.text = "DAYS / WK  $daysPerWeek"
+    }
+
+    private fun heroSummary(user: UserEntity?, trainingDays: Int): String {
+        val parts = buildList {
+            user?.height?.takeIf { it > 0 }?.let { add("$it cm") }
+            user?.weight?.takeIf { it > 0f }?.let { add(formatWeightValue(it)) }
+            if (trainingDays > 0) add("${dayLabel(trainingDays)} training")
+        }
+        return parts.joinToString(" · ").ifBlank { "Set up your profile" }
+    }
+
+    private fun dayLabel(days: Int): String =
+        "$days ${if (days == 1) "day" else "days"}"
+
+    private fun formatWeight(user: UserEntity?): String =
+        user?.weight?.takeIf { it > 0f }?.let(::formatWeightValue) ?: "Not set"
+
+    private fun formatWeightValue(weight: Float): String {
+        val value = if (weight % 1f == 0f) weight.toInt().toString() else "%.1f".format(locale, weight)
+        return "$value kg"
+    }
+
+    private fun playHeroIntro() = with(binding.profileHeroCard) {
+        alpha = 0f
+        translationY = 12f * resources.displayMetrics.density
+        animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(260L)
+            .setStartDelay(60L)
+            .start()
+    }
+
+    private fun renderThemeIcon() {
+        val mode = ThemeModeStore.current(requireContext())
+        binding.ivThemeIcon.setImageResource(
+            if (mode == AppThemeMode.Light) R.drawable.ic_moon else R.drawable.ic_sun
         )
-        rowWeight.bind(
-            ProfileRowModel(
-                title = "Weight",
-                value = ProfilePreviewFormatter.weight(user)
-            )
+    }
+
+    private fun toggleTheme() = with(binding.ivThemeIcon) {
+        val rotate = ObjectAnimator.ofFloat(
+            binding.btnThemeToggle,
+            View.ROTATION,
+            binding.btnThemeToggle.rotation,
+            binding.btnThemeToggle.rotation + 180f
         )
+        AnimatorSet().apply {
+            playTogether(
+                ObjectAnimator.ofFloat(this@with, View.ALPHA, 1f, 0f),
+                ObjectAnimator.ofFloat(this@with, View.SCALE_X, 1f, 0.85f),
+                ObjectAnimator.ofFloat(this@with, View.SCALE_Y, 1f, 0.85f),
+                rotate
+            )
+            duration = 110L
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    val nextMode = ThemeModeStore.current(requireContext()).next
+                    setImageResource(if (nextMode == AppThemeMode.Light) R.drawable.ic_moon else R.drawable.ic_sun)
+                    AnimatorSet().apply {
+                        playTogether(
+                            ObjectAnimator.ofFloat(this@with, View.ALPHA, 0f, 1f),
+                            ObjectAnimator.ofFloat(this@with, View.SCALE_X, 0.85f, 1f),
+                            ObjectAnimator.ofFloat(this@with, View.SCALE_Y, 0.85f, 1f)
+                        )
+                        duration = 120L
+                        addListener(object : AnimatorListenerAdapter() {
+                            override fun onAnimationEnd(animation: Animator) {
+                                (activity as? HomeActivity)?.toggleThemeFrom(binding.btnThemeToggle)
+                            }
+                        })
+                        start()
+                    }
+                }
+            })
+            start()
+        }
     }
 
     private fun openSettings(section: String) {
@@ -96,4 +252,11 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
             Bundle().apply { putString(ProfileSettingsFragment.ARG_INITIAL_SECTION, section) }
         )
     }
+
+    private fun openPlanEditor() {
+        findNavController().navigate(R.id.action_navProfile_to_trainingPlanEditorFragment)
+    }
+
+    private fun Int.dp(): Int =
+        (this * resources.displayMetrics.density).toInt()
 }

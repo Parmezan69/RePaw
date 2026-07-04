@@ -1,6 +1,7 @@
 package com.gymshark.utils
 
 import android.os.Bundle
+import android.graphics.Color
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -8,8 +9,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updatePadding
 import androidx.viewbinding.ViewBinding
+import com.gymshark.utils.theme.AppThemeMode
+import com.gymshark.utils.theme.ThemeModeStore
 
 abstract class BaseActivity<VB : ViewBinding>(
     private val bindingInflater: (LayoutInflater) -> VB
@@ -24,6 +28,7 @@ abstract class BaseActivity<VB : ViewBinding>(
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeModeStore.applySaved(this)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
@@ -31,7 +36,18 @@ abstract class BaseActivity<VB : ViewBinding>(
 
         binding = bindingInflater.invoke(layoutInflater)
         setContentView(binding.root)
+        applySystemBarAppearance()
         applySystemBarsInsets(binding.root)
+    }
+
+    private fun applySystemBarAppearance() {
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        val lightBars = ThemeModeStore.current(this) == AppThemeMode.Light
+        WindowInsetsControllerCompat(window, binding.root).apply {
+            isAppearanceLightStatusBars = lightBars
+            isAppearanceLightNavigationBars = lightBars
+        }
     }
 
     override fun onStart() {

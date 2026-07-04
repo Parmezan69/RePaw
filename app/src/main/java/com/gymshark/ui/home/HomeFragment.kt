@@ -2,6 +2,7 @@ package com.gymshark.ui.home
 
 import android.os.Bundle
 import android.view.View
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -136,14 +137,23 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
 
     private fun updateTodayCard(exCount: Int) {
         val hasSetup = hasTrainingPlan()
+        val isWorkout = exCount > 0
         binding.todayCard.root.alpha = 1f
-        binding.todayCard.root.isClickable = exCount > 0
+        binding.todayCard.root.isClickable = isWorkout
         binding.todayCard.root.setBackgroundResource(
             when {
-                exCount > 0 -> R.drawable.bg_home_today_workout
+                isWorkout -> R.drawable.bg_home_today_workout
                 !hasSetup -> R.drawable.bg_home_today_setup
                 else -> R.drawable.bg_home_today_rest
             }
+        )
+        val primaryTextColor = ContextCompat.getColor(
+            requireContext(),
+            if (isWorkout) R.color.trainingOnAction else R.color.textPrimary
+        )
+        val secondaryTextColor = ContextCompat.getColor(
+            requireContext(),
+            if (isWorkout) R.color.trainingOnAction else R.color.textSecondary
         )
 
         val title = if (lastSelectedTypes.isEmpty()) {
@@ -155,8 +165,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
 
         binding.todayCard.tvToday.text = selectedDateLabel()
         binding.todayCard.tvTrainingName.text = title
+        binding.todayCard.tvToday.setTextColor(primaryTextColor)
+        binding.todayCard.tvTrainingName.setTextColor(primaryTextColor)
+        binding.todayCard.tvMeta.setTextColor(secondaryTextColor)
         binding.todayCard.tvMeta.text = when {
-            exCount > 0 -> "$exCount exercises"
+            isWorkout -> "$exCount exercises"
             !hasSetup -> "Set days and muscle groups"
             lastSelectedTypes.isEmpty() -> "Recovery tips"
             else -> "No exercises"

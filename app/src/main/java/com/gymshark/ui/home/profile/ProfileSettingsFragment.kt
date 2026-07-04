@@ -47,6 +47,11 @@ class ProfileSettingsFragment :
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        if (targetSection == SECTION_PLAN) {
+            findNavController().navigate(R.id.action_profileSettingsFragment_to_trainingPlanEditorFragment)
+            return
+        }
+
         setupActions()
         setupWeightEditor()
         observeProfileState()
@@ -56,7 +61,6 @@ class ProfileSettingsFragment :
         btnBack.setOnClickListener { findNavController().navigateUp() }
         tabPersonal.setOnClickListener { selectSection(SECTION_PERSONAL) }
         tabDays.setOnClickListener { selectSection(SECTION_DAYS) }
-        tabPlan.setOnClickListener { selectSection(SECTION_PLAN) }
         tabWeight.setOnClickListener { selectSection(SECTION_WEIGHT) }
         selectSection(targetSection)
 
@@ -83,17 +87,33 @@ class ProfileSettingsFragment :
             tile.setOnClickListener {
                 daysDirty = true
                 if (day in selectedDays) selectedDays.remove(day) else selectedDays.add(day)
-                renderDayTile(tile, day in selectedDays)
-                tvDaysPreview.text = ProfilePreviewFormatter.trainingDays(selectedDays, locale)
+                renderSelectedDays()
                 it.hapticTick()
             }
+        }
+        btnDaysPresetThree.setOnClickListener {
+            applyDaysPreset(setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY))
+            it.hapticTick()
+        }
+        btnDaysPresetFour.setOnClickListener {
+            applyDaysPreset(setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY))
+            it.hapticTick()
+        }
+        btnDaysPresetWeekdays.setOnClickListener {
+            applyDaysPreset(
+                setOf(
+                    DayOfWeek.MONDAY,
+                    DayOfWeek.TUESDAY,
+                    DayOfWeek.WEDNESDAY,
+                    DayOfWeek.THURSDAY,
+                    DayOfWeek.FRIDAY
+                )
+            )
+            it.hapticTick()
         }
 
         btnSavePersonal.setOnClickListener { savePersonal() }
         btnSaveDays.setOnClickListener { saveDays() }
-        btnEditPlan.setOnClickListener {
-            findNavController().navigate(R.id.action_profileSettingsFragment_to_trainingPlanEditorFragment)
-        }
         btnSaveWeight.setOnClickListener { saveWeight() }
     }
 
@@ -142,11 +162,6 @@ class ProfileSettingsFragment :
     private fun renderState(state: ProfileState) = with(binding) {
         tvPersonalPreview.text = ProfilePreviewFormatter.personalDetails(state.user)
         tvDaysPreview.text = ProfilePreviewFormatter.trainingDays(state.selectedDays, locale)
-        tvPlanPreview.text = ProfilePreviewFormatter.trainingPlan(
-            state.trainingSlots,
-            state.selectedDays,
-            locale
-        )
 
         if (!personalDirty) {
             bindingState = true
@@ -161,7 +176,7 @@ class ProfileSettingsFragment :
         if (!daysDirty) {
             selectedDays.clear()
             selectedDays += state.selectedDays
-            dayViews().forEach { (day, tile) -> renderDayTile(tile, day in selectedDays) }
+            renderSelectedDays()
         }
 
         if (!weightDirty) {
@@ -208,6 +223,13 @@ class ProfileSettingsFragment :
         binding.btnSaveDays.hapticConfirm()
     }
 
+    private fun applyDaysPreset(days: Set<DayOfWeek>) {
+        daysDirty = true
+        selectedDays.clear()
+        selectedDays += days
+        renderSelectedDays()
+    }
+
     private fun saveWeight() = with(binding) {
         weightLayout.error = null
         val enteredWeight = etWeight.text?.toString()?.toFloatOrNull()
@@ -243,6 +265,11 @@ class ProfileSettingsFragment :
         renderSegment(tile, selected)
     }
 
+    private fun renderSelectedDays() = with(binding) {
+        dayViews().forEach { (day, tile) -> renderDayTile(tile, day in selectedDays) }
+        tvDaysPreview.text = ProfilePreviewFormatter.trainingDays(selectedDays, locale)
+    }
+
     private fun setWeight(value: Float, updateInput: Boolean) = with(binding) {
         currentWeight = value.coerceIn(MIN_WEIGHT, MAX_WEIGHT).roundToInt().toFloat()
         tvWeightValue.text = "${currentWeight.toInt()} kg"
@@ -259,12 +286,10 @@ class ProfileSettingsFragment :
         activeSection = section
         personalSection.visibility = if (section == SECTION_PERSONAL) View.VISIBLE else View.GONE
         daysSection.visibility = if (section == SECTION_DAYS) View.VISIBLE else View.GONE
-        planSection.visibility = if (section == SECTION_PLAN) View.VISIBLE else View.GONE
         weightSection.visibility = if (section == SECTION_WEIGHT) View.VISIBLE else View.GONE
 
         renderTab(tabPersonal, section == SECTION_PERSONAL)
         renderTab(tabDays, section == SECTION_DAYS)
-        renderTab(tabPlan, section == SECTION_PLAN)
         renderTab(tabWeight, section == SECTION_WEIGHT)
 
         profileSettingsScroll.post { profileSettingsScroll.smoothScrollTo(0, 0) }

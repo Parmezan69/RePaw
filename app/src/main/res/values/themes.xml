@@ -5,7 +5,7 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
-    <style name="Theme.MyApplication" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.MyApplication" parent="Theme.Material3.DayNight.NoActionBar">
 
         <item name="android:colorBackground">@color/md_theme_background</item>
 
@@ -35,7 +35,7 @@
         <item name="android:paddingHorizontal">16dp</item>
     </style>
 
-    <style name="Theme.Gym.Profile" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.Gym.Profile" parent="Theme.Material3.DayNight.NoActionBar">
 
         <item name="colorPrimary">@color/trainingAction</item>
         <item name="colorSecondary">@color/trainingStatus</item>

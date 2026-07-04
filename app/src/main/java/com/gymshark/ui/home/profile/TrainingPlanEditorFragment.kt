@@ -1,17 +1,19 @@
 package com.gymshark.ui.home.profile
 
 import android.os.Bundle
+import android.graphics.Typeface
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.util.TypedValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.gymshark.R
 import com.gymshark.databinding.FragmentTrainingPlanEditorBinding
@@ -32,10 +34,8 @@ class TrainingPlanEditorFragment :
     private val planVm: TrainingSetsViewModel by activityViewModel()
     private val locale: Locale get() = Locale.getDefault()
     private lateinit var daysAdapter: PlanDayAdapter
-    private lateinit var muscleAdapter: MuscleToggleAdapter
     private var currentDays: List<DayOfWeek> = emptyList()
     private var currentSlots: List<DaySlot> = emptyList()
-    private var currentCategories: List<String> = emptyList()
     private var activeDay: DayOfWeek? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -54,43 +54,17 @@ class TrainingPlanEditorFragment :
         }
         daysList.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         daysList.adapter = daysAdapter
-
-        muscleAdapter = MuscleToggleAdapter { type ->
-            binding.muscleList.hapticTick()
-            toggleType(type)
-        }
-        muscleList.layoutManager = GridLayoutManager(requireContext(), 2)
-        muscleList.adapter = muscleAdapter
-
-        muscleMap.onMuscleClick = { type -> toggleType(type) }
     }
 
     private fun setupActions() = with(binding) {
-        btnBack.setOnClickListener { findNavController().navigateUp() }
-        btnChooseDays.setOnClickListener { openTrainingDaysSettings() }
-        btnSavePlan.setOnClickListener {
+        btnBack.setOnClickListener {
             planVm.commitChanges()
-            it.hapticTick()
+            findNavController().navigateUp()
         }
-        btnModelFront.setOnClickListener {
-            muscleMap.showFront()
-            renderModelViewToggle(ModelView.Front)
-            it.hapticTick()
-        }
-        btnModelBack.setOnClickListener {
-            muscleMap.showBack()
-            renderModelViewToggle(ModelView.Back)
-            it.hapticTick()
-        }
-        btnModelReset.setOnClickListener {
-            muscleMap.resetCamera()
-            renderModelViewToggle(ModelView.Front)
-            it.hapticTick()
-        }
+        btnChooseDays.setOnClickListener { openTrainingDaysSettings() }
         btnClearDay.setOnClickListener {
             activeSlot()?.let { slot -> planVm.clearSlot(slot.id) }
         }
-        renderModelViewToggle(ModelView.Front)
     }
 
     private fun observeState() {
@@ -117,14 +91,6 @@ class TrainingPlanEditorFragment :
                         renderEditor()
                     }
                 }
-
-                launch {
-                    planVm.categories.collectLatest { categories ->
-                        currentCategories = categories
-                        renderMuscles()
-                    }
-                }
-
                 launch {
                     planVm.saveState.collectLatest { state ->
                         renderSaveState(state)
@@ -136,10 +102,30 @@ class TrainingPlanEditorFragment :
 
     private fun toggleType(type: String) {
         val slot = activeSlot() ?: return
-        val updated = if (type in slot.types) {
-            slot.types.filterNot { it == type }
+        val canonicalType = type.canonicalMuscleType()
+        val currentTypes = slot.types
+            .filter { it.isNotBlank() }
+            .map { it.canonicalMuscleType() }
+            .distinct()
+        val updated = if (canonicalType in currentTypes) {
+            currentTypes.filterNot { it == canonicalType }
         } else {
-            slot.types + type
+            currentTypes + canonicalType
+        }
+        planVm.setSlotTypes(slot.id, updated)
+    }
+
+    private fun applyPreset(preset: MusclePreset) {
+        val slot = activeSlot() ?: return
+        val presetTypes = preset.regions.map { it.storageName }
+        val currentTypes = slot.types
+            .filter { it.isNotBlank() }
+            .map { it.canonicalMuscleType() }
+            .distinct()
+        val updated = if (presetTypes.all { it in currentTypes }) {
+            currentTypes.filterNot { it in presetTypes }
+        } else {
+            (currentTypes + presetTypes).distinct()
         }
         planVm.setSlotTypes(slot.id, updated)
     }
@@ -181,19 +167,14 @@ class TrainingPlanEditorFragment :
             else -> assignedTypes.joinToString { MuscleRegion.displayNameFor(it) }
         }
         btnClearDay.alpha = if (assignedTypes.isEmpty()) 0.45f else 1f
-        renderAssignedTypes(assignedTypes)
+        renderAssignedTypes(assignedTypes = assignedTypes)
     }
 
-    private fun renderAssignedTypes(types: List<String>) {
+    private fun renderAssignedTypes(assignedTypes: List<String>) {
         renderTypeChips(
             container = binding.assignedTypesContainer,
-            types = types,
-            emptyText = "Tap the 3D model below to build this day."
-        )
-        renderTypeChips(
-            container = binding.selectedMusclesContainer,
-            types = types,
-            emptyText = "No muscles selected for this day."
+            types = assignedTypes,
+            emptyText = "Choose muscle groups below."
         )
     }
 
@@ -230,7 +211,7 @@ class TrainingPlanEditorFragment :
                     gravity = android.view.Gravity.CENTER
                     background = ContextCompat.getDrawable(context, R.drawable.bg_slot_muscle_chip)
                     setPadding(12.dp(), 0, 12.dp(), 0)
-                    setOnClickListener { activeSlot()?.let { slot -> planVm.removeSlotType(slot.id, type) } }
+                    setOnClickListener { toggleType(type) }
                 },
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -243,21 +224,136 @@ class TrainingPlanEditorFragment :
     }
 
     private fun renderMuscles() {
-        val selectedTypes = activeSlot()?.types.orEmpty().toSet()
-        val fallbackCategories = currentCategories.filterNot { MuscleSelector3DView.isMappedMuscle(it) }
+        val selectedTypes = activeSlot()?.types.orEmpty().mappedMuscleStorageNames().toSet()
+        renderPresets(selectedTypes)
+        renderMuscleGroups(selectedTypes)
+    }
 
-        binding.muscleMap.setAvailableMuscles(currentCategories)
-        binding.muscleMap.setSelectedMuscles(selectedTypes)
-        binding.tvFallbackMusclesLabel.visibility =
-            if (fallbackCategories.isEmpty()) View.GONE else View.VISIBLE
-        binding.muscleList.visibility =
-            if (fallbackCategories.isEmpty()) View.GONE else View.VISIBLE
+    private fun renderPresets(selectedTypes: Set<String>) = with(binding.presetContainer) {
+        removeAllViews()
+        musclePresets.forEach { preset ->
+            val presetTypes = preset.regions.map { it.storageName }
+            val selected = presetTypes.all { it in selectedTypes }
+            addView(
+                TextView(requireContext()).apply {
+                    text = preset.title
+                    isSelected = selected
+                    gravity = Gravity.CENTER
+                    textSize = 12f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(
+                        ContextCompat.getColor(
+                            context,
+                            if (selected) R.color.trainingAction else R.color.textPrimary
+                        )
+                    )
+                    background = ContextCompat.getDrawable(context, R.drawable.bg_muscle_focus_preset)
+                    setPadding(16.dp(), 0, 16.dp(), 0)
+                    setOnClickListener {
+                        applyPreset(preset)
+                        it.hapticTick()
+                    }
+                },
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    36.dp()
+                ).apply {
+                    marginEnd = 8.dp()
+                }
+            )
+        }
+    }
 
-        muscleAdapter.submitList(
-            fallbackCategories.map { type ->
-                MuscleToggleChip(name = type, selected = type in selectedTypes)
+    private fun renderMuscleGroups(selectedTypes: Set<String>) = with(binding.muscleGroupsContainer) {
+        removeAllViews()
+        muscleGroups.forEachIndexed { index, group ->
+            addView(
+                TextView(requireContext()).apply {
+                    text = group.title
+                    setTextColor(ContextCompat.getColor(context, R.color.textSecondary))
+                    textSize = 11f
+                    letterSpacing = 0.08f
+                    setTypeface(typeface, Typeface.BOLD)
+                },
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = if (index == 0) 0 else 12.dp()
+                    bottomMargin = 6.dp()
+                }
+            )
+
+            group.regions.forEach { region ->
+                addView(createMuscleRow(region, region.storageName in selectedTypes))
             }
-        )
+        }
+    }
+
+    private fun createMuscleRow(region: MuscleRegion, selected: Boolean): View {
+        val context = requireContext()
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isSelected = selected
+            background = ContextCompat.getDrawable(context, R.drawable.bg_muscle_focus_row)
+            isClickable = true
+            isFocusable = true
+            foreground = selectableForeground()
+            setPadding(14.dp(), 0, 12.dp(), 0)
+            setOnClickListener {
+                toggleType(region.storageName)
+                it.hapticTick()
+            }
+
+            addView(
+                TextView(context).apply {
+                    text = region.displayName
+                    textSize = 15f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(
+                        ContextCompat.getColor(
+                            context,
+                            if (selected) R.color.textPrimary else R.color.textPrimary
+                        )
+                    )
+                    gravity = Gravity.CENTER_VERTICAL
+                },
+                LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    1f
+                )
+            )
+
+            addView(
+                TextView(context).apply {
+                    text = if (selected) "Selected" else "Add"
+                    isSelected = selected
+                    gravity = Gravity.CENTER
+                    textSize = 11f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(
+                        ContextCompat.getColor(
+                            context,
+                            if (selected) R.color.trainingOnAction else R.color.textSecondary
+                        )
+                    )
+                    background = ContextCompat.getDrawable(context, R.drawable.bg_muscle_focus_state)
+                },
+                LinearLayout.LayoutParams(
+                    76.dp(),
+                    28.dp()
+                )
+            )
+        }.also { row ->
+            row.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                54.dp()
+            ).apply {
+                bottomMargin = 7.dp()
+            }
+        }
     }
 
     private fun renderSaveState(state: PlanSaveState) = with(binding.tvSaveState) {
@@ -299,35 +395,92 @@ class TrainingPlanEditorFragment :
 
     override fun onDestroyView() {
         binding.daysList.adapter = null
-        binding.muscleList.adapter = null
         super.onDestroyView()
-    }
-
-    private fun renderModelViewToggle(selected: ModelView) = with(binding) {
-        renderSegment(btnModelFront, selected == ModelView.Front)
-        renderSegment(btnModelBack, selected == ModelView.Back)
-        renderSegment(btnModelReset, selected == ModelView.Reset)
-    }
-
-    private fun renderSegment(view: TextView, selected: Boolean) {
-        view.background = ContextCompat.getDrawable(
-            view.context,
-            if (selected) R.drawable.bg_profile_settings_tab_selected else R.drawable.bg_profile_settings_tab
-        )
-        view.setTextColor(
-            ContextCompat.getColor(
-                view.context,
-                if (selected) R.color.trainingAction else R.color.textSecondary
-            )
-        )
     }
 
     private fun Int.dp(): Int =
         (this * resources.displayMetrics.density).toInt()
 
-    private enum class ModelView {
-        Front,
-        Back,
-        Reset
+    private fun selectableForeground() =
+        TypedValue().let { value ->
+            requireContext().theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)
+            ContextCompat.getDrawable(requireContext(), value.resourceId)
+        }
+
+    private fun List<String>.mappedMuscleStorageNames(): List<String> =
+        mapNotNull { MuscleRegion.fromStorageName(it)?.storageName }.distinct()
+
+    private fun String.canonicalMuscleType(): String =
+        MuscleRegion.fromStorageName(this)?.storageName ?: this
+
+    private data class MuscleGroupSection(
+        val title: String,
+        val regions: List<MuscleRegion>
+    )
+
+    private data class MusclePreset(
+        val title: String,
+        val regions: List<MuscleRegion>
+    )
+
+    private companion object {
+        val muscleGroups = listOf(
+            MuscleGroupSection(
+                title = "UPPER BODY",
+                regions = listOf(MuscleRegion.CHEST, MuscleRegion.BACK, MuscleRegion.SHOULDERS)
+            ),
+            MuscleGroupSection(
+                title = "ARMS",
+                regions = listOf(MuscleRegion.BICEPS, MuscleRegion.TRICEPS, MuscleRegion.FOREARMS)
+            ),
+            MuscleGroupSection(
+                title = "CORE",
+                regions = listOf(MuscleRegion.ABS, MuscleRegion.OBLIQUES)
+            ),
+            MuscleGroupSection(
+                title = "LOWER BODY",
+                regions = listOf(
+                    MuscleRegion.GLUTES,
+                    MuscleRegion.QUADS,
+                    MuscleRegion.HAMSTRINGS,
+                    MuscleRegion.CALVES
+                )
+            )
+        )
+
+        val musclePresets = listOf(
+            MusclePreset(
+                title = "Push",
+                regions = listOf(MuscleRegion.CHEST, MuscleRegion.SHOULDERS, MuscleRegion.TRICEPS)
+            ),
+            MusclePreset(
+                title = "Pull",
+                regions = listOf(MuscleRegion.BACK, MuscleRegion.BICEPS, MuscleRegion.FOREARMS)
+            ),
+            MusclePreset(
+                title = "Legs",
+                regions = listOf(
+                    MuscleRegion.GLUTES,
+                    MuscleRegion.QUADS,
+                    MuscleRegion.HAMSTRINGS,
+                    MuscleRegion.CALVES
+                )
+            ),
+            MusclePreset(
+                title = "Upper",
+                regions = listOf(
+                    MuscleRegion.CHEST,
+                    MuscleRegion.BACK,
+                    MuscleRegion.SHOULDERS,
+                    MuscleRegion.BICEPS,
+                    MuscleRegion.TRICEPS
+                )
+            ),
+            MusclePreset(
+                title = "Core",
+                regions = listOf(MuscleRegion.ABS, MuscleRegion.OBLIQUES)
+            )
+        )
     }
+
 }

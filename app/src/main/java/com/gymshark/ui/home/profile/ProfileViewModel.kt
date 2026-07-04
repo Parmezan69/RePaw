@@ -1,5 +1,6 @@
 package com.gymshark.ui.home.profile
 
+import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gymshark.data.db.entity.UserEntity
@@ -20,13 +21,17 @@ import java.time.DayOfWeek
 data class ProfileState(
     val user: UserEntity? = null,
     val selectedDays: Set<DayOfWeek> = emptySet(),
-    val trainingSlots: List<DaySlot> = emptyList()
+    val trainingSlots: List<DaySlot> = emptyList(),
+    val hero: ProfileHeroState = ProfileHeroState()
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModel(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    prefs: SharedPreferences
 ) : ViewModel() {
+
+    private val companionStore = ProfileCompanionStore(prefs)
 
     private val currentUserFlow = userRepository.currentUserIdFlow
         .flatMapLatest { id ->
@@ -47,7 +52,8 @@ class ProfileViewModel(
             ProfileState(
                 user = user,
                 selectedDays = days,
-                trainingSlots = slots
+                trainingSlots = slots,
+                hero = companionStore.currentHeroState()
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, ProfileState())
 

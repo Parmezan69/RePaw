@@ -38,6 +38,9 @@
         <action
             android:id="@+id/action_navProfile_to_profileSettingsFragment"
             app:destination="@id/profileSettingsFragment" />
+        <action
+            android:id="@+id/action_navProfile_to_trainingPlanEditorFragment"
+            app:destination="@id/trainingPlanEditorFragment" />
     </fragment>
 
     <fragment

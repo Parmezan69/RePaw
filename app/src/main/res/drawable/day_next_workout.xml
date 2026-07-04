@@ -1,8 +1,8 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient
         android:angle="270"
-        android:endColor="@color/calendarGraphite"
-        android:startColor="@color/calendarGraphiteRaised" />
+        android:endColor="@color/trainingActionSurface"
+        android:startColor="@color/surfaceCard" />
     <stroke
         android:width="2dp"
         android:color="@color/trainingAction" />
