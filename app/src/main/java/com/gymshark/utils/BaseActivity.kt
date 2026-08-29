@@ -27,6 +27,8 @@ abstract class BaseActivity<VB : ViewBinding>(
             this::class.java.name
         }
 
+    protected open val applyDefaultSystemBarInsets: Boolean = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeModeStore.applySaved(this)
         enableEdgeToEdge()
@@ -37,7 +39,9 @@ abstract class BaseActivity<VB : ViewBinding>(
         binding = bindingInflater.invoke(layoutInflater)
         setContentView(binding.root)
         applySystemBarAppearance()
-        applySystemBarsInsets(binding.root)
+        if (applyDefaultSystemBarInsets) {
+            applySystemBarsInsets(binding.root)
+        }
     }
 
     private fun applySystemBarAppearance() {

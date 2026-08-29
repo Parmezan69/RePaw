@@ -1,6 +1,7 @@
 package com.gymshark.ui.home.profile
 
 import android.os.Bundle
+import android.content.SharedPreferences
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -12,11 +13,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.gymshark.R
 import com.gymshark.databinding.FragmentProfileSettingsBinding
+import com.gymshark.ui.home.HomeActivity
+import com.gymshark.ui.home.onboarding.FirstUserTourStep
+import com.gymshark.ui.home.onboarding.FirstUserTourStore
 import com.gymshark.utils.BaseFragment
 import com.gymshark.utils.view.hapticConfirm
 import com.gymshark.utils.view.hapticTick
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import java.time.DayOfWeek
 import java.util.Locale
@@ -26,6 +31,8 @@ class ProfileSettingsFragment :
     BaseFragment<FragmentProfileSettingsBinding>(FragmentProfileSettingsBinding::inflate) {
 
     private val vm: ProfileViewModel by activityViewModel()
+    private val appPrefs: SharedPreferences by inject()
+    private val firstUserTour by lazy { FirstUserTourStore(appPrefs) }
     private val locale: Locale get() = Locale.getDefault()
 
     private var targetSection = SECTION_PERSONAL
@@ -154,6 +161,7 @@ class ProfileSettingsFragment :
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 vm.profileState.collectLatest { state ->
                     renderState(state)
+                    maybeShowFirstUserTour()
                 }
             }
         }
@@ -318,6 +326,69 @@ class ProfileSettingsFragment :
             DayOfWeek.SATURDAY to chipSat,
             DayOfWeek.SUNDAY to chipSun
         )
+    }
+
+    private fun maybeShowFirstUserTour() {
+        val hasDays = selectedDays.isNotEmpty()
+        val hasMuscleGroups = vm.profileState.value.trainingSlots.any { it.types.isNotEmpty() }
+        firstUserTour.normalizeForState(hasDays, hasMuscleGroups)
+        if (!firstUserTour.shouldRun(hasDays, hasMuscleGroups)) {
+            (activity as? HomeActivity)?.hideCoachMarkTour()
+            return
+        }
+
+        binding.root.post {
+            if (_binding == null) return@post
+            renderSettingsTourStep(firstUserTour.currentStep())
+        }
+    }
+
+    private fun renderSettingsTourStep(step: FirstUserTourStep) {
+        val homeActivity = activity as? HomeActivity ?: return
+        val target = when (step) {
+            FirstUserTourStep.SettingsDayGrid -> binding.btnDaysPresetThree
+            FirstUserTourStep.SettingsSaveDays -> binding.btnSaveDays
+            else -> return
+        }
+
+        homeActivity.showCoachMarkTourStep(
+            target = target,
+            step = step,
+            previousEnabled = step.index > 0,
+            onPrevious = {
+                firstUserTour.previous()
+                routeForCurrentTourStep()
+            },
+            onNext = {
+                when (step) {
+                    FirstUserTourStep.SettingsDayGrid -> {
+                        if (selectedDays.isEmpty()) {
+                            applyDaysPreset(setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY))
+                        }
+                        firstUserTour.next()
+                        maybeShowFirstUserTour()
+                    }
+                    FirstUserTourStep.SettingsSaveDays -> {
+                        saveDays()
+                        firstUserTour.next()
+                        routeForCurrentTourStep()
+                    }
+                    else -> Unit
+                }
+            },
+            onSkip = {
+                firstUserTour.complete()
+                homeActivity.hideCoachMarkTour()
+            }
+        )
+    }
+
+    private fun routeForCurrentTourStep() {
+        when (firstUserTour.currentStep()) {
+            FirstUserTourStep.ProfileWeekCard,
+            FirstUserTourStep.ProfileSplitCard -> findNavController().navigateUp()
+            else -> maybeShowFirstUserTour()
+        }
     }
 
     private fun simpleWatcher(afterChanged: () -> Unit): TextWatcher =

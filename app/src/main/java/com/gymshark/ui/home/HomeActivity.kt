@@ -24,16 +24,22 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.gymshark.R
 import com.gymshark.databinding.ActivityHomeBinding
+import com.gymshark.ui.home.onboarding.CoachMarkTourOverlayView
+import com.gymshark.ui.home.onboarding.FirstUserTourStep
 import com.gymshark.utils.BaseActivity
 import com.gymshark.utils.theme.ThemeModeStore
 import com.gymshark.utils.theme.ThemeRevealOverlayView
 import com.gymshark.utils.theme.ThemeTransitionStore
-import androidx.appcompat.app.AppCompatDelegate
 
 class HomeActivity : BaseActivity<ActivityHomeBinding>(ActivityHomeBinding::inflate) {
 
+    override val applyDefaultSystemBarInsets: Boolean = false
+
     private var contentBottomInset = 0
+    private var navigationBarInset = 0
+    private var bottomNavVisible = true
     private var themeSwitchRunning = false
+    private var coachMarkTourOverlay: CoachMarkTourOverlayView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,7 +65,6 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
         setupBottomNavBlur()
         setupContentInsets()
         applyHomeInsets()
-        playPendingThemeReveal()
     }
 
     fun toggleThemeFrom(anchorView: View) {
@@ -77,8 +82,53 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
 
         val targetMode = ThemeModeStore.current(this).next
         ThemeModeStore.save(this, targetMode)
-        AppCompatDelegate.setDefaultNightMode(targetMode.nightMode)
+        ThemeModeStore.apply(targetMode)
     }
+
+    fun showCoachMarkTourStep(
+        target: View,
+        step: FirstUserTourStep,
+        previousEnabled: Boolean,
+        onPrevious: () -> Unit,
+        onNext: () -> Unit,
+        onSkip: () -> Unit
+    ) {
+        val overlay = coachMarkTourOverlay ?: CoachMarkTourOverlayView(this).also {
+            coachMarkTourOverlay = it
+            binding.root.addView(
+                it,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+            onBackPressedDispatcher.addCallback(this, it.backBlocker)
+        }
+
+        overlay.render(
+            CoachMarkTourOverlayView.State(
+                target = target,
+                title = getString(step.titleRes),
+                body = getString(step.bodyRes),
+                index = step.index,
+                total = FirstUserTourStep.total,
+                previousEnabled = previousEnabled,
+                nextLabel = getString(step.nextLabelRes),
+                onPrevious = onPrevious,
+                onNext = onNext,
+                onSkip = onSkip
+            )
+        )
+        overlay.bringToFront()
+        overlay.requestFocus()
+    }
+
+    fun hideCoachMarkTour() {
+        coachMarkTourOverlay?.removeFromParent()
+        coachMarkTourOverlay = null
+    }
+
+    fun bottomNavigationTarget(): View = binding.morphingBottomNav
 
     private fun playPendingThemeReveal() {
         val transition = ThemeTransitionStore.pending ?: return
@@ -98,13 +148,10 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
         binding.root.doOnPreDraw {
             restoreCurrentVerticalScrollOffset(transition.scrollY)
             binding.root.post {
-                blocker.visibility = View.INVISIBLE
-                val newSnapshot = binding.root.snapshotBitmap()
                 binding.root.removeView(blocker)
                 val overlay = ThemeRevealOverlayView(
                     context = this,
                     oldSnapshot = transition.snapshot,
-                    newSnapshot = newSnapshot,
                     centerX = transition.centerX,
                     centerY = transition.centerY
                 )
@@ -187,8 +234,26 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
                 else -> 0
             }
 
+            updateBottomNavVisibility(destination.id.shouldShowBottomNav())
             morphingBottomNav.setSelectedTab(selectedIndex, animate = false)
         }
+    }
+
+    private fun Int.shouldShowBottomNav(): Boolean = when (this) {
+        R.id.navHome,
+        R.id.navStats,
+        R.id.prepareMealFragment,
+        R.id.navProfile,
+        R.id.profileSettingsFragment,
+        R.id.trainingPlanEditorFragment -> true
+        else -> false
+    }
+
+    private fun updateBottomNavVisibility(visible: Boolean) = with(binding) {
+        bottomNavVisible = visible
+        bottomNavGlass.visibility = if (visible) View.VISIBLE else View.GONE
+        contentBottomInset = navigationBarInset + if (visible) 108.dp else 0
+        applyContentBottomInsetToCurrentFragment()
     }
 
     private fun navigateTopLevel(navController: NavController, destinationId: Int) {
@@ -213,18 +278,21 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
             val status = insets.getInsets(WindowInsetsCompat.Type.statusBars())
             val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            navigationBarInset = nav.bottom
 
             root.updatePadding(
-                top = status.top,
+                top = 0,
                 bottom = 0
             )
+            findViewById<View>(R.id.nav_host).updateTopPaddingKeepingBase(status.top)
 
             binding.bottomNavGlass.updateLayoutParams<FrameLayout.LayoutParams> {
                 bottomMargin = nav.bottom + 16.dp
             }
 
-            contentBottomInset = nav.bottom + 108.dp
+            contentBottomInset = navigationBarInset + if (bottomNavVisible) 108.dp else 0
             applyContentBottomInsetToCurrentFragment()
+            playPendingThemeReveal()
 
             insets
         }
@@ -316,6 +384,20 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
             top = base.top,
             right = base.right,
             bottom = base.bottom + extraBottom
+        )
+    }
+
+    private fun View.updateTopPaddingKeepingBase(extraTop: Int) {
+        val base = getTag(R.id.tag_home_content_padding) as? PaddingSnapshot
+            ?: PaddingSnapshot(paddingLeft, paddingTop, paddingRight, paddingBottom).also {
+                setTag(R.id.tag_home_content_padding, it)
+            }
+
+        updatePadding(
+            left = base.left,
+            top = base.top + extraTop,
+            right = base.right,
+            bottom = base.bottom
         )
     }
 

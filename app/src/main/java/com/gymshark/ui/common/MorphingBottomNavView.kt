@@ -26,11 +26,10 @@ class MorphingBottomNavView @JvmOverloads constructor(
         fun onTabSelected(index: Int)
     }
 
-    // Change these colors to restyle the component.
-    @ColorInt private val selectedColor = ContextCompat.getColor(context, R.color.trainingAction)
-    @ColorInt private val inactiveColor = Color.WHITE
-    @ColorInt private val backgroundColor = Color.TRANSPARENT
-    @ColorInt private val borderColor = ContextCompat.getColor(context, R.color.strokeSubtle)
+    // Theme-aware nav colors. Keep the haze fill in bg_bottom_nav_haze.xml.
+    @ColorInt private val selectedColor = ContextCompat.getColor(context, R.color.bottom_nav_icon_active)
+    @ColorInt private val inactiveColor = ContextCompat.getColor(context, R.color.bottom_nav_icon_inactive)
+    @ColorInt private val morphColor = ContextCompat.getColor(context, R.color.bottom_nav_morph)
 
     // Change this list to add/remove tabs. Keep HomeActivity mapping in sync.
     private val tabs = listOf(
@@ -45,7 +44,6 @@ class MorphingBottomNavView @JvmOverloads constructor(
 
     private val interpolator = PathInterpolator(0.4f, 0f, 0.2f, 1f)
     private val tabCenters = FloatArray(tabs.size)
-    private val backgroundRect = RectF()
     private val tempRect = RectF()
 
     private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -55,15 +53,6 @@ class MorphingBottomNavView @JvmOverloads constructor(
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-    }
-    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = backgroundColor
-    }
-    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = dp(1f)
-        color = borderColor
     }
 
     private var listener: OnTabSelectedListener? = null
@@ -114,7 +103,6 @@ class MorphingBottomNavView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         calculateTabCenters()
-        drawBackground(canvas)
 
         for (index in tabs.indices) {
             val hideTargetWhileAssembling = progress < 1f && index == targetIndex
@@ -147,14 +135,6 @@ class MorphingBottomNavView @JvmOverloads constructor(
         return true
     }
 
-    private fun drawBackground(canvas: Canvas) {
-        val inset = dp(1f)
-        backgroundRect.set(inset, inset, width - inset, height - inset)
-        val radius = height / 2.15f
-        canvas.drawRoundRect(backgroundRect, radius, radius, bgPaint)
-        canvas.drawRoundRect(backgroundRect, radius, radius, borderPaint)
-    }
-
     private fun drawMorph(canvas: Canvas) {
         val eased = progress
         val fromSpec = tabs[fromIndex]
@@ -185,7 +165,7 @@ class MorphingBottomNavView @JvmOverloads constructor(
             val movingPart = from.explodeAndLerpTo(target, local, i, maxParts)
             val scale = lerp(0.9f, 1.18f, scatter)
             val stroke = lerp(from.strokeWidth + 0.25f, target.strokeWidth, local)
-            val color = blend(selectedColor, selectedColor, local)
+            val color = blend(morphColor, selectedColor, local)
 
             drawPart(
                 canvas = canvas,
@@ -200,7 +180,7 @@ class MorphingBottomNavView @JvmOverloads constructor(
 
         if (eased > 0.46f) {
             val assemble = ((eased - 0.46f) / 0.54f).coerceIn(0f, 1f)
-            drawAssemblingIcon(canvas, targetSpec, targetCenter, centerY, selectedColor, assemble)
+            drawAssemblingIcon(canvas, targetSpec, targetCenter, centerY, morphColor, assemble)
         }
 
         drawTravelDots(canvas, fromCenter, targetCenter, centerY, eased)
@@ -231,7 +211,7 @@ class MorphingBottomNavView @JvmOverloads constructor(
     }
 
     private fun drawTravelDots(canvas: Canvas, startX: Float, endX: Float, centerY: Float, t: Float) {
-        fillPaint.color = selectedColor
+        fillPaint.color = morphColor
         repeat(2) { index ->
             val delay = index * 0.12f
             val localT = ((t - delay) / 0.76f).coerceIn(0f, 1f)

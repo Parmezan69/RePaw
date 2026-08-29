@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="180dp"
+    android:viewportWidth="240"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="@color/surfaceCard"
+        android:pathData="M38,28h164a14,14 0,0 1,14 14v104a14,14 0,0 1,-14 14h-164a14,14 0,0 1,-14 -14v-104a14,14 0,0 1,14 -14z" />
+    <path
+        android:fillColor="@color/trainingActionSurface"
+        android:pathData="M38,28h164a14,14 0,0 1,14 14v20h-192v-20a14,14 0,0 1,14 -14z" />
+    <path
+        android:fillColor="@color/trainingAction"
+        android:pathData="M58,18h10v24h-10zM172,18h10v24h-10z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M52,84h24v22h-24zM88,84h24v22h-24zM124,84h24v22h-24zM160,84h24v22h-24zM52,120h24v22h-24zM88,120h24v22h-24zM124,120h24v22h-24zM160,120h24v22h-24z"
+        android:strokeColor="@color/strokeSubtle"
+        android:strokeWidth="3" />
+    <path
+        android:fillColor="@color/trainingAction"
+        android:fillAlpha="0.18"
+        android:pathData="M88,84h24v22h-24zM124,120h24v22h-24zM160,84h24v22h-24z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M82,53h76"
+        android:strokeColor="@color/trainingAction"
+        android:strokeLineCap="round"
+        android:strokeWidth="5" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M100,95h40M110,85v20M136,85v20"
+        android:strokeColor="@color/trainingAction"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+    <path
+        android:fillColor="@color/trainingWarmup"
+        android:pathData="M181,116l9,9l20,-24l7,6l-27,33l-16,-16z" />
+</vector>

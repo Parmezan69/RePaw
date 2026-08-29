@@ -13,7 +13,6 @@ import kotlin.math.hypot
 class ThemeRevealOverlayView(
     context: Context,
     private val oldSnapshot: Bitmap,
-    private val newSnapshot: Bitmap,
     private val centerX: Float,
     private val centerY: Float
 ) : View(context) {
@@ -27,19 +26,20 @@ class ThemeRevealOverlayView(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        canvas.drawBitmap(oldSnapshot, 0f, 0f, null)
         revealPath.reset()
         revealPath.addCircle(centerX, centerY, radius, Path.Direction.CW)
         canvas.save()
-        canvas.clipPath(revealPath)
-        canvas.drawBitmap(newSnapshot, 0f, 0f, null)
+        canvas.clipOutPath(revealPath)
+        canvas.drawBitmap(oldSnapshot, 0f, 0f, null)
         canvas.restore()
     }
 
     fun start(onEnd: () -> Unit) {
+        val overlayWidth = if (width > 0) width else oldSnapshot.width
+        val overlayHeight = if (height > 0) height else oldSnapshot.height
         val endRadius = hypot(
-            maxOf(centerX, width - centerX),
-            maxOf(centerY, height - centerY)
+            maxOf(centerX, overlayWidth - centerX),
+            maxOf(centerY, overlayHeight - centerY)
         )
         ValueAnimator.ofFloat(0f, endRadius).apply {
             duration = 500L
@@ -51,7 +51,6 @@ class ThemeRevealOverlayView(
             doOnEndCompat {
                 (parent as? ViewGroup)?.removeView(this@ThemeRevealOverlayView)
                 if (!oldSnapshot.isRecycled) oldSnapshot.recycle()
-                if (!newSnapshot.isRecycled) newSnapshot.recycle()
                 onEnd()
             }
             start()

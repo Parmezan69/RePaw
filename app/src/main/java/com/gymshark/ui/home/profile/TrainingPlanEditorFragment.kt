@@ -1,5 +1,6 @@
 package com.gymshark.ui.home.profile
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.graphics.Typeface
 import android.view.Gravity
@@ -19,10 +20,14 @@ import com.gymshark.R
 import com.gymshark.databinding.FragmentTrainingPlanEditorBinding
 import com.gymshark.domain.models.DaySlot
 import com.gymshark.domain.models.MuscleRegion
+import com.gymshark.ui.home.HomeActivity
+import com.gymshark.ui.home.onboarding.FirstUserTourStep
+import com.gymshark.ui.home.onboarding.FirstUserTourStore
 import com.gymshark.utils.BaseFragment
 import com.gymshark.utils.view.hapticTick
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -32,6 +37,8 @@ class TrainingPlanEditorFragment :
     BaseFragment<FragmentTrainingPlanEditorBinding>(FragmentTrainingPlanEditorBinding::inflate) {
 
     private val planVm: TrainingSetsViewModel by activityViewModel()
+    private val appPrefs: SharedPreferences by inject()
+    private val firstUserTour by lazy { FirstUserTourStore(appPrefs) }
     private val locale: Locale get() = Locale.getDefault()
     private lateinit var daysAdapter: PlanDayAdapter
     private var currentDays: List<DayOfWeek> = emptyList()
@@ -79,6 +86,7 @@ class TrainingPlanEditorFragment :
                         renderMode()
                         renderEditor()
                         planVm.syncWithBase()
+                        maybeShowFirstUserTour()
                     }
                 }
 
@@ -89,6 +97,7 @@ class TrainingPlanEditorFragment :
                             activeDay = slots.firstOrNull()?.day
                         }
                         renderEditor()
+                        maybeShowFirstUserTour()
                     }
                 }
                 launch {
@@ -391,6 +400,77 @@ class TrainingPlanEditorFragment :
             },
             options
         )
+    }
+
+    private fun maybeShowFirstUserTour() {
+        val hasDays = currentDays.isNotEmpty()
+        val hasMuscleGroups = currentSlots.any { it.types.isNotEmpty() }
+        firstUserTour.normalizeForState(hasDays, hasMuscleGroups)
+        if (!firstUserTour.shouldRun(hasDays, hasMuscleGroups)) {
+            (activity as? HomeActivity)?.hideCoachMarkTour()
+            return
+        }
+
+        binding.root.post {
+            if (_binding == null) return@post
+            renderPlanTourStep(firstUserTour.currentStep())
+        }
+    }
+
+    private fun renderPlanTourStep(step: FirstUserTourStep) {
+        val homeActivity = activity as? HomeActivity ?: return
+        val target = when (step) {
+            FirstUserTourStep.PlanDaysList -> binding.daysList
+            FirstUserTourStep.PlanPresets -> binding.presetScroller
+            FirstUserTourStep.PlanMuscles -> binding.muscleGroupsContainer
+            else -> return
+        }
+
+        homeActivity.showCoachMarkTourStep(
+            target = target,
+            step = step,
+            previousEnabled = step.index > 0,
+            onPrevious = {
+                firstUserTour.previous()
+                routeForCurrentTourStep()
+            },
+            onNext = {
+                when (step) {
+                    FirstUserTourStep.PlanPresets -> {
+                        firstUserTour.next()
+                        maybeShowFirstUserTour()
+                    }
+                    FirstUserTourStep.PlanMuscles -> {
+                        ensureDefaultMuscleFocus()
+                        planVm.commitChanges()
+                        firstUserTour.next()
+                        routeForCurrentTourStep()
+                    }
+                    else -> {
+                        firstUserTour.next()
+                        maybeShowFirstUserTour()
+                    }
+                }
+            },
+            onSkip = {
+                firstUserTour.complete()
+                homeActivity.hideCoachMarkTour()
+            }
+        )
+    }
+
+    private fun ensureDefaultMuscleFocus() {
+        val slot = activeSlot() ?: return
+        if (slot.types.isNotEmpty()) return
+        applyPreset(musclePresets.first())
+    }
+
+    private fun routeForCurrentTourStep() {
+        when (firstUserTour.currentStep()) {
+            FirstUserTourStep.ProfileSplitCard -> findNavController().navigateUp()
+            FirstUserTourStep.HomeCalendar -> findNavController().navigate(R.id.navHome)
+            else -> maybeShowFirstUserTour()
+        }
     }
 
     override fun onDestroyView() {

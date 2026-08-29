@@ -3,30 +3,27 @@ package com.gymshark.ui.splash
 import android.content.Intent
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
-import com.google.firebase.auth.FirebaseAuth
 import com.google.gson.Gson
 import com.gymshark.R
 import com.gymshark.databinding.ActivitySplashBinding
 import com.gymshark.domain.models.ExerciseJson
 import com.gymshark.ui.auth.AuthActivity
-import com.gymshark.ui.home.HomeActivity
 import com.gymshark.utils.BaseActivity
 import com.gymshark.utils.Constants
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.io.InputStreamReader
 
 class SplashActivity : BaseActivity<ActivitySplashBinding>(ActivitySplashBinding::inflate) {
 
-    private val firebaseAuth: FirebaseAuth by inject()
     private val splashViewModel: SplashViewModel by viewModel()
     private var launchTime = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         launchTime = System.currentTimeMillis()
+        playEntranceAnimation()
         observe()
         readAndInsertExercise()
     }
@@ -36,10 +33,8 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(ActivitySplashBinding
 
         if (isFinishing || isDestroyed) return
 
-        val next = if (isLoggedIn()) HomeActivity::class.java else AuthActivity::class.java
-
         startActivity(
-            Intent(this, next).addFlags(
+            Intent(this, AuthActivity::class.java).addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TASK
             )
@@ -48,18 +43,17 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(ActivitySplashBinding
     }
 
     private fun checkTime() {
-        val diff = Constants.SPLASH_DELAY_MS - launchTime
-        if (diff > 0) {
+        val elapsed = System.currentTimeMillis() - launchTime
+        val remainingDelay = Constants.SPLASH_DELAY_MS - elapsed
+        if (remainingDelay > 0) {
             lifecycleScope.launch {
-                delay(diff)
+                delay(remainingDelay)
                 routeNext()
             }
         } else {
             routeNext()
         }
     }
-
-    private fun isLoggedIn(): Boolean = firebaseAuth.currentUser != null
 
     private fun readAndInsertExercise() {
         val inputStream = resources.openRawResource(R.raw.exercises)
@@ -77,5 +71,41 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(ActivitySplashBinding
             }
         }
     }
+
+    private fun playEntranceAnimation() = with(binding) {
+        splashCard.alpha = 0f
+        splashCard.translationY = 14.dp
+        splashCard.scaleX = 0.97f
+        splashCard.scaleY = 0.97f
+        markContainer.alpha = 0f
+        markContainer.scaleX = 0.9f
+        markContainer.scaleY = 0.9f
+        statusChip.alpha = 0f
+
+        splashCard.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(260L)
+            .start()
+
+        markContainer.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setStartDelay(80L)
+            .setDuration(220L)
+            .start()
+
+        statusChip.animate()
+            .alpha(1f)
+            .setStartDelay(140L)
+            .setDuration(180L)
+            .start()
+    }
+
+    private val Int.dp: Float
+        get() = this * resources.displayMetrics.density
 
 }

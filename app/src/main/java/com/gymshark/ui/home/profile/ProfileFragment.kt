@@ -4,10 +4,13 @@ import android.animation.AnimatorSet
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.gymshark.BuildConfig
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -19,12 +22,15 @@ import com.gymshark.databinding.FragmentProfileBinding
 import com.gymshark.domain.models.DaySlot
 import com.gymshark.domain.models.MuscleRegion
 import com.gymshark.ui.home.HomeActivity
+import com.gymshark.ui.home.onboarding.FirstUserTourStep
+import com.gymshark.ui.home.onboarding.FirstUserTourStore
 import com.gymshark.utils.BaseFragment
 import com.gymshark.utils.theme.AppThemeMode
 import com.gymshark.utils.theme.ThemeModeStore
 import com.gymshark.utils.theme.ThemeTransitionStore
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -34,6 +40,8 @@ import java.util.Locale
 class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBinding::inflate) {
 
     private val vm: ProfileViewModel by activityViewModel()
+    private val appPrefs: SharedPreferences by inject()
+    private val firstUserTour by lazy { FirstUserTourStore(appPrefs) }
     private val locale: Locale get() = Locale.getDefault()
     private var currentState = ProfileState()
 
@@ -70,6 +78,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
                 vm.profileState.collectLatest { state ->
                     currentState = state
                     renderProfile(state)
+                    maybeShowFirstUserTour()
                 }
             }
         }
@@ -88,7 +97,91 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
         renderWeek(state.selectedDays)
         renderSplit(state.trainingSlots, state.selectedDays)
         renderMetrics(user, state.selectedDays.size)
+        renderDebugCompanionSelector(state.hero.companion)
     }
+
+    private fun renderDebugCompanionSelector(selectedCompanion: AnimalCompanion) = with(binding) {
+        if (!BuildConfig.DEBUG) {
+            debugCompanionCard.visibility = View.GONE
+            return@with
+        }
+
+        debugCompanionCard.visibility = View.VISIBLE
+        debugCompanionList.removeAllViews()
+
+        val totalWeight = AnimalCompanionCatalog.animals.sumOf { it.chanceWeight }.coerceAtLeast(1)
+        AnimalCompanionCatalog.animals.forEachIndexed { index, companion ->
+            debugCompanionList.addView(
+                createDebugCompanionRow(
+                    companion = companion,
+                    chancePercent = companion.chanceWeight * 100f / totalWeight,
+                    selected = companion.id == selectedCompanion.id
+                ),
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    52.dp()
+                ).apply {
+                    if (index > 0) topMargin = 8.dp()
+                }
+            )
+        }
+    }
+
+    private fun createDebugCompanionRow(
+        companion: AnimalCompanion,
+        chancePercent: Float,
+        selected: Boolean
+    ): View =
+        LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(12.dp(), 0, 12.dp(), 0)
+            background = ContextCompat.getDrawable(
+                context,
+                if (selected) R.drawable.bg_profile_settings_tab_selected else R.drawable.bg_profile_settings_tab
+            )
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { vm.debugSetCompanion(companion) }
+
+            addView(
+                ImageView(context).apply {
+                    setImageResource(companion.drawableRes)
+                    contentDescription = null
+                },
+                LinearLayout.LayoutParams(36.dp(), 36.dp())
+            )
+
+            addView(
+                TextView(context).apply {
+                    text = companion.displayName
+                    setTextColor(ContextCompat.getColor(context, R.color.textPrimary))
+                    textSize = 14f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = 12.dp()
+                }
+            )
+
+            addView(
+                TextView(context).apply {
+                    text = "%.0f%%".format(locale, chancePercent)
+                    setTextColor(
+                        ContextCompat.getColor(
+                            context,
+                            if (selected) R.color.trainingAction else R.color.textSecondary
+                        )
+                    )
+                    textSize = 13f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                },
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
 
     private fun renderWeek(days: Set<DayOfWeek>) = with(binding) {
         weekStrip.removeAllViews()
@@ -155,7 +248,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
             .distinct()
             .take(6)
         val hasSplit = focus.isNotEmpty()
-        tvSplitSummary.text = if (hasSplit) focus.joinToString(" · ") else "No split configured"
+        tvSplitSummary.text = if (hasSplit) focus.joinToString(" - ") else "No split configured"
         tvSplitAction.text = if (hasSplit) "Edit training plan" else "Build training plan"
         tvSplitSummary.setTextColor(
             ContextCompat.getColor(requireContext(), if (hasSplit) R.color.textPrimary else R.color.textSecondary)
@@ -175,7 +268,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
             user?.weight?.takeIf { it > 0f }?.let { add(formatWeightValue(it)) }
             if (trainingDays > 0) add("${dayLabel(trainingDays)} training")
         }
-        return parts.joinToString(" · ").ifBlank { "Set up your profile" }
+        return parts.joinToString(" - ").ifBlank { "Set up your profile" }
     }
 
     private fun dayLabel(days: Int): String =
@@ -208,6 +301,9 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
     }
 
     private fun toggleTheme() = with(binding.ivThemeIcon) {
+        if (ThemeTransitionStore.isTransitionActive || !binding.btnThemeToggle.isEnabled) return@with
+        binding.btnThemeToggle.isEnabled = false
+
         val rotate = ObjectAnimator.ofFloat(
             binding.btnThemeToggle,
             View.ROTATION,
@@ -221,7 +317,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
                 ObjectAnimator.ofFloat(this@with, View.SCALE_Y, 1f, 0.85f),
                 rotate
             )
-            duration = 110L
+            duration = 200L
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     val nextMode = ThemeModeStore.current(requireContext()).next
@@ -235,7 +331,12 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
                         duration = 120L
                         addListener(object : AnimatorListenerAdapter() {
                             override fun onAnimationEnd(animation: Animator) {
-                                (activity as? HomeActivity)?.toggleThemeFrom(binding.btnThemeToggle)
+                                val homeActivity = activity as? HomeActivity
+                                if (homeActivity == null) {
+                                    binding.btnThemeToggle.isEnabled = true
+                                    return
+                                }
+                                homeActivity.toggleThemeFrom(binding.btnThemeToggle)
                             }
                         })
                         start()
@@ -255,6 +356,58 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
     private fun openPlanEditor() {
         findNavController().navigate(R.id.action_navProfile_to_trainingPlanEditorFragment)
+    }
+
+    private fun maybeShowFirstUserTour() {
+        val hasDays = currentState.selectedDays.isNotEmpty()
+        val hasMuscleGroups = currentState.trainingSlots.any { it.types.isNotEmpty() }
+        firstUserTour.normalizeForState(hasDays, hasMuscleGroups)
+        if (!firstUserTour.shouldRun(hasDays, hasMuscleGroups)) {
+            (activity as? HomeActivity)?.hideCoachMarkTour()
+            return
+        }
+
+        binding.root.post {
+            if (_binding == null) return@post
+            renderProfileTourStep(firstUserTour.currentStep())
+        }
+    }
+
+    private fun renderProfileTourStep(step: FirstUserTourStep) {
+        val homeActivity = activity as? HomeActivity ?: return
+        val target = when (step) {
+            FirstUserTourStep.ProfileWeekCard -> binding.weekCard
+            FirstUserTourStep.ProfileSplitCard -> binding.splitCard
+            else -> return
+        }
+
+        homeActivity.showCoachMarkTourStep(
+            target = target,
+            step = step,
+            previousEnabled = step.index > 0,
+            onPrevious = {
+                firstUserTour.previous()
+                routeForCurrentTourStep()
+            },
+            onNext = {
+                firstUserTour.next()
+                routeForCurrentTourStep()
+            },
+            onSkip = {
+                firstUserTour.complete()
+                homeActivity.hideCoachMarkTour()
+            }
+        )
+    }
+
+    private fun routeForCurrentTourStep() {
+        when (firstUserTour.currentStep()) {
+            FirstUserTourStep.HomeProfileTab -> findNavController().navigate(R.id.navHome)
+            FirstUserTourStep.SettingsDayGrid,
+            FirstUserTourStep.SettingsSaveDays -> openSettings(ProfileSettingsFragment.SECTION_DAYS)
+            FirstUserTourStep.PlanDaysList -> openPlanEditor()
+            else -> maybeShowFirstUserTour()
+        }
     }
 
     private fun Int.dp(): Int =

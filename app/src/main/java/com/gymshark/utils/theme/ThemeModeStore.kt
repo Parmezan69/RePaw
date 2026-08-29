@@ -28,7 +28,13 @@ object ThemeModeStore {
             .apply()
     }
 
+    fun apply(mode: AppThemeMode) {
+        if (AppCompatDelegate.getDefaultNightMode() != mode.nightMode) {
+            AppCompatDelegate.setDefaultNightMode(mode.nightMode)
+        }
+    }
+
     fun applySaved(context: Context) {
-        AppCompatDelegate.setDefaultNightMode(current(context).nightMode)
+        apply(current(context))
     }
 }

@@ -33,6 +33,7 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
 
     private var cameraService: CameraService? = null
     private var analyzer: OutputAnalyzer? = null
+    private var isMeasuring = false
 
     private val cameraPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -41,9 +42,10 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
             } else {
                 Snackbar.make(
                     binding.root,
-                    "Camera permission required",
+                    getString(R.string.pulse_permission_denied),
                     Snackbar.LENGTH_LONG
                 ).show()
+                setMeasuringState(false)
             }
         }
 
@@ -55,11 +57,11 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
 
     @SuppressLint("HandlerLeak")
     private val mainHandler: Handler = object : Handler(Looper.getMainLooper()) {
-    override fun handleMessage(msg: Message) {
+        override fun handleMessage(msg: Message) {
             when (msg.what) {
                 MESSAGE_UPDATE_REALTIME -> {
                     binding.tvResult.text = msg.obj.toString()
-                    binding.tvHint.text = "Hold steady. The signal is being analyzed."
+                    binding.tvHint.text = getString(R.string.pulse_analyzing_hint)
                 }
                 MESSAGE_UPDATE_FINAL -> {
                     val pulse = msg.obj.toString().toDouble().toInt()
@@ -68,15 +70,17 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
                         pulseVm.addMeasurement(pulse)
                     }
 
+                    setMeasuringState(false)
                     renderMetrics()
                 }
                 MESSAGE_CAMERA_NOT_AVAILABLE -> {
                     Snackbar.make(
                         binding.root,
-                        "Workout data not found",
+                        getString(R.string.pulse_camera_unavailable),
                         Snackbar.LENGTH_LONG
                     ).show()
 
+                    setMeasuringState(false)
                     analyzer?.stop()
                 }
             }
@@ -90,6 +94,7 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
         analyzer = OutputAnalyzer(requireContext(), binding.graphTextureView, mainHandler)
 
         setupMetrics()
+        renderMetrics()
         playIntro()
 
         binding.btnBack.setOnClickListener {
@@ -113,6 +118,8 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
         }
 
         binding.btnFinish.setOnClickListener {
+            if (pulseVm.avgBpm.value == null) return@setOnClickListener
+
             it.pressPulse()
             finishVm.registerActivity(System.currentTimeMillis())
             saveAndExit()
@@ -120,9 +127,9 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
     }
 
     private fun setupMetrics() = with(binding) {
-        metricMin.tvLabel.text = "min"
-        metricAvg.tvLabel.text = "avg"
-        metricMax.tvLabel.text = "max"
+        metricMin.tvLabel.text = getString(R.string.pulse_min)
+        metricAvg.tvLabel.text = getString(R.string.pulse_avg)
+        metricMax.tvLabel.text = getString(R.string.pulse_max)
     }
 
     private fun startMeasurementWithPermission() {
@@ -136,8 +143,11 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
     }
 
     private fun startMeasurement() {
-        binding.tvResult.text = "Measuring..."
-        binding.tvHint.text = "Cover the camera fully and avoid movement."
+        if (isMeasuring) return
+
+        setMeasuringState(true)
+        binding.tvResult.text = getString(R.string.pulse_measuring)
+        binding.tvHint.text = getString(R.string.pulse_measuring_hint)
         binding.cameraFrame.animate()
             .scaleX(1.04f)
             .scaleY(1.04f)
@@ -160,7 +170,8 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
                 analyzer?.measurePulse(textureView, this)
             }
         } else {
-            binding.tvHint.text = "Camera preview is preparing. Try again in a moment."
+            setMeasuringState(false)
+            binding.tvHint.text = getString(R.string.pulse_camera_preparing)
         }
     }
 
@@ -172,12 +183,31 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
         metricMin.tvValue.text = min?.toString() ?: "-"
         metricAvg.tvValue.text = avg?.toString() ?: "-"
         metricMax.tvValue.text = max?.toString() ?: "-"
-        tvResult.text = avg?.let { "$it bpm" } ?: "Ready to measure"
+        tvResult.text = avg?.let { getString(R.string.pulse_bpm_value, it) }
+            ?: getString(R.string.pulse_ready)
         tvHint.text = if (avg == null) {
-            "Camera access is requested only when measurement starts."
+            getString(R.string.pulse_permission_hint)
         } else {
-            "Pulse captured. Save to finish the workout."
+            getString(R.string.pulse_captured_hint)
         }
+        updateActions()
+    }
+
+    private fun setMeasuringState(measuring: Boolean) = with(binding) {
+        isMeasuring = measuring
+        btnStart.isEnabled = !measuring
+        btnStart.text = getString(
+            if (measuring) R.string.pulse_measuring else R.string.pulse_measure
+        )
+        updateActions()
+    }
+
+    private fun updateActions() = with(binding) {
+        val hasPulse = pulseVm.avgBpm.value != null
+
+        btnFinish.isEnabled = hasPulse && !isMeasuring
+        btnFinish.alpha = if (btnFinish.isEnabled) 1f else 0.56f
+        btnStart.alpha = if (btnStart.isEnabled) 1f else 0.7f
     }
 
     private fun saveAndExit() {
@@ -208,6 +238,7 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
         super.onPause()
         cameraService?.stop()
         analyzer?.stop()
+        setMeasuringState(false)
     }
 
     override fun onDestroyView() {

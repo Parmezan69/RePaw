@@ -14,6 +14,14 @@ class ProfileCompanionStore(
             motivationText = currentMotivation(today)
         )
 
+    fun debugSetCompanion(companionId: String, today: LocalDate = LocalDate.now()) {
+        val companion = AnimalCompanionCatalog.byId(companionId) ?: return
+        prefs.edit()
+            .putString(KEY_ANIMAL_ID, companion.id)
+            .putString(KEY_ANIMAL_ASSIGNED_DATE, today.toString())
+            .apply()
+    }
+
     private fun currentCompanion(): AnimalCompanion {
         val saved = AnimalCompanionCatalog.byId(prefs.getString(KEY_ANIMAL_ID, null))
         if (saved != null) return saved

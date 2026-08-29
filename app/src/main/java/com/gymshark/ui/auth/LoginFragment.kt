@@ -19,8 +19,13 @@ class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::i
 
         vm.loading.observe(viewLifecycleOwner) {
             binding.progress.visibleIf(it)
+            binding.btnLogin.isEnabled = !it
+            binding.tvToRegister.isEnabled = !it
         }
-        vm.error.observe(viewLifecycleOwner) { binding.tvError.text = it.orEmpty() }
+        vm.error.observe(viewLifecycleOwner) { message ->
+            binding.tvError.text = message.orEmpty()
+            binding.tvError.visibleIf(!message.isNullOrBlank())
+        }
         vm.loggedIn.observe(viewLifecycleOwner) { if (it == true) goHome() }
     }
 
@@ -43,6 +48,7 @@ class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::i
             val pass = binding.etPass.text.toString()
             if (email.isEmpty() || pass.length < 6) {
                 binding.tvError.text = getString(R.string.email_6)
+                binding.tvError.visibleIf(true)
             } else vm.login(email, pass)
         }
         binding.tvToRegister.setOnClickListener {

@@ -254,16 +254,22 @@
             <include
                 android:id="@+id/insightBestDay"
                 layout="@layout/item_progress_insight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" />
 
             <include
                 android:id="@+id/insightStreak"
                 layout="@layout/item_progress_insight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" />
 
             <include
                 android:id="@+id/insightWeight"
                 layout="@layout/item_progress_insight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" />
         </LinearLayout>
 

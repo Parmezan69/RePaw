@@ -1,7 +1,9 @@
 package com.gymshark.ui.home
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -15,11 +17,14 @@ import com.gymshark.data.db.entity.ExercisesEntity
 import com.gymshark.databinding.FragmentHomeBinding
 import com.gymshark.ui.home.adapter.ExerciseListItem
 import com.gymshark.ui.home.adapter.RecommendedExercisesAdapter
+import com.gymshark.ui.home.onboarding.FirstUserTourStep
+import com.gymshark.ui.home.onboarding.FirstUserTourStore
 import com.gymshark.ui.home.training.ExerciseInfoBottomSheet
 import com.gymshark.ui.home.training.TrainingViewModel
 import com.gymshark.utils.BaseAlert
 import com.gymshark.utils.BaseFragment
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -28,10 +33,17 @@ import kotlin.math.abs
 
 class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::inflate) {
 
+    companion object {
+        private const val KEY_HOME_EXERCISE_COACH_MARK_SEEN = "home_exercise_coach_mark_seen"
+    }
+
     private val trainingVm: TrainingViewModel by activityViewModel()
+    private val appPrefs: SharedPreferences by inject()
+    private val firstUserTour by lazy { FirstUserTourStore(appPrefs) }
 
     private var lastSelectedTypes: List<String> = emptyList()
     private var selectedDate: LocalDate = LocalDate.now()
+    private var coachMarkOverlay: CoachMarkOverlayView? = null
     private val recommendedAdapter by lazy {
         RecommendedExercisesAdapter { exercise ->
             ExerciseInfoBottomSheet
@@ -52,13 +64,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
 
         attachTouchHelper()
         binding.todayCard.root.setOnClickListener {
-            if (trainingVm.draft.value.exercises.isEmpty()) return@setOnClickListener
-            if (!hasTrainingPlan()) {
-                showTrainingPlanMissingAlert()
-                return@setOnClickListener
-            }
-
-            findNavController().navigate(R.id.action_navHome_to_prepareFragment)
+            openTodayWorkout()
+        }
+        binding.todayCard.btnStartWorkout.setOnClickListener {
+            openTodayWorkout()
         }
         binding.btnRestSetup.setOnClickListener {
             findNavController().navigate(R.id.action_navHome_to_navProfile)
@@ -85,11 +94,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
                 launch {
                     trainingVm.trainingDaysFlow.collect { calendarDays ->
                         binding.cvCalendar.setTrainingDays(calendarDays)
+                        maybeShowFirstUserTour()
                     }
                 }
                 launch {
                     trainingVm.trainingSlotsFlow.collect { slots ->
                         binding.cvCalendar.setTrainingSlots(slots)
+                        maybeShowFirstUserTour()
                     }
                 }
                 launch {
@@ -118,7 +129,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
                         binding.rvExercises.isVisible = draft.exercises.isNotEmpty()
                         binding.restTipsPanel.isVisible = draft.exercises.isEmpty() && lastSelectedTypes.isEmpty()
                         renderRestTipsIfNeeded()
-                        recommendedAdapter.submitList(sectionedItems)
+                        recommendedAdapter.submitList(sectionedItems) {
+                            maybeShowExerciseCoachMark()
+                            maybeShowFirstUserTour()
+                        }
                     }
                 }
                 launch {
@@ -135,11 +149,29 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         }
     }
 
+    override fun onDestroyView() {
+        coachMarkOverlay?.removeWithoutDismissCallback()
+        coachMarkOverlay = null
+        super.onDestroyView()
+    }
+
+    private fun openTodayWorkout() {
+        if (trainingVm.draft.value.exercises.isEmpty()) return
+        if (!hasTrainingPlan()) {
+            showTrainingPlanMissingAlert()
+            return
+        }
+
+        findNavController().navigate(R.id.action_navHome_to_prepareFragment)
+    }
+
     private fun updateTodayCard(exCount: Int) {
         val hasSetup = hasTrainingPlan()
         val isWorkout = exCount > 0
         binding.todayCard.root.alpha = 1f
         binding.todayCard.root.isClickable = isWorkout
+        binding.todayCard.btnStartWorkout.isVisible = isWorkout
+        binding.todayCard.btnStartWorkout.isEnabled = isWorkout
         binding.todayCard.root.setBackgroundResource(
             when {
                 isWorkout -> R.drawable.bg_home_today_workout
@@ -184,7 +216,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
             today.minusDays(1) -> "Yesterday"
             else -> selectedDate.dayOfWeek
                 .getDisplayName(TextStyle.SHORT, Locale.getDefault())
-                .replaceFirstChar { it.uppercase() } + " · ${selectedDate.dayOfMonth}.${selectedDate.monthValue}"
+                .replaceFirstChar { it.uppercase() } + " - ${selectedDate.dayOfMonth}.${selectedDate.monthValue}"
         }
     }
 
@@ -195,7 +227,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         binding.tvRestTitle.text = if (selectedDate == LocalDate.now()) {
             "Rest day"
         } else {
-            "Rest day · ${selectedDate.dayOfMonth}.${selectedDate.monthValue}"
+            "Rest day - ${selectedDate.dayOfMonth}.${selectedDate.monthValue}"
         }
         binding.tvRestSubtitle.text = "Recovery is part of the plan. Keep the day light, useful, and consistent."
         val hasSetup = hasTrainingPlan()
@@ -303,6 +335,130 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
                 findNavController().navigate(R.id.action_navHome_to_navProfile)
             })
             .show()
+    }
+
+    private fun maybeShowExerciseCoachMark() {
+        // Superseded by the required first-user tour.
+    }
+
+    private fun showExerciseCoachMarkIfReady(retryIfMissing: Boolean) {
+        if (_binding == null) return
+        if (appPrefs.getBoolean(KEY_HOME_EXERCISE_COACH_MARK_SEEN, false)) return
+        if (coachMarkOverlay != null || !binding.rvExercises.isVisible) return
+
+        val position = recommendedAdapter.firstExercisePosition()
+        if (position == -1) return
+
+        val target = binding.rvExercises
+            .findViewHolderForAdapterPosition(position)
+            ?.itemView
+
+        if (target == null || !target.isShown || target.width == 0 || target.height == 0) {
+            if (retryIfMissing) {
+                binding.rvExercises.postDelayed(
+                    { showExerciseCoachMarkIfReady(retryIfMissing = false) },
+                    120L
+                )
+            }
+            return
+        }
+
+        showExerciseCoachMark(target)
+    }
+
+    private fun showExerciseCoachMark(target: View) {
+        val overlay = CoachMarkOverlayView(requireContext()).apply {
+            bind(
+                target = target,
+                message = getString(R.string.home_exercise_coach_mark),
+                onDismissed = {
+                    appPrefs.edit()
+                        .putBoolean(KEY_HOME_EXERCISE_COACH_MARK_SEEN, true)
+                        .apply()
+                    coachMarkOverlay = null
+                }
+            )
+        }
+
+        coachMarkOverlay = overlay
+        binding.root.addView(
+            overlay,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        overlay.bringToFront()
+        overlay.requestFocus()
+    }
+
+    private fun maybeShowFirstUserTour() {
+        if (_binding == null) return
+        val hasDays = trainingVm.trainingDaysFlow.value.isNotEmpty()
+        val hasMuscleGroups = trainingVm.trainingSlotsFlow.value.any { it.types.isNotEmpty() }
+        firstUserTour.normalizeForState(hasDays, hasMuscleGroups)
+        if (!firstUserTour.shouldRun(hasDays, hasMuscleGroups)) {
+            (activity as? HomeActivity)?.hideCoachMarkTour()
+            return
+        }
+
+        binding.root.post {
+            if (_binding == null) return@post
+            renderHomeTourStep(firstUserTour.currentStep())
+        }
+    }
+
+    private fun renderHomeTourStep(step: FirstUserTourStep) {
+        val homeActivity = activity as? HomeActivity ?: return
+        val target = when (step) {
+            FirstUserTourStep.HomeProfileTab -> homeActivity.bottomNavigationTarget()
+            FirstUserTourStep.HomeCalendar,
+            FirstUserTourStep.HomeCalendarDrag -> binding.cvCalendar
+            FirstUserTourStep.HomeExerciseDetails,
+            FirstUserTourStep.HomeExerciseGestures -> firstExerciseTarget() ?: binding.rvExercises
+            FirstUserTourStep.HomeStartWorkout ->
+                binding.todayCard.btnStartWorkout.takeIf { it.isShown } ?: binding.todayCard.root
+            else -> return
+        }
+
+        homeActivity.showCoachMarkTourStep(
+            target = target,
+            step = step,
+            previousEnabled = step.index > 0,
+            onPrevious = {
+                firstUserTour.previous()
+                routeForCurrentTourStep()
+            },
+            onNext = {
+                if (step == FirstUserTourStep.HomeStartWorkout) {
+                    firstUserTour.complete()
+                    homeActivity.hideCoachMarkTour()
+                    return@showCoachMarkTourStep
+                }
+                firstUserTour.next()
+                routeForCurrentTourStep()
+            },
+            onSkip = {
+                firstUserTour.complete()
+                homeActivity.hideCoachMarkTour()
+            }
+        )
+    }
+
+    private fun firstExerciseTarget(): View? {
+        val position = recommendedAdapter.firstExercisePosition()
+        if (position == -1) return null
+        return binding.rvExercises.findViewHolderForAdapterPosition(position)?.itemView
+    }
+
+    private fun routeForCurrentTourStep() {
+        when (firstUserTour.currentStep()) {
+            FirstUserTourStep.ProfileWeekCard,
+            FirstUserTourStep.ProfileSplitCard -> {
+                findNavController().navigate(R.id.action_navHome_to_navProfile)
+            }
+            else -> maybeShowFirstUserTour()
+        }
     }
 
     private fun attachTouchHelper() {

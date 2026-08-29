@@ -10,6 +10,7 @@ import com.gymshark.domain.models.Pentagon
 import com.gymshark.domain.models.Series
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -28,10 +29,12 @@ data class ProfileState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModel(
     private val userRepository: UserRepository,
-    prefs: SharedPreferences
+    prefs: SharedPreferences,
+    private val launcherIconController: PetLauncherIconController
 ) : ViewModel() {
 
     private val companionStore = ProfileCompanionStore(prefs)
+    private val companionRefreshToken = MutableStateFlow(0)
 
     private val currentUserFlow = userRepository.currentUserIdFlow
         .flatMapLatest { id ->
@@ -48,14 +51,16 @@ class ProfileViewModel(
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val profileState =
-        combine(currentUserFlow, plannedDaysFlow, daySlotsFlow) { user, days, slots ->
+        combine(currentUserFlow, plannedDaysFlow, daySlotsFlow, companionRefreshToken) { user, days, slots, _ ->
+            val hero = companionStore.currentHeroState()
+            launcherIconController.sync(hero.companion)
             ProfileState(
                 user = user,
                 selectedDays = days,
                 trainingSlots = slots,
-                hero = companionStore.currentHeroState()
+                hero = hero
             )
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, ProfileState())
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, ProfileState(hero = companionStore.currentHeroState()))
 
     fun saveUser(user: UserEntity) = viewModelScope.launch {
         val userId = user.userId.ifBlank { userRepository.currentUserId() ?: "1" }
@@ -136,6 +141,12 @@ class ProfileViewModel(
         viewModelScope.launch {
             userRepository.debugSetSeries(series)
         }
+    }
+
+    fun debugSetCompanion(companion: AnimalCompanion) {
+        companionStore.debugSetCompanion(companion.id)
+        launcherIconController.sync(companion)
+        companionRefreshToken.value = companionRefreshToken.value + 1
     }
 
     private fun emptyUser(): UserEntity =

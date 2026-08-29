@@ -69,6 +69,9 @@ class RecommendedExercisesAdapter(
         }
     }
 
+    fun firstExercisePosition(): Int =
+        currentList.indexOfFirst { it is ExerciseListItem.ExerciseRow }
+
     /**
      * Нужен для drag start/end из ItemTouchHelper.
      */

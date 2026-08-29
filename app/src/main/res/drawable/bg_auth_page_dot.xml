@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape>
+            <size
+                android:width="22dp"
+                android:height="8dp" />
+            <solid android:color="@color/trainingAction" />
+            <corners android:radius="4dp" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <size
+                android:width="8dp"
+                android:height="8dp" />
+            <solid android:color="@color/strokeSubtle" />
+            <corners android:radius="4dp" />
+        </shape>
+    </item>
+</selector>

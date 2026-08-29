@@ -3,11 +3,14 @@ package com.gymshark.utils.view
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
-import androidx.annotation.RequiresApi
 
-@RequiresApi(Build.VERSION_CODES.R)
 fun View.hapticConfirm() {
-    performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+    val feedback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        HapticFeedbackConstants.CONFIRM
+    } else {
+        HapticFeedbackConstants.CONTEXT_CLICK
+    }
+    performHapticFeedback(feedback)
 }
 
 fun View.hapticTick() {

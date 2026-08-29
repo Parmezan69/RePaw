@@ -11,7 +11,6 @@ import com.gymshark.R
 import com.gymshark.databinding.ActivityAuthBinding
 import com.gymshark.ui.home.HomeActivity
 import com.gymshark.utils.BaseActivity
-import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class AuthActivity : BaseActivity<ActivityAuthBinding>(ActivityAuthBinding::inflate) {
 
@@ -29,8 +28,6 @@ class AuthActivity : BaseActivity<ActivityAuthBinding>(ActivityAuthBinding::infl
             Intent(context, AuthActivity::class.java).putExtra(EXTRA_START, Start.REGISTER.name)
     }
 
-    private val vm: AuthViewModel by viewModel()
-
     private val navController: NavController by lazy(LazyThreadSafetyMode.NONE) {
         (supportFragmentManager.findFragmentById(R.id.authNavHost) as NavHostFragment).navController
     }
@@ -38,27 +35,16 @@ class AuthActivity : BaseActivity<ActivityAuthBinding>(ActivityAuthBinding::infl
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (vm.loggedIn.value == true) {
-            openHomeAndFinish(); return
-        }
-
         ensureNavHost()
 
         if (savedInstanceState == null) {
-            val start = when (intent.getStringExtra(EXTRA_START)) {
-                Start.REGISTER.name -> R.id.registerFragment
-                else -> R.id.loginFragment
-            }
-
             val graph = navController.navInflater.inflate(R.navigation.nav_graph).apply {
-                setStartDestination(start)
+                setStartDestination(R.id.onboardingFragment)
             }
 
             val handled = navController.handleDeepLink(intent)
             if (!handled) navController.setGraph(graph, bundleOf())
         }
-
-        vm.loggedIn.observe(this) { if (it == true) openHomeAndFinish() }
     }
 
     private fun ensureNavHost() {
@@ -73,7 +59,7 @@ class AuthActivity : BaseActivity<ActivityAuthBinding>(ActivityAuthBinding::infl
         }
     }
 
-    private fun openHomeAndFinish() {
+    fun openHomeAndFinish() {
         startActivity(
             Intent(this, HomeActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

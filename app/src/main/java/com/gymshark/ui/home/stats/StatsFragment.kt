@@ -6,8 +6,6 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -55,7 +53,6 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        applyInsets()
         setupStaticText()
         setupRangeSelector()
         playIntro()
@@ -399,15 +396,6 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
             }
         }
         binding.moodBars.addView(view)
-    }
-
-    private fun applyInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.statsScroll) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(view.paddingLeft, bars.top, view.paddingRight, 0)
-            insets
-        }
-        ViewCompat.requestApplyInsets(binding.statsScroll)
     }
 
     private fun playIntro() {

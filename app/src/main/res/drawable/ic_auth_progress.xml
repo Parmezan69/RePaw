@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M10,36L18,27L25,31L38,14"
+        android:strokeColor="@color/trainingAction"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4" />
+    <path
+        android:fillColor="@color/trainingStatus"
+        android:pathData="M9,34A3,3 0,1 1,9 40A3,3 0,1 1,9 34Z" />
+    <path
+        android:fillColor="@color/trainingStatus"
+        android:pathData="M38,11A3,3 0,1 1,38 17A3,3 0,1 1,38 11Z" />
+</vector>

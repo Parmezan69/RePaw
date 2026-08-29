@@ -55,8 +55,13 @@
     <color name="calendarCyanSurface">#142938</color>
     <color name="calendarRoseMuted">#D65A6A</color>
     <color name="calendarRoseSurface">#321B24</color>
-    <color name="bottom_nav_haze">#4D1A1824</color>
-    <color name="bottom_nav_haze_stroke">#402A2738</color>
+    <color name="bottom_nav_haze">#661A1824</color>
+    <color name="bottom_nav_haze_stroke">#55FFFFFF</color>
+    <color name="bottom_nav_canvas_fill">#00000000</color>
+    <color name="bottom_nav_border">#3DFFFFFF</color>
+    <color name="bottom_nav_icon_active">#38BDF8</color>
+    <color name="bottom_nav_icon_inactive">#B8C5D4</color>
+    <color name="bottom_nav_morph">#38BDF8</color>
     <color name="profile_glass">#A61A1824</color>
     <color name="profile_glass_soft">#66211F2D</color>
     <color name="profile_glass_stroke">#38FFFFFF</color>
@@ -89,6 +94,23 @@
     <color name="text_secondary">#A8A3C7</color>
 
     <color name="danger">#FF5A6A</color>
+
+    <color name="pulse_bg">#0F1117</color>
+    <color name="pulse_surface">#181D29</color>
+    <color name="pulse_surface_raised">#202636</color>
+    <color name="pulse_surface_soft">#121722</color>
+    <color name="pulse_stroke">#2A3242</color>
+    <color name="pulse_stroke_strong">#3A465C</color>
+    <color name="pulse_primary">#38BDF8</color>
+    <color name="pulse_primary_pressed">#0EA5E9</color>
+    <color name="pulse_primary_container">#123044</color>
+    <color name="pulse_success">#34D399</color>
+    <color name="pulse_warning">#F59E0B</color>
+    <color name="pulse_error">#F87171</color>
+    <color name="pulse_text_primary">#F4F7FB</color>
+    <color name="pulse_text_secondary">#A8B2C4</color>
+    <color name="pulse_text_disabled">#667085</color>
+    <color name="pulse_on_primary">#03141F</color>
 
 
     <color name="Purple_Plum">#585CE5</color>

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
@@ -13,6 +14,7 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.gymshark.R
 import com.gymshark.databinding.FragmentRegisterBinding
 import com.gymshark.utils.BaseFragment
+import com.gymshark.utils.visibleIf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -28,7 +30,7 @@ class RegisterFragment : BaseFragment<FragmentRegisterBinding>(FragmentRegisterB
                 val account = task.result
                 signInWithGoogleToFirebase(account)
             } catch (e: Exception) {
-                binding.tvError.text = e.message ?: "Google Sign-In failed"
+                showError(e.message ?: getString(R.string.auth_error_google_failed))
                 vm.loading.value = false
             }
         }
@@ -47,28 +49,38 @@ class RegisterFragment : BaseFragment<FragmentRegisterBinding>(FragmentRegisterB
             val pass = binding.etPass.text.toString()
 
             if (email.isEmpty() || pass.length < 6) {
-                binding.tvError.text = "Перевір email і пароль (мін. 6 символів)"
+                showError(getString(R.string.email_6))
                 return@setOnClickListener
             }
 
             vm.register(email, pass)
         }
 
-        binding.btnGoogleSignIn?.setOnClickListener {
+        binding.btnGoogleSignIn.setOnClickListener {
             vm.loading.value = true
             googleSignInLauncher.launch(googleSignInClient.signInIntent)
         }
 
-        vm.loading.observe(viewLifecycleOwner) {
-            binding.progress.visibility = if (it) View.VISIBLE else View.GONE
+        binding.tvToLogin.setOnClickListener {
+            findNavController().navigate(R.id.loginFragment)
         }
-        vm.error.observe(viewLifecycleOwner) { binding.tvError.text = it.orEmpty() }
+
+        vm.loading.observe(viewLifecycleOwner) { isLoading ->
+            binding.progress.visibleIf(isLoading)
+            binding.btnRegister.isEnabled = !isLoading
+            binding.btnGoogleSignIn.isEnabled = !isLoading
+            binding.tvToLogin.isEnabled = !isLoading
+        }
+        vm.error.observe(viewLifecycleOwner) { message ->
+            binding.tvError.text = message.orEmpty()
+            binding.tvError.visibleIf(!message.isNullOrBlank())
+        }
         vm.loggedIn.observe(viewLifecycleOwner) { if (it == true) goHome() }
     }
 
     private fun signInWithGoogleToFirebase(account: GoogleSignInAccount?) {
         if (account == null) {
-            binding.tvError.text = "Google Sign-In failed"
+            showError(getString(R.string.auth_error_google_failed))
             vm.loading.value = false
             return
         }
@@ -79,14 +91,17 @@ class RegisterFragment : BaseFragment<FragmentRegisterBinding>(FragmentRegisterB
                 val result = FirebaseAuth.getInstance().signInWithCredential(credential).await()
                 val uid = result.user?.uid ?: error("Google Sign-In: no UID returned")
                 val email = result.user?.email ?: ""
-                // Delegate to the ViewModel so it can create the local UserEntity
-                // and persist the uid - identical to the email-registration path.
                 vm.handleGoogleSignIn(uid, email)
             } catch (e: Exception) {
-                binding.tvError.text = e.message ?: "Google Sign-In failed"
+                showError(e.message ?: getString(R.string.auth_error_google_failed))
                 vm.loading.value = false
             }
         }
+    }
+
+    private fun showError(message: String) {
+        binding.tvError.text = message
+        binding.tvError.visibleIf(message.isNotBlank())
     }
 
     private fun goHome() {
