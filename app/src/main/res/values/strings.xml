@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">My Application</string>
+    <string name="app_name">Repaw</string>
 
     <string name="default_web_client_id" translatable="false">307641599230-quung09esmchmuva8lhiildr1t65rv3i.apps.googleusercontent.com</string>
     <string name="email_6">Check email and password (min. 6 characters)</string>

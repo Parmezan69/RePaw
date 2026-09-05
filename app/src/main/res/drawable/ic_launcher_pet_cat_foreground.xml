@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path android:fillColor="#263145" android:pathData="M24,32 L33,16 L45,30 L63,30 L75,16 L84,32 L78,39 L66,34 L42,34 L30,39 Z" />
-    <path android:fillColor="@android:color/transparent" android:pathData="M18,44 L34,47 M16,55 L34,55 M18,66 L34,63 M90,44 L74,47 M92,55 L74,55 M90,66 L74,63" android:strokeColor="#8ED8FF" android:strokeWidth="3" android:strokeLineCap="round" />
-    <path android:fillColor="#009C8A" android:pathData="M35,49 h8 v14 h-8 z M65,49 h8 v14 h-8 z M43,54 h22 v4 h-22 z" />
-    <path android:fillColor="@android:color/transparent" android:pathData="M31,75 C42,84 66,84 77,75" android:strokeColor="#F4F4F5" android:strokeWidth="3" android:strokeLineCap="round" />
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_pet_medallion" />
+    <item android:drawable="@drawable/animal_companion_cat" android:left="16dp" android:top="16dp" android:right="16dp" android:bottom="16dp" />
+    <item android:drawable="@drawable/ic_launcher_pet_cat_accent" />
+</layer-list>

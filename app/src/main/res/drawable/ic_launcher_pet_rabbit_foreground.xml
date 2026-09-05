@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path android:fillColor="#DCEBFF" android:pathData="M34,39 C27,20 30,8 39,6 C46,17 45,30 42,40 Z M66,40 C63,30 62,17 69,6 C78,8 81,20 74,39 Z" />
-    <path android:fillColor="#F9A8D4" android:fillAlpha="0.68" android:pathData="M37,35 C34,24 35,16 39,13 C42,21 42,29 40,36 Z M68,36 C66,29 66,21 69,13 C73,16 74,24 71,35 Z" />
-    <path android:fillColor="@android:color/transparent" android:pathData="M22,75 C27,69 32,69 37,75 M71,75 C76,69 81,69 86,75" android:strokeColor="#DCEBFF" android:strokeWidth="3" android:strokeLineCap="round" />
-    <path android:fillColor="#009C8A" android:pathData="M35,49 h8 v14 h-8 z M65,49 h8 v14 h-8 z M43,54 h22 v4 h-22 z" />
-    <path android:fillColor="@android:color/transparent" android:pathData="M32,78 C43,84 65,84 76,78" android:strokeColor="#F4F4F5" android:strokeWidth="3" android:strokeLineCap="round" />
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_pet_medallion" />
+    <item android:drawable="@drawable/animal_companion_rabbit" android:left="16dp" android:top="16dp" android:right="16dp" android:bottom="16dp" />
+    <item android:drawable="@drawable/ic_launcher_pet_rabbit_accent" />
+</layer-list>

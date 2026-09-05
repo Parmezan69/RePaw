@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path android:fillColor="#64748B" android:pathData="M20,34 L34,13 L46,36 L62,36 L74,13 L88,34 L75,43 L33,43 Z" />
-    <path android:fillColor="@android:color/transparent" android:pathData="M19,72 L33,58 M29,82 L43,64 M89,72 L75,58 M79,82 L65,64" android:strokeColor="#CBD5E1" android:strokeWidth="3.2" android:strokeLineCap="round" />
-    <path android:fillColor="@android:color/transparent" android:pathData="M23,31 L34,13 L46,36 M62,36 L74,13 L85,31" android:strokeColor="#8ED8FF" android:strokeWidth="2.4" android:strokeLineCap="round" />
-    <path android:fillColor="#009C8A" android:pathData="M35,49 h8 v14 h-8 z M65,49 h8 v14 h-8 z M43,54 h22 v4 h-22 z" />
-    <path android:fillColor="@android:color/transparent" android:pathData="M31,77 C43,84 65,84 77,77" android:strokeColor="#F4F4F5" android:strokeWidth="3" android:strokeLineCap="round" />
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_pet_medallion" />
+    <item android:drawable="@drawable/animal_companion_wolf" android:left="16dp" android:top="16dp" android:right="16dp" android:bottom="16dp" />
+    <item android:drawable="@drawable/ic_launcher_pet_wolf_accent" />
+</layer-list>
