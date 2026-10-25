@@ -14,6 +14,9 @@ class ProfileCompanionStore(
             motivationText = currentMotivation(today)
         )
 
+    fun assignedCompanion(): AnimalCompanion? =
+        AnimalCompanionCatalog.byId(prefs.getString(KEY_ANIMAL_ID, null))
+
     fun debugSetCompanion(companionId: String, today: LocalDate = LocalDate.now()) {
         val companion = AnimalCompanionCatalog.byId(companionId) ?: return
         prefs.edit()
@@ -23,7 +26,7 @@ class ProfileCompanionStore(
     }
 
     private fun currentCompanion(): AnimalCompanion {
-        val saved = AnimalCompanionCatalog.byId(prefs.getString(KEY_ANIMAL_ID, null))
+        val saved = assignedCompanion()
         if (saved != null) return saved
 
         val selected = pickWeighted(AnimalCompanionCatalog.animals)

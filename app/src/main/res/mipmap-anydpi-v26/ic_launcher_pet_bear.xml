@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_pet_background" />
-    <foreground android:drawable="@drawable/ic_launcher_pet_bear_foreground" />
+    <background android:drawable="@android:color/black" />
+    <foreground android:drawable="@drawable/icon_bear" />
     <monochrome android:drawable="@drawable/animal_companion_bear" />
 </adaptive-icon>

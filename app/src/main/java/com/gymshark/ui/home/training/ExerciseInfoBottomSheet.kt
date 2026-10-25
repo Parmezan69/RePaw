@@ -9,12 +9,15 @@ import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.gymshark.R
 import com.gymshark.databinding.BsExerciseInfoBinding
+import java.util.Locale
 
 class ExerciseInfoBottomSheet : BottomSheetDialogFragment() {
 
@@ -59,6 +62,7 @@ class ExerciseInfoBottomSheet : BottomSheetDialogFragment() {
             category.takeIf { it.isNotBlank() },
             "Difficulty $difficulty/3"
         ).joinToString(" - ")
+        renderMovementGuide(title)
         binding.tvSetup.text = "Setup"
         binding.tvExecution.text = guide.execution
         binding.tvCues.text = guide.cues.joinToString(separator = "\n") { "- $it" }
@@ -67,6 +71,17 @@ class ExerciseInfoBottomSheet : BottomSheetDialogFragment() {
             separator = "\n"
         ) { "- $it" }
         binding.btnClose.setOnClickListener { dismiss() }
+    }
+
+    private fun renderMovementGuide(title: String) {
+        val drawable = ExerciseGuideArtwork.drawableFor(title)
+        binding.movementGuideContainer.isVisible = drawable != null
+        binding.genericGuideContainer.isVisible = drawable == null
+
+        drawable?.let {
+            binding.ivMovementGuide.setImageResource(it)
+            binding.ivMovementGuide.contentDescription = "$title: start and finish positions"
+        }
     }
 
     private fun applyBottomSheetInsets() {
@@ -168,6 +183,15 @@ class ExerciseInfoBottomSheet : BottomSheetDialogFragment() {
 
         private fun String.hasAny(vararg needles: String): Boolean =
             needles.any { contains(it) }
+    }
+
+    private object ExerciseGuideArtwork {
+        fun drawableFor(title: String): Int? =
+            when (title.trim().lowercase(Locale.ROOT)) {
+                "випади з гантелями", "dumbbell lunges" ->
+                    R.drawable.exercise_guide_dumbbell_lunge
+                else -> null
+            }
     }
 
     companion object {

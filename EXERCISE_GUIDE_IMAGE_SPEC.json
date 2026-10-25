@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "spec_name": "Gymshark Exercise Movement Guide",
+  "purpose": "Generate a consistent start-to-finish exercise illustration for the Android exercise guide screen.",
+  "usage": {
+    "instruction": "Treat this JSON as the source of truth. Replace only the fields inside exercise_input for each new exercise. Keep all fixed visual and output rules unchanged unless the user explicitly requests a new style.",
+    "required_user_input": [
+      "exercise_name",
+      "equipment",
+      "start_pose",
+      "finish_pose"
+    ],
+    "output_filename_pattern": "exercise_guide_{exercise_slug}.png",
+    "android_resource_directory": "app/src/main/res/drawable-nodpi"
+  },
+  "exercise_input": {
+    "exercise_slug": "dumbbell_lunge",
+    "exercise_name": "Випади з гантелями",
+    "equipment": "one dumbbell in each hand",
+    "camera_angle": "three-quarter side view",
+    "start_pose": "Full body standing upright, feet hip-width and parallel, torso tall and braced, arms straight down, one dumbbell held in each hand beside the hips.",
+    "finish_pose": "The same person after stepping forward into a controlled lunge: front foot fully planted, front knee close to 90 degrees and directly above the ankle, rear knee close to the floor, rear heel raised, pelvis neutral, torso upright, arms straight with dumbbells hanging beside the body.",
+    "movement_arrow": "A single clean teal curved arrow pointing forward and downward from the start pose to the finish pose.",
+    "alignment_cues": [
+      "front knee tracks in the same direction as the toes",
+      "front heel remains planted",
+      "torso remains upright",
+      "both feet touch the floor"
+    ]
+  },
+  "fixed_composition": {
+    "layout": "One wide horizontal illustration containing exactly two full-body poses.",
+    "left_half": "Start position.",
+    "right_half": "Finish position.",
+    "consistency": "Both poses must show the same person, clothing, equipment, scale, camera angle, lighting, and rendering style.",
+    "framing": "Show each figure completely from head to feet with generous transparent padding on every canvas edge.",
+    "floor": "Add one thin pale floor line beneath both poses.",
+    "ui_labels": "Do not render Start or Finish in the image. Android renders these labels separately."
+  },
+  "fixed_visual_style": {
+    "medium": "Premium clean soft 3D educational render.",
+    "character": "Simplified, faceless, anatomically credible athletic mannequin with neutral presentation.",
+    "clothing": "Fitted graphite athletic clothing with restrained teal seam details.",
+    "equipment_style": "Clean modern equipment in dark teal with realistic proportions.",
+    "lighting": "Soft studio lighting with subtle contact shadows.",
+    "mood": "Professional, calm, precise, and instructional rather than playful.",
+    "palette": {
+      "graphite": "#10201C",
+      "teal": "#009C8A",
+      "dark_teal": "#006B5F",
+      "pale_mint": "#D5F3EE",
+      "white_highlight": "#FFFFFF"
+    }
+  },
+  "output_requirements": {
+    "format": "PNG",
+    "color_mode": "RGBA",
+    "background": "Genuine alpha transparency. Pixels outside the figures, arrow, floor line, and soft shadows must have alpha 0.",
+    "preferred_aspect_ratio": "approximately 2.25:1 landscape",
+    "minimum_width_px": 1600,
+    "intended_display_size_dp": "approximately 340 x 150",
+    "text_in_image": false,
+    "logo_in_image": false,
+    "watermark_in_image": false
+  },
+  "generation_prompt_template": [
+    "Use case: scientific-educational.",
+    "Create a wide movement guide for {exercise_name} using {equipment}.",
+    "Show the same neutral faceless 3D athletic mannequin exactly twice in one horizontal composition.",
+    "Left pose - start: {start_pose}",
+    "Right pose - finish: {finish_pose}",
+    "Camera angle: {camera_angle}.",
+    "Movement cue: {movement_arrow}",
+    "Required body alignment: {alignment_cues}.",
+    "Use the fixed composition, visual style, palette, and output requirements from this specification.",
+    "Output a genuine transparent RGBA PNG. Do not simulate transparency with a checkerboard or grid."
+  ],
+  "negative_prompt": [
+    "checkerboard pattern or transparency grid",
+    "opaque white, gray, black, or colored background",
+    "more or fewer than two figures",
+    "different people or clothing between poses",
+    "extra or missing limbs, fingers, weights, or equipment",
+    "cropped head, hands, equipment, knees, or feet",
+    "anatomically unsafe joint alignment",
+    "floating feet or equipment",
+    "identifiable face",
+    "exaggerated bodybuilding proportions",
+    "gym interior or decorative scenery",
+    "text, letters, numbers, labels, logo, or watermark",
+    "card border or phone frame"
+  ],
+  "validation": {
+    "visual_checks": [
+      "The exercise is recognizable without reading the title.",
+      "Start and finish positions are unambiguous.",
+      "Both poses use the same person, view, scale, clothing, and equipment.",
+      "Joint and equipment positions are anatomically plausible.",
+      "All foreground elements fit inside the canvas.",
+      "The image contains no generated text."
+    ],
+    "technical_checks": [
+      "PNG pixel format contains an alpha channel.",
+      "All four corner pixels have alpha 0.",
+      "No checkerboard pixels are baked into the image.",
+      "The asset is stored in drawable-nodpi.",
+      "The Android debug build succeeds after integration."
+    ],
+    "rejection_rule": "Reject and regenerate the asset if any visual or technical check fails. Do not integrate a failed image."
+  }
+}

@@ -23,7 +23,7 @@
             android:layout_height="match_parent"
             android:contentDescription="@string/onboarding_train_title"
             android:scaleType="fitCenter"
-            android:src="@drawable/onboarding_scene_train" />
+            android:src="@drawable/onboarding_scene_train_generated" />
     </FrameLayout>
 
     <TextView

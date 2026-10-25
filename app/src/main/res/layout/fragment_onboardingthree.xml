@@ -22,7 +22,7 @@
             android:layout_height="match_parent"
             android:contentDescription="@string/onboarding_progress_title"
             android:scaleType="fitCenter"
-            android:src="@drawable/onboarding_scene_progress" />
+            android:src="@drawable/onboarding_scene_progress_transparent" />
 
     </FrameLayout>
 

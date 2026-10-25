@@ -4,37 +4,100 @@
     android:height="180dp"
     android:viewportWidth="240"
     android:viewportHeight="180">
+
+    <path
+        android:fillColor="@color/trainingAction"
+        android:fillAlpha="0.10"
+        android:pathData="M18,42 C18,26 31,13 47,13 H193 C209,13 222,26 222,42 V138 C222,154 209,167 193,167 H47 C31,167 18,154 18,138 Z" />
+
+    <path
+        android:fillColor="@color/surfaceElevated"
+        android:fillAlpha="0.50"
+        android:pathData="M31,31 H209 C217,31 223,37 223,45 V145 C223,153 217,159 209,159 H31 C23,159 17,153 17,145 V45 C17,37 23,31 31,31 Z" />
+
     <path
         android:fillColor="@color/surfaceCard"
-        android:pathData="M38,28h164a14,14 0,0 1,14 14v104a14,14 0,0 1,-14 14h-164a14,14 0,0 1,-14 -14v-104a14,14 0,0 1,14 -14z" />
+        android:pathData="M29,23 H211 C219,23 225,29 225,37 V137 C225,145 219,151 211,151 H29 C21,151 15,145 15,137 V37 C15,29 21,23 29,23 Z" />
+
     <path
         android:fillColor="@color/trainingActionSurface"
-        android:pathData="M38,28h164a14,14 0,0 1,14 14v20h-192v-20a14,14 0,0 1,14 -14z" />
-    <path
-        android:fillColor="@color/trainingAction"
-        android:pathData="M58,18h10v24h-10zM172,18h10v24h-10z" />
+        android:pathData="M29,23 H211 C219,23 225,29 225,37 V55 H15 V37 C15,29 21,23 29,23 Z" />
+
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M52,84h24v22h-24zM88,84h24v22h-24zM124,84h24v22h-24zM160,84h24v22h-24zM52,120h24v22h-24zM88,120h24v22h-24zM124,120h24v22h-24zM160,120h24v22h-24z"
+        android:pathData="M29,23 H211 C219,23 225,29 225,37 V137 C225,145 219,151 211,151 H29 C21,151 15,145 15,137 V37 C15,29 21,23 29,23 Z"
         android:strokeColor="@color/strokeSubtle"
-        android:strokeWidth="3" />
+        android:strokeWidth="2" />
+
     <path
         android:fillColor="@color/trainingAction"
-        android:fillAlpha="0.18"
-        android:pathData="M88,84h24v22h-24zM124,120h24v22h-24zM160,84h24v22h-24z" />
+        android:pathData="M31,34 A5,5 0,1 0,41 34 A5,5 0,1 0,31 34" />
+
+    <path
+        android:fillColor="@color/textSecondary"
+        android:fillAlpha="0.45"
+        android:pathData="M49,31 H91 C94,31 96,33 96,36 C96,39 94,41 91,41 H49 C46,41 44,39 44,36 C44,33 46,31 49,31 Z" />
+
+    <path
+        android:fillColor="@color/trainingStatus"
+        android:pathData="M198,29 A10,10 0,1 0,218 29 A10,10 0,1 0,198 29" />
+
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M82,53h76"
-        android:strokeColor="@color/trainingAction"
+        android:pathData="M203,29 L207,33 L214,24"
+        android:strokeColor="@color/trainingOnAction"
         android:strokeLineCap="round"
-        android:strokeWidth="5" />
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.5" />
+
+    <path
+        android:fillColor="@color/surfaceElevated"
+        android:pathData="M27,68 H47 C51,68 54,71 54,75 V100 C54,104 51,107 47,107 H27 C23,107 20,104 20,100 V75 C20,71 23,68 27,68 Z
+            M58,68 H78 C82,68 85,71 85,75 V100 C85,104 82,107 78,107 H58 C54,107 51,104 51,100 V75 C51,71 54,68 58,68 Z
+            M89,68 H109 C113,68 116,71 116,75 V100 C116,104 113,107 109,107 H89 C85,107 82,104 82,100 V75 C82,71 85,68 89,68 Z
+            M120,68 H140 C144,68 147,71 147,75 V100 C147,104 144,107 140,107 H120 C116,107 113,104 113,100 V75 C113,71 116,68 120,68 Z
+            M151,68 H171 C175,68 178,71 178,75 V100 C178,104 175,107 171,107 H151 C147,107 144,104 144,100 V75 C144,71 147,68 151,68 Z
+            M182,68 H202 C206,68 209,71 209,75 V100 C209,104 206,107 202,107 H182 C178,107 175,104 175,100 V75 C175,71 178,68 182,68 Z" />
+
+    <path
+        android:fillColor="@color/trainingAction"
+        android:pathData="M58,68 H78 C82,68 85,71 85,75 V100 C85,104 82,107 78,107 H58 C54,107 51,104 51,100 V75 C51,71 54,68 58,68 Z
+            M120,68 H140 C144,68 147,71 147,75 V100 C147,104 144,107 140,107 H120 C116,107 113,104 113,100 V75 C113,71 116,68 120,68 Z
+            M182,68 H202 C206,68 209,71 209,75 V100 C209,104 206,107 202,107 H182 C178,107 175,104 175,100 V75 C175,71 178,68 182,68 Z" />
+
+    <path
+        android:fillColor="@color/textSecondary"
+        android:fillAlpha="0.62"
+        android:pathData="M31,78 A3,3 0,1 0,37 78 A3,3 0,1 0,31 78 M93,78 A3,3 0,1 0,99 78 A3,3 0,1 0,93 78 M155,78 A3,3 0,1 0,161 78 A3,3 0,1 0,155 78" />
+
+    <path
+        android:fillColor="@color/trainingOnAction"
+        android:pathData="M62,78 A3,3 0,1 0,68 78 A3,3 0,1 0,62 78 M124,78 A3,3 0,1 0,130 78 A3,3 0,1 0,124 78 M186,78 A3,3 0,1 0,192 78 A3,3 0,1 0,186 78" />
+
+    <path
+        android:fillColor="@color/trainingActionSurface"
+        android:pathData="M29,118 H104 C109,118 113,122 113,127 V137 H25 V122 C25,120 27,118 29,118 Z" />
+
+    <path
+        android:fillColor="@color/trainingStatusSurface"
+        android:pathData="M127,118 H201 C206,118 210,122 210,127 V137 H123 V122 C123,120 125,118 127,118 Z" />
+
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M100,95h40M110,85v20M136,85v20"
+        android:pathData="M38,129 H55 M43,124 V134 M50,124 V134 M34,126 V132 M59,126 V132 M70,125 H100 M136,126 H154 M136,132 H174"
         android:strokeColor="@color/trainingAction"
         android:strokeLineCap="round"
-        android:strokeWidth="4" />
+        android:strokeWidth="3" />
+
     <path
-        android:fillColor="@color/trainingWarmup"
-        android:pathData="M181,116l9,9l20,-24l7,6l-27,33l-16,-16z" />
+        android:fillColor="@color/trainingStatus"
+        android:pathData="M188,122 A7,7 0,1 0,202 122 A7,7 0,1 0,188 122" />
+
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M191,122 L194,125 L199,119"
+        android:strokeColor="@color/trainingOnAction"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2" />
 </vector>
