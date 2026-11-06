@@ -49,6 +49,8 @@ class ExerciseAdapter(
 
             renderState(item, state)
 
+            root.alpha = 1f
+            if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return@with
             root.alpha = 0f
             root.scaleX = 0.98f
             root.scaleY = 0.98f
@@ -65,8 +67,8 @@ class ExerciseAdapter(
             val context = root.context
             val card = cardExercise
             tvTitle.paintFlags = tvTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
-            tvTitle.setTextColor(context.color(R.color.textPrimary))
-            tvTarget.setTextColor(context.color(R.color.textSecondary))
+            tvTitle.setTextColor(context.color(R.color.repaw_text))
+            tvTarget.setTextColor(context.color(R.color.repaw_text_secondary))
             btnNext.isVisible = state != ExerciseState.Completed
             vAccent.isVisible = state != ExerciseState.Upcoming
             llCompletedChips.removeAllViews()
@@ -77,33 +79,33 @@ class ExerciseAdapter(
             when (state) {
                 ExerciseState.Completed -> {
                     card.styleCard(
-                        background = R.color.trainingSurface,
-                        stroke = R.color.trainingStatus,
+                        background = R.color.repaw_surface,
+                        stroke = R.color.repaw_success,
                         strokeWidth = 1
                     )
-                    vAccent.setBackgroundColor(context.color(R.color.trainingStatus))
+                    vAccent.setBackgroundColor(context.color(R.color.repaw_success))
                     tvTitle.paintFlags = tvTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-                    tvTitle.setTextColor(context.color(R.color.textSecondary))
+                    tvTitle.setTextColor(context.color(R.color.repaw_text_secondary))
                     tvTarget.text = formatCompletedSummary(item.sets)
-                    tvTarget.setTextColor(context.color(R.color.trainingStatus))
+                    tvTarget.setTextColor(context.color(R.color.repaw_success))
                     renderCompletedChips(item.sets)
                 }
 
                 ExerciseState.Active -> {
                     card.styleCard(
-                        background = R.color.calendarCyanSurface,
-                        stroke = R.color.trainingAction,
+                        background = R.color.repaw_primary_container,
+                        stroke = R.color.repaw_primary,
                         strokeWidth = 1
                     )
-                    vAccent.setBackgroundColor(context.color(R.color.trainingAction))
-                    tvTitle.setTextColor(context.color(R.color.trainingAction))
+                    vAccent.setBackgroundColor(context.color(R.color.repaw_primary))
+                    tvTitle.setTextColor(context.color(R.color.repaw_primary))
                     renderSetRows(item)
                 }
 
                 ExerciseState.Upcoming -> {
                     card.styleCard(
-                        background = R.color.trainingSurface,
-                        stroke = R.color.trainingOutline,
+                        background = R.color.repaw_surface,
+                        stroke = R.color.repaw_outline,
                         strokeWidth = 1
                     )
                 }
@@ -115,17 +117,17 @@ class ExerciseAdapter(
             sets.filter { it.isPerformed() }.forEachIndexed { index, set ->
                 addView(TextView(context).apply {
                     text = formatSetChip(set)
-                    setTextColor(context.color(R.color.textSecondary))
-                    textSize = 10f
+                    setTextColor(context.color(R.color.repaw_text_secondary))
+                    textSize = 14f
                     typeface = android.graphics.Typeface.DEFAULT_BOLD
                     gravity = android.view.Gravity.CENTER
-                    background = ContextCompat.getDrawable(context, R.drawable.bg_training_completed_chip)
-                    setPadding(8.dp, 0, 8.dp, 0)
+                    background = ContextCompat.getDrawable(context, R.drawable.repaw_redesign_step)
+                    setPadding(12.dp, 8.dp, 12.dp, 8.dp)
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.WRAP_CONTENT,
-                        28.dp
+                        LinearLayout.LayoutParams.WRAP_CONTENT
                     ).apply {
-                        if (index > 0) marginStart = 6.dp
+                        if (index > 0) topMargin = 6.dp
                     }
                 })
             }
@@ -152,9 +154,12 @@ class ExerciseAdapter(
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 background = ContextCompat.getDrawable(
                     context,
-                    if (active) R.drawable.bg_training_set_row_active else R.drawable.bg_training_set_row
+                    if (active) R.drawable.repaw_redesign_step_complete else R.drawable.repaw_redesign_step
                 )
                 setPadding(8.dp, 6.dp, 8.dp, 6.dp)
+                minimumHeight = 56.dp
+                isFocusable = true
+                contentDescription = "Set " + (index + 1) + ", " + formatSetChip(set) + ". Edit set"
                 setOnClickListener { onClick(item) }
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -165,10 +170,10 @@ class ExerciseAdapter(
 
                 addView(TextView(context).apply {
                     text = (index + 1).toString()
-                    setTextColor(context.color(R.color.textSecondary))
-                    textSize = 11f
+                    setTextColor(context.color(R.color.repaw_text_secondary))
+                    textSize = 16f
                     gravity = android.view.Gravity.CENTER
-                    layoutParams = LinearLayout.LayoutParams(24.dp, 34.dp)
+                    layoutParams = LinearLayout.LayoutParams(32.dp, LinearLayout.LayoutParams.WRAP_CONTENT)
                 })
 
                 addView(valueCell(formatWeightValue(set), "KG"))
@@ -181,22 +186,22 @@ class ExerciseAdapter(
             return LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = android.view.Gravity.CENTER
-                background = ContextCompat.getDrawable(context, R.drawable.bg_training_set_value)
+                background = ContextCompat.getDrawable(context, R.drawable.repaw_redesign_panel)
                 setPadding(4.dp, 2.dp, 4.dp, 2.dp)
-                layoutParams = LinearLayout.LayoutParams(0, 34.dp, 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     marginStart = 6.dp
                 }
 
                 addView(TextView(context).apply {
                     text = label
-                    setTextColor(context.color(R.color.trainingAction))
-                    textSize = 7f
+                    setTextColor(context.color(R.color.repaw_primary))
+                    textSize = 12f
                     gravity = android.view.Gravity.CENTER
                 })
                 addView(TextView(context).apply {
                     text = value
-                    setTextColor(context.color(R.color.textPrimary))
-                    textSize = 11f
+                    setTextColor(context.color(R.color.repaw_text))
+                    textSize = 16f
                     gravity = android.view.Gravity.CENTER
                 })
             }

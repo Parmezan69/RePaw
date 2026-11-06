@@ -38,10 +38,12 @@ class ExerciseInfoBottomSheet : BottomSheetDialogFragment() {
         val sheet = (dialog as? BottomSheetDialog)
             ?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
         sheet?.setBackgroundColor(Color.TRANSPARENT)
-        sheet?.layoutParams?.height = (resources.displayMetrics.heightPixels * 0.82f).toInt()
+        sheet?.layoutParams?.height = ViewGroup.LayoutParams.MATCH_PARENT
         sheet?.requestLayout()
         sheet?.let {
             BottomSheetBehavior.from(it).apply {
+                isFitToContents = false
+                expandedOffset = ViewCompat.getRootWindowInsets(it)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
                 isDraggable = false
                 skipCollapsed = true
                 state = BottomSheetBehavior.STATE_EXPANDED
@@ -57,6 +59,8 @@ class ExerciseInfoBottomSheet : BottomSheetDialogFragment() {
         val difficulty = requireArguments().getInt(ARG_DIFFICULTY, 1).coerceIn(1, 3)
         val guide = TechniqueGuide.create(title, category)
 
+        ViewCompat.setAccessibilityHeading(binding.tvTitle, true)
+        ViewCompat.setAccessibilityHeading(binding.tvSetup, true)
         binding.tvTitle.text = title.ifBlank { "Exercise" }
         binding.tvMeta.text = listOfNotNull(
             category.takeIf { it.isNotBlank() },
@@ -188,6 +192,35 @@ class ExerciseInfoBottomSheet : BottomSheetDialogFragment() {
     private object ExerciseGuideArtwork {
         fun drawableFor(title: String): Int? =
             when (title.trim().lowercase(Locale.ROOT)) {
+                "жим штанги лежачи" -> R.drawable.exercise_guide_barbell_bench_press
+                "жим гантелей на лаві" -> R.drawable.exercise_guide_dumbbell_bench_press
+                "віджимання" -> R.drawable.exercise_guide_push_up
+                "зведення рук у тренажері" -> R.drawable.exercise_guide_pec_deck
+                "жим на похилій лаві" -> R.drawable.exercise_guide_incline_bench_press
+                "армійський жим" -> R.drawable.exercise_guide_military_press
+                "жим гантелей сидячи" -> R.drawable.exercise_guide_seated_dumbbell_press
+                "підйоми гантелей у сторони" -> R.drawable.exercise_guide_lateral_raise
+                "підйоми гантелей перед собою" -> R.drawable.exercise_guide_front_raise
+                "зворотні розведення на дельти" -> R.drawable.exercise_guide_reverse_fly
+                "присідання зі штангою" -> R.drawable.exercise_guide_barbell_squat
+                "жим ногами у тренажері" -> R.drawable.exercise_guide_leg_press
+                "згинання ніг у тренажері" -> R.drawable.exercise_guide_leg_curl
+                "підйоми на носки стоячи" -> R.drawable.exercise_guide_standing_calf_raise
+                "підтягування широким хватом" -> R.drawable.exercise_guide_wide_pull_up
+                "тяга штанги у нахилі" -> R.drawable.exercise_guide_barbell_row
+                "тяга горизонтального блока" -> R.drawable.exercise_guide_seated_cable_row
+                "тяга верхнього блока" -> R.drawable.exercise_guide_lat_pulldown
+                "гіперекстензії" -> R.drawable.exercise_guide_back_extension
+                "підйоми штанги на біцепс" -> R.drawable.exercise_guide_barbell_curl
+                "підйоми гантелей молотком" -> R.drawable.exercise_guide_hammer_curl
+                "концентровані підйоми гантелі" -> R.drawable.exercise_guide_concentration_curl
+                "підйоми на біцепс у смітті" -> R.drawable.exercise_guide_smith_biceps_curl
+                "згинання рук у тренажері скотта" -> R.drawable.exercise_guide_preacher_curl
+                "французький жим" -> R.drawable.exercise_guide_lying_triceps_extension
+                "віджимання на брусах" -> R.drawable.exercise_guide_parallel_bar_dip
+                "розгинання рук у кросовері" -> R.drawable.exercise_guide_cable_pushdown
+                "жим вузьким хватом" -> R.drawable.exercise_guide_close_grip_bench_press
+                "віджимання з вузькою постановкою рук" -> R.drawable.exercise_guide_close_grip_push_up
                 "випади з гантелями", "dumbbell lunges" ->
                     R.drawable.exercise_guide_dumbbell_lunge
                 else -> null

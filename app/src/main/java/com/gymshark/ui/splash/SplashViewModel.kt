@@ -22,6 +22,7 @@ class SplashViewModel(
 
 
     fun saveAllExercise(exerciseJson: ExerciseJson) {
+        if (_saveExercise.value == true) return
         Log.e("TAG", "saveAllExercise: ${settRepository.getVersion()}", )
         if (settRepository.getVersion() < exerciseJson.version) {
             viewModelScope.launch {

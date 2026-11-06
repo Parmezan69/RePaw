@@ -1,0 +1,66 @@
+<resources>
+    <style name="ThemeOverlay.Repaw.Redesign" parent="ThemeOverlay.Material3">
+        <item name="colorPrimary">@color/repaw_primary</item>
+        <item name="colorOnPrimary">@color/repaw_on_primary</item>
+        <item name="colorPrimaryContainer">@color/repaw_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/repaw_text</item>
+        <item name="colorSurface">@color/repaw_surface</item>
+        <item name="colorOnSurface">@color/repaw_text</item>
+        <item name="colorOnSurfaceVariant">@color/repaw_text_secondary</item>
+        <item name="colorOutline">@color/repaw_outline</item>
+        <item name="colorError">@color/repaw_error</item>
+    </style>
+    <style name="TextAppearance.Repaw.Title" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">28sp</item><item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif</item><item name="android:textColor">@color/repaw_text</item>
+    </style>
+    <style name="TextAppearance.Repaw.Section" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item><item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/repaw_text</item>
+    </style>
+    <style name="TextAppearance.Repaw.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item><item name="android:textColor">@color/repaw_text_secondary</item>
+    </style>
+    <style name="TextAppearance.Repaw.Meta" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item><item name="android:textColor">@color/repaw_text_secondary</item>
+    </style>
+    <style name="Widget.Repaw.PrimaryButton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item><item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item><item name="android:paddingVertical">12dp</item>
+        <item name="android:textSize">16sp</item><item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/repaw_on_primary</item>
+        <item name="backgroundTint">@color/repaw_primary</item><item name="iconTint">@color/repaw_on_primary</item>
+        <item name="rippleColor">@color/repaw_ripple</item><item name="cornerRadius">16dp</item>
+    </style>
+    <style name="Widget.Repaw.SecondaryButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">48dp</item><item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item><item name="android:paddingVertical">12dp</item>
+        <item name="android:textSize">16sp</item><item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/repaw_primary</item>
+        <item name="backgroundTint">@color/repaw_primary_container</item>
+        <item name="iconTint">@color/repaw_primary</item><item name="cornerRadius">16dp</item>
+    </style>
+    <style name="Widget.Repaw.Input" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/repaw_surface</item>
+        <item name="boxStrokeColor">@color/repaw_outline</item>
+        <item name="hintTextColor">@color/repaw_text_secondary</item>
+        <item name="boxCornerRadiusTopStart">16dp</item><item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item><item name="boxCornerRadiusBottomEnd">16dp</item>
+    </style>
+    <style name="Widget.Repaw.Input.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">@color/repaw_surface</item><item name="boxStrokeColor">@color/repaw_outline</item>
+        <item name="boxCornerRadiusTopStart">16dp</item><item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item><item name="boxCornerRadiusBottomEnd">16dp</item>
+    </style>
+    <style name="Widget.Repaw.Macro" parent="TextAppearance.Repaw.Meta">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="Widget.Repaw.Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item><item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item><item name="android:textAllCaps">false</item>
+        <item name="android:insetTop">0dp</item><item name="android:insetBottom">0dp</item>
+        <item name="android:textColor">@color/repaw_primary</item>
+        <item name="backgroundTint">@color/repaw_redesign_segment_background</item><item name="strokeColor">@color/repaw_outline</item>
+    </style>
+</resources>

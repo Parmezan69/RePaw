@@ -1,48 +1,44 @@
 package com.gymshark.ui.home.pulse.heartrate
 
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.view.TextureView
+import androidx.core.content.ContextCompat
+import com.gymshark.R
 import java.util.concurrent.CopyOnWriteArrayList
 
-
 internal class ChartDrawer(private val chartTextureView: TextureView) {
-    private val paint = Paint()
-    private val fillWhite = Paint()
-    fun draw(data: CopyOnWriteArrayList<Measurement<Float>>) {
-        val chartCanvas = chartTextureView.lockCanvas() ?: return
-        chartCanvas.drawPaint(fillWhite)
-        val graphPath = Path()
-        val width = chartCanvas.width.toFloat()
-        val height = chartCanvas.height.toFloat()
-        val dataAmount = data.size
-        var min = Float.MAX_VALUE
-        var max = Float.MIN_VALUE
-        for (dataPoint in data) {
-            if (dataPoint.measurement!! < min) min = dataPoint.measurement!!
-            if (dataPoint.measurement > max) max = dataPoint.measurement!!
-        }
-        graphPath.moveTo(
-            0f,
-            height * (data[0].measurement?.minus(min)!!) / (max - min)
-        )
-        for (dotIndex in 1 until dataAmount) {
-            graphPath.lineTo(
-                width * dotIndex / dataAmount,
-                height * (data[dotIndex].measurement?.minus(min)!!) / (max - min)
-            )
-        }
-        chartCanvas.drawPath(graphPath, paint)
-        chartTextureView.unlockCanvasAndPost(chartCanvas)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2f * chartTextureView.resources.displayMetrics.density
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
     }
 
-    init {
-        paint.style = Paint.Style.STROKE
-        paint.color = Color.BLUE
-        paint.isAntiAlias = true
-        paint.strokeWidth = 2f
-        fillWhite.style = Paint.Style.FILL
-        fillWhite.color = Color.WHITE
+    fun draw(data: CopyOnWriteArrayList<Measurement<Float>>) {
+        if (!chartTextureView.isAvailable) return
+        val canvas = try { chartTextureView.lockCanvas() } catch (_: IllegalStateException) { null } ?: return
+        try {
+            canvas.drawColor(ContextCompat.getColor(chartTextureView.context, R.color.repaw_surface_soft))
+            paint.color = ContextCompat.getColor(chartTextureView.context, R.color.repaw_primary)
+            val values = SignalPlot.normalize(data.map { it.measurement })
+            if (values.isEmpty()) return
+            val w = canvas.width.toFloat(); val h = canvas.height.toFloat()
+            if (values.size == 1) {
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(w / 2, h * values[0], paint.strokeWidth, paint)
+                paint.style = Paint.Style.STROKE
+            } else {
+                val path = Path()
+                values.forEachIndexed { i, value ->
+                    val x = w * i / values.lastIndex
+                    if (i == 0) path.moveTo(x, h * value) else path.lineTo(x, h * value)
+                }
+                canvas.drawPath(path, paint)
+            }
+        } finally {
+            // Texture availability may change while the Fragment leaves the screen.
+            runCatching { chartTextureView.unlockCanvasAndPost(canvas) }
+        }
     }
 }

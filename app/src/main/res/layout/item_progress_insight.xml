@@ -1,21 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="54dp"
+    android:layout_height="wrap_content" android:minHeight="64dp" android:paddingVertical="12dp"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingHorizontal="4dp">
 
-    <TextView
-        android:id="@+id/tvInsightIcon"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:background="@drawable/bg_progress_empty_icon"
-        android:gravity="center"
-        android:text="+"
-        android:textColor="@color/trainingAction"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+    <ImageView android:id="@+id/tvInsightIcon" android:layout_width="32dp" android:layout_height="32dp" android:padding="4dp" android:background="@drawable/repaw_redesign_step" android:importantForAccessibility="no" android:src="@drawable/ic_prepare_timer" app:tint="@color/repaw_primary"/>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -28,8 +19,8 @@
             android:id="@+id/tvInsightTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/textPrimary"
-            android:textSize="13sp"
+            android:textColor="@color/repaw_text"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -37,7 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="@color/textSecondary"
-            android:textSize="12sp" />
+            android:textColor="@color/repaw_text_secondary"
+            android:textSize="14sp" />
     </LinearLayout>
 </LinearLayout>

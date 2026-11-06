@@ -94,7 +94,7 @@ class TrainingFragment : BaseFragment<FragmentTrainingBinding>(FragmentTrainingB
 
         binding.tvProgressMeta.text = "Set $currentSet of $totalSets"
         binding.progressSets.animateProgressTo(progress)
-        binding.tvProgressTitle.text = "Current Block"
+        binding.tvProgressTitle.text = "Workout progress"
     }
 
     private fun applyActionBarInsets() = with(binding) {
@@ -112,6 +112,7 @@ class TrainingFragment : BaseFragment<FragmentTrainingBinding>(FragmentTrainingB
     }
 
     private fun playIntro() = with(binding) {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return@with
         listOf(header, rvExercises).forEachIndexed { index, target ->
             target.alpha = 0f
             target.translationY = 22f
@@ -145,6 +146,7 @@ class TrainingFragment : BaseFragment<FragmentTrainingBinding>(FragmentTrainingB
     }
 
     private fun renderRunningState(isRunning: Boolean) = with(binding) {
+        tvTrainingStatus.text = if (isRunning) "Session time · running" else "Session time · paused"
         btnPlayPause.apply {
             if (isRunning) {
                 setImageResource(R.drawable.ic_pause)
@@ -164,6 +166,11 @@ class TrainingFragment : BaseFragment<FragmentTrainingBinding>(FragmentTrainingB
 
     private val Int.dp: Int
         get() = (this * resources.displayMetrics.density).toInt()
+
+    override fun onDestroyView() {
+        binding.rvExercises.adapter = null
+        super.onDestroyView()
+    }
 
     private companion object {
         // Tune this for how high the last exercise can scroll above the floating bottom nav.

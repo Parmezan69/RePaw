@@ -1,279 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/contentScroll"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@color/pulse_bg"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        android:paddingStart="20dp"
-        android:paddingTop="24dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="20dp"
-        app:layout_constraintBottom_toTopOf="@id/actionRow"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBack"
-                style="@style/Widget.Material3.Button.Icon"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                app:backgroundTint="@color/pulse_primary_container"
-                app:cornerRadius="22dp"
-                app:icon="@drawable/arrow"
-                app:iconPadding="0dp"
-                app:iconTint="@color/pulse_primary"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:rippleColor="@color/pulse_primary" />
-
-            <TextView
-                android:id="@+id/tvKicker"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="@string/pulse_kicker"
-                android:textColor="@color/pulse_success"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                app:layout_constraintBottom_toBottomOf="@id/btnBack"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/btnBack"
-                app:layout_constraintTop_toTopOf="@id/btnBack" />
-
-            <TextView
-                android:id="@+id/tvTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/pulse_title"
-                android:textColor="@color/pulse_text_primary"
-                android:textSize="32sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/btnBack" />
-
-            <TextView
-                android:id="@+id/tvSubtitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:lineSpacingExtra="3dp"
-                android:text="@string/pulse_subtitle"
-                android:textColor="@color/pulse_text_secondary"
-                android:textSize="15sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvTitle" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPulse"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                app:cardBackgroundColor="@color/pulse_surface"
-                app:cardCornerRadius="22dp"
-                app:cardElevation="0dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvSubtitle"
-                app:strokeColor="@color/pulse_stroke"
-                app:strokeWidth="1dp">
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/tvSignalLabel"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:text="@string/pulse_signal_label"
-                        android:textColor="@color/pulse_text_secondary"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <FrameLayout
-                        android:id="@+id/signalFrame"
-                        android:layout_width="0dp"
-                        android:layout_height="74dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_pulse_signal"
-                        android:padding="8dp"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/tvSignalLabel">
-
-                        <TextureView
-                            android:id="@+id/graphTextureView"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:alpha="0.95" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:id="@+id/tvCameraLabel"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:gravity="center"
-                        android:text="@string/pulse_camera_label"
-                        android:textColor="@color/pulse_text_secondary"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/signalFrame" />
-
-                    <FrameLayout
-                        android:id="@+id/cameraFrame"
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_pulse_camera"
-                        android:padding="12dp"
-                        app:layout_constraintDimensionRatio="1:1"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/tvCameraLabel"
-                        app:layout_constraintWidth_max="220dp">
-
-                        <TextureView
-                            android:id="@+id/textureView2"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:alpha="0.58" />
-
-                        <com.airbnb.lottie.LottieAnimationView
-                            android:id="@+id/animationView"
-                            android:layout_width="132dp"
-                            android:layout_height="132dp"
-                            android:layout_gravity="center"
-                            app:lottie_autoPlay="true"
-                            app:lottie_loop="true"
-                            app:lottie_rawRes="@raw/beating_heart" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:id="@+id/tvResult"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:gravity="center"
-                        android:text="@string/pulse_ready"
-                        android:textColor="@color/pulse_text_primary"
-                        android:textSize="30sp"
-                        android:textStyle="bold"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/cameraFrame" />
-
-                    <TextView
-                        android:id="@+id/tvHint"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:lineSpacingExtra="2dp"
-                        android:text="@string/pulse_permission_hint"
-                        android:textColor="@color/pulse_text_secondary"
-                        android:textSize="13sp"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/tvResult" />
-
-                    <LinearLayout
-                        android:id="@+id/metricRow"
-                        android:layout_width="0dp"
-                        android:layout_height="76dp"
-                        android:layout_marginTop="16dp"
-                        android:orientation="horizontal"
-                        android:weightSum="3"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/tvHint">
-
-                        <include
-                            android:id="@+id/metricMin"
-                            layout="@layout/view_pulse_metric" />
-
-                        <include
-                            android:id="@+id/metricAvg"
-                            layout="@layout/view_pulse_metric" />
-
-                        <include
-                            android:id="@+id/metricMax"
-                            layout="@layout/view_pulse_metric" />
-                    </LinearLayout>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </androidx.core.widget.NestedScrollView>
-
-    <LinearLayout
-        android:id="@+id/actionRow"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/pulse_bg"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="20dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStart"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_pulse_primary_button"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="@string/pulse_measure"
-            android:textAllCaps="false"
-            android:textColor="@color/pulse_on_primary"
-            android:textStyle="bold"
-            app:backgroundTint="@null"
-            app:icon="@drawable/ic_scan"
-            app:iconTint="@color/pulse_on_primary"
-            app:rippleColor="@color/pulse_primary_pressed" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnFinish"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_pulse_secondary_button"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="@string/pulse_save"
-            android:textAllCaps="false"
-            android:textColor="@color/pulse_primary"
-            android:textStyle="bold"
-            app:backgroundTint="@null"
-            app:rippleColor="@color/pulse_primary" />
-    </LinearLayout>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/contentScroll" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false" android:background="@color/repaw_background" android:theme="@style/ThemeOverlay.Repaw.Redesign">
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintWidth_max="600dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:padding="16dp" android:orientation="vertical">
+<com.google.android.material.button.MaterialButton android:id="@+id/btnBack" style="@style/Widget.Material3.Button.Icon" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="@string/redesign_back" app:icon="@drawable/ic_repaw_redesign_back" app:iconPadding="0dp" app:iconTint="@color/repaw_primary" app:backgroundTint="@color/repaw_surface_soft" />
+<TextView android:id="@+id/tvKicker" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pulse_kicker" android:textSize="14sp" android:textColor="@color/repaw_text_secondary" android:layout_marginTop="24dp"/>
+<TextView android:id="@+id/tvTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/pulse_title" android:textAppearance="@style/TextAppearance.Repaw.Title"/>
+<TextView android:id="@+id/tvSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Measure your pulse to save this session. Camera access is requested when you begin." android:textSize="16sp" android:textColor="@color/repaw_text_secondary" android:layout_marginTop="8dp"/>
+<com.google.android.material.card.MaterialCardView android:id="@+id/cardPulse" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" app:cardBackgroundColor="@color/repaw_surface" app:cardCornerRadius="20dp" app:cardElevation="0dp" app:strokeWidth="0dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+<TextView android:id="@+id/tvResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pulse_ready" android:textSize="32sp" android:textColor="@color/repaw_text_secondary" android:gravity="center" android:textStyle="bold"/>
+<TextView android:id="@+id/tvHint" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pulse_permission_hint" android:textSize="16sp" android:textColor="@color/repaw_text_secondary" android:gravity="center" android:layout_marginTop="12dp" android:accessibilityLiveRegion="polite"/>
+<LinearLayout android:id="@+id/metricRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:orientation="horizontal" android:baselineAligned="false">
+<include android:id="@+id/metricMin" layout="@layout/view_pulse_metric"/>
+<include android:id="@+id/metricAvg" layout="@layout/view_pulse_metric"/>
+<include android:id="@+id/metricMax" layout="@layout/view_pulse_metric"/>
+</LinearLayout>
+<TextView android:id="@+id/tvSignalLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pulse_signal_label" android:textSize="14sp" android:textColor="@color/repaw_text_secondary" android:layout_marginTop="20dp"/>
+<FrameLayout android:id="@+id/signalFrame" android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginTop="8dp" android:background="@drawable/repaw_redesign_step" android:padding="8dp">
+<TextureView android:id="@+id/graphTextureView" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no"/>
+</FrameLayout>
+<TextView android:id="@+id/tvCameraLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pulse_camera_label" android:textSize="14sp" android:textColor="@color/repaw_text_secondary" android:layout_marginTop="20dp" android:gravity="center"/>
+<FrameLayout android:id="@+id/cameraFrame" android:layout_width="160dp" android:layout_height="160dp" android:layout_gravity="center_horizontal" android:layout_marginTop="8dp" android:background="@drawable/repaw_redesign_step" android:padding="12dp">
+<TextureView android:id="@+id/textureView2" android:layout_width="match_parent" android:layout_height="match_parent" android:alpha="0.58" android:importantForAccessibility="no"/>
+<com.airbnb.lottie.LottieAnimationView android:id="@+id/animationView" android:layout_width="96dp" android:layout_height="96dp" android:layout_gravity="center" android:importantForAccessibility="no" app:lottie_autoPlay="true" app:lottie_loop="true" app:lottie_rawRes="@raw/beating_heart"/>
+</FrameLayout>
+</LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+<LinearLayout android:id="@+id/actionRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="24dp" android:orientation="vertical">
+<com.google.android.material.button.MaterialButton android:id="@+id/btnStart" style="@style/Widget.Repaw.PrimaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pulse_measure" app:icon="@drawable/ic_scan" app:iconGravity="textStart"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/btnFinish" style="@style/Widget.Repaw.SecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/pulse_save"/>
+</LinearLayout>
+</LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

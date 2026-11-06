@@ -37,6 +37,8 @@ class RegisterFragment : BaseFragment<FragmentRegisterBinding>(FragmentRegisterB
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        androidx.core.view.ViewCompat.setAccessibilityHeading(binding.tvAuthTitle, true)
+        binding.btnGoogleSignIn.setSize(com.google.android.gms.common.SignInButton.SIZE_WIDE)
 
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(getString(R.string.default_web_client_id))
@@ -68,6 +70,9 @@ class RegisterFragment : BaseFragment<FragmentRegisterBinding>(FragmentRegisterB
         vm.loading.observe(viewLifecycleOwner) { isLoading ->
             binding.progress.visibleIf(isLoading)
             binding.btnRegister.isEnabled = !isLoading
+            binding.etEmail.isEnabled = !isLoading
+            binding.etPass.isEnabled = !isLoading
+            binding.btnRegister.text = if (isLoading) "Please wait…" else getString(R.string.auth_register)
             binding.btnGoogleSignIn.isEnabled = !isLoading
             binding.tvToLogin.isEnabled = !isLoading
         }

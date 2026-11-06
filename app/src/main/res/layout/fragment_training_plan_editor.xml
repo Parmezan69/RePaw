@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/planEditorScroll"
+    android:id="@+id/planEditorScroll" android:theme="@style/ThemeOverlay.Repaw.Redesign"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bgMain"
+    android:background="@color/repaw_background"
     android:clipToPadding="false"
     android:fillViewport="true"
     android:overScrollMode="ifContentScrolls">
 
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
     <LinearLayout
         android:id="@+id/planEditorContent"
-        android:layout_width="match_parent"
+        android:layout_width="0dp" app:layout_constraintWidth_max="720dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="18dp"
@@ -20,23 +21,11 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content" android:minHeight="56dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/btnBack"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_profile_settings_outline_action"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center"
-                android:text="&lt;"
-                android:textColor="@color/trainingAction"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+            <ImageButton android:id="@+id/btnBack" android:layout_width="48dp" android:layout_height="wrap_content" android:minHeight="56dp" android:background="@drawable/repaw_redesign_icon_button" android:padding="12dp" android:contentDescription="@string/redesign_back" android:src="@drawable/ic_repaw_redesign_back"/>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -48,19 +37,19 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Training plan"
-                    android:textColor="@color/textPrimary"
+                    android:text="@string/studio_title"
+                    android:textColor="@color/repaw_text"
                     android:textSize="24sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvSaveState"
+                    android:id="@+id/tvSaveState" android:accessibilityLiveRegion="polite"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="Saved"
-                    android:textColor="@color/trainingStatus"
-                    android:textSize="12sp"
+                    android:textColor="@color/repaw_success"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
@@ -68,9 +57,9 @@
         <LinearLayout
             android:id="@+id/emptyState"
             android:layout_width="match_parent"
-            android:layout_height="360dp"
+            android:layout_height="wrap_content" android:minHeight="240dp"
             android:layout_marginTop="18dp"
-            android:background="@drawable/bg_profile_settings_panel"
+            android:background="@drawable/repaw_redesign_panel"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="24dp"
@@ -81,7 +70,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:text="Choose training days first"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/repaw_text"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -92,19 +81,19 @@
                 android:gravity="center"
                 android:lineSpacingExtra="2dp"
                 android:text="Select the days you train, then assign muscle focus."
-                android:textColor="@color/textSecondary"
-                android:textSize="13sp" />
+                android:textColor="@color/repaw_text_secondary"
+                android:textSize="16sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnChooseDays"
-                style="@style/Widget.Material3.Button"
+                style="@style/Widget.Repaw.PrimaryButton"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content" android:minHeight="56dp"
                 android:layout_marginTop="20dp"
-                android:background="@drawable/bg_profile_settings_action"
+
                 android:text="Go to Days"
-                android:textColor="@color/trainingOnAction"
-                app:backgroundTint="@null"
+                android:textColor="@color/repaw_on_primary"
+                app:backgroundTint="@color/repaw_primary"
                 app:cornerRadius="24dp" />
         </LinearLayout>
 
@@ -119,14 +108,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Workout days"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/repaw_text"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/daysList"
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
+                android:layout_height="wrap_content" android:minHeight="56dp"
                 android:layout_marginTop="10dp"
                 android:clipToPadding="false"
                 android:overScrollMode="never" />
@@ -156,7 +145,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="Monday"
-                            android:textColor="@color/textPrimary"
+                            android:textColor="@color/repaw_text"
                             android:textSize="22sp"
                             android:textStyle="bold" />
 
@@ -166,41 +155,55 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="No focus selected"
-                            android:textColor="@color/textSecondary"
-                            android:textSize="13sp" />
+                            android:textColor="@color/repaw_text_secondary"
+                            android:textSize="16sp" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/btnClearDay"
-                        android:layout_width="72dp"
-                        android:layout_height="36dp"
-                        android:background="@drawable/bg_profile_settings_outline_action"
+                        android:layout_width="wrap_content" android:minWidth="72dp" android:paddingHorizontal="16dp"
+                        android:layout_height="wrap_content" android:minHeight="56dp"
+                        android:background="@drawable/repaw_redesign_tonal"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
                         android:gravity="center"
                         android:text="Clear"
-                        android:textColor="@color/trainingAction"
-                        android:textSize="12sp"
+                        android:textColor="@color/repaw_primary"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <HorizontalScrollView
-                    android:id="@+id/assignedScroller"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="16dp"
-                    android:fillViewport="true"
-                    android:overScrollMode="never"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:id="@+id/assignedTypesContainer"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:text="@string/studio_hint"
+                    android:textColor="@color/repaw_text_secondary" android:textSize="14sp" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="320dp"
+                    android:layout_marginTop="16dp" android:background="@color/repaw_surface_soft">
+                    <com.gymshark.ui.home.profile.muscleselector.MuscleAtlasView
+                        android:id="@+id/muscleAtlas" android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                    <TextView android:id="@+id/atlasStatus" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_gravity="center"
+                        android:gravity="center" android:padding="24dp" android:text="@string/atlas_loading"
+                        android:textColor="@color/repaw_text_secondary" android:accessibilityLiveRegion="polite" />
+                </FrameLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center" android:orientation="horizontal" android:layout_marginTop="8dp">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/atlasFront"
+                        style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp"
+                        android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp"
+                        android:text="@string/atlas_front" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/atlasBack"
+                        style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp"
+                        android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp"
+                        android:layout_marginStart="8dp" android:text="@string/atlas_back" />
+                </LinearLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center" android:layout_marginTop="4dp" android:text="@string/atlas_hint"
+                    android:textSize="13sp" android:textColor="@color/repaw_text_secondary" />
+                <LinearLayout android:id="@+id/assignedTypesContainer"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:orientation="vertical" />
             </LinearLayout>
 
             <LinearLayout
@@ -213,15 +216,15 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Muscle focus"
-                    android:textColor="@color/textPrimary"
+                    android:text="@string/studio_library"
+                    android:textColor="@color/repaw_text"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <HorizontalScrollView
                     android:id="@+id/presetScroller"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content" android:minHeight="56dp"
                     android:layout_marginTop="10dp"
                     android:fillViewport="false"
                     android:overScrollMode="never"
@@ -241,7 +244,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:orientation="vertical" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/atlasCredits"
+                    style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:minHeight="48dp"
+                    android:text="@string/atlas_credits" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

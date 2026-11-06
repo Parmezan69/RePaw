@@ -259,9 +259,15 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
     private fun navigateTopLevel(navController: NavController, destinationId: Int) {
         if (navController.currentDestination?.id == destinationId) return
 
+        // Restoring Home's saved stack can restore a programmatically opened Profile.
+        // Home always means its root, including after the setup tour opens Profile.
+        if (destinationId == R.id.navHome && navController.popBackStack(R.id.navHome, false)) {
+            return
+        }
+
         val options = NavOptions.Builder()
             .setLaunchSingleTop(true)
-            .setRestoreState(true)
+            .setRestoreState(destinationId != R.id.navHome)
             .setPopUpTo(navController.graph.startDestinationId, false, true)
             .build()
 
@@ -277,10 +283,13 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
     private fun applyHomeInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
             val status = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+            val sides = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
             navigationBarInset = nav.bottom
 
             root.updatePadding(
+                left = sides.left,
+                right = sides.right,
                 top = 0,
                 bottom = 0
             )

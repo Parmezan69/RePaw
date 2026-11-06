@@ -3,16 +3,17 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/nutritionScroll"
+    android:id="@+id/nutritionScroll" android:theme="@style/ThemeOverlay.Repaw.Redesign"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bgMain"
+    android:background="@color/repaw_background"
     android:clipToPadding="false"
     android:fillViewport="true">
 
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
     <LinearLayout
         android:id="@+id/content"
-        android:layout_width="match_parent"
+        android:layout_width="0dp" app:layout_constraintWidth_max="720dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
@@ -24,8 +25,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Nutrition"
-            android:textColor="@color/textPrimary"
-            android:textSize="32sp"
+            android:textColor="@color/repaw_text"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <TextView
@@ -34,19 +35,19 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="Track meals, calories and macros"
-            android:textColor="@color/textSecondary"
+            android:textColor="@color/repaw_text_secondary"
             android:textSize="14sp" />
 
         <TextView
             android:id="@+id/tvTodayDate"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="wrap_content" android:minHeight="48dp"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_nutrition_pill"
+            android:background="@drawable/repaw_redesign_tonal"
             android:gravity="center"
             android:paddingHorizontal="14dp"
-            android:textColor="@color/textPrimary"
-            android:textSize="12sp"
+            android:textColor="@color/repaw_text"
+            android:textSize="14sp"
             android:textStyle="bold"
             tools:text="Today · May 31" />
 
@@ -55,7 +56,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_nutrition_card"
+            android:background="@drawable/repaw_redesign_panel"
             android:orientation="vertical"
             android:padding="18dp">
 
@@ -71,157 +72,57 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Calories today"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="13sp" />
+                    android:textColor="@color/repaw_text_secondary"
+                    android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/btnEditGoals"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
-                    android:background="@drawable/bg_nutrition_pill"
+                    android:layout_height="wrap_content" android:minHeight="48dp"
+                    android:background="@drawable/repaw_redesign_tonal"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:gravity="center"
                     android:paddingHorizontal="12dp"
                     android:text="Edit goals"
-                    android:textColor="@color/trainingAction"
-                    android:textSize="12sp"
+                    android:textColor="@color/repaw_primary"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvCaloriesSummary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:textColor="@color/textPrimary"
-                android:textSize="30sp"
-                android:textStyle="bold"
-                tools:text="1,420 / 2,200 kcal" />
-
-            <TextView
-                android:id="@+id/tvCaloriesRemaining"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="@color/chartAmber"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                tools:text="780 kcal remaining" />
-
-            <ProgressBar
-                android:id="@+id/progressCalories"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="14dp"
-                android:max="100"
-                android:progressDrawable="@drawable/progress_nutrition_calories" />
-
-            <LinearLayout
-                android:id="@+id/macroGrid"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvProtein"
-                        style="@style/Widget.Gym.NutritionMacroText"
-                        android:text="Protein" />
-
-                    <ProgressBar
-                        android:id="@+id/progressProtein"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="6dp"
-                        android:layout_marginTop="7dp"
-                        android:max="100"
-                        android:progressDrawable="@drawable/progress_nutrition_protein" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="280dp" android:layout_marginTop="8dp">
+                <com.gymshark.ui.home.meal.MacroDonutView android:id="@+id/macroDonut" android:layout_width="match_parent" android:layout_height="match_parent"/>
+                <LinearLayout android:layout_width="156dp" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:orientation="vertical">
+                    <TextView android:id="@+id/tvCaloriesSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textSize="32sp" android:textStyle="bold" android:textColor="@color/repaw_text" android:fontFeatureSettings="tnum" android:maxLines="1" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="20sp" app:autoSizeMaxTextSize="32sp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nutrition_kcal" android:textSize="14sp" android:textColor="@color/repaw_text_secondary"/>
+                    <TextView android:id="@+id/tvCalorieGoal" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="4dp" android:textSize="14sp" android:textColor="@color/repaw_text_secondary"/>
                 </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="4dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvFat"
-                        style="@style/Widget.Gym.NutritionMacroText"
-                        android:text="Fat" />
-
-                    <ProgressBar
-                        android:id="@+id/progressFat"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="6dp"
-                        android:layout_marginTop="7dp"
-                        android:max="100"
-                        android:progressDrawable="@drawable/progress_nutrition_fat" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvCarbs"
-                        style="@style/Widget.Gym.NutritionMacroText"
-                        android:text="Carbs" />
-
-                    <ProgressBar
-                        android:id="@+id/progressCarbs"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="6dp"
-                        android:layout_marginTop="7dp"
-                        android:max="100"
-                        android:progressDrawable="@drawable/progress_nutrition_carbs" />
-                </LinearLayout>
+            </FrameLayout>
+            <TextView android:id="@+id/tvCaloriesRemaining" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="@color/repaw_text_secondary" android:textSize="16sp" android:layout_marginBottom="12dp"/>
+            <LinearLayout android:id="@+id/macroGrid" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/tvProtein" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:padding="12dp" android:textSize="16sp" android:textColor="@color/repaw_text" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" android:gravity="center_vertical"/>
+                <TextView android:id="@+id/tvFat" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:padding="12dp" android:textSize="16sp" android:textColor="@color/repaw_text" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" android:gravity="center_vertical"/>
+                <TextView android:id="@+id/tvCarbs" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:padding="12dp" android:textSize="16sp" android:textColor="@color/repaw_text" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" android:gravity="center_vertical"/>
             </LinearLayout>
+            <TextView android:id="@+id/tvMacroNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textSize="12sp" android:textColor="@color/repaw_text_secondary"/>
+            <ProgressBar android:id="@+id/progressCalories" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+            <ProgressBar android:id="@+id/progressProtein" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+            <ProgressBar android:id="@+id/progressFat" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+            <ProgressBar android:id="@+id/progressCarbs" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/actionsRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/btnScanProduct"
-                style="@style/Widget.Gym.NutritionAction"
-                android:layout_marginEnd="8dp"
-                android:text="Scan product" />
-
-            <TextView
-                android:id="@+id/btnAddManual"
-                style="@style/Widget.Gym.NutritionAction"
-                android:layout_marginStart="8dp"
-                android:text="Add manually" />
-        </LinearLayout>
+        <LinearLayout android:id="@+id/actionsRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="vertical">
+<com.google.android.material.button.MaterialButton android:id="@+id/btnAddManual" style="@style/Widget.Repaw.PrimaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Add meal"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/btnScanProduct" style="@style/Widget.Repaw.SecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Scan product" app:icon="@drawable/ic_scan" app:iconGravity="textStart"/>
+</LinearLayout>
 
         <LinearLayout
             android:id="@+id/addMealCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:background="@drawable/bg_nutrition_card"
+            android:background="@drawable/repaw_redesign_panel"
             android:orientation="vertical"
             android:padding="16dp"
             android:visibility="gone">
@@ -231,13 +132,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Add meal"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/repaw_text"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilMealType"
-                style="@style/Widget.Gym.NutritionInput.Dropdown"
+                style="@style/Widget.Repaw.Input.Dropdown"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
@@ -246,13 +147,13 @@
                 <AutoCompleteTextView
                     android:id="@+id/actMealType"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="wrap_content" android:minHeight="56dp" android:textSize="16sp" android:textColor="@color/repaw_text"
                     android:inputType="none" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilProductName"
-                style="@style/Widget.Gym.NutritionInput"
+                style="@style/Widget.Repaw.Input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
@@ -261,13 +162,15 @@
                 <AutoCompleteTextView
                     android:id="@+id/actProductName"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="wrap_content" android:minHeight="56dp" android:textSize="16sp" android:textColor="@color/repaw_text"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:inputType="textCapWords" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilCalories"
-                style="@style/Widget.Gym.NutritionInput"
+                style="@style/Widget.Repaw.Input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
@@ -276,7 +179,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCalories"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="wrap_content" android:minHeight="56dp" android:textSize="16sp" android:textColor="@color/repaw_text"
                     android:inputType="numberDecimal" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -285,76 +188,76 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:orientation="vertical">
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilProtein"
-                    style="@style/Widget.Gym.NutritionInput"
-                    android:layout_width="0dp"
+                    style="@style/Widget.Repaw.Input"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
-                    android:layout_weight="1"
+                    android:layout_marginTop="8dp"
+
                     android:hint="Protein">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etProtein"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="wrap_content" android:minHeight="56dp" android:textSize="16sp" android:textColor="@color/repaw_text"
                         android:inputType="numberDecimal" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilFat"
-                    style="@style/Widget.Gym.NutritionInput"
-                    android:layout_width="0dp"
+                    style="@style/Widget.Repaw.Input"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="5dp"
-                    android:layout_weight="1"
+                    android:layout_marginTop="8dp"
+
                     android:hint="Fat">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etFat"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="wrap_content" android:minHeight="56dp" android:textSize="16sp" android:textColor="@color/repaw_text"
                         android:inputType="numberDecimal" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilCarbs"
-                    style="@style/Widget.Gym.NutritionInput"
-                    android:layout_width="0dp"
+                    style="@style/Widget.Repaw.Input"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    android:layout_weight="1"
+                    android:layout_marginTop="8dp"
+
                     android:hint="Carbs">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etCarbs"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="wrap_content" android:minHeight="56dp" android:textSize="16sp" android:textColor="@color/repaw_text"
                         android:inputType="numberDecimal" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSaveMeal"
-                style="@style/Widget.Material3.Button"
+                style="@style/Widget.Repaw.PrimaryButton"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content" android:minHeight="48dp"
                 android:layout_marginTop="16dp"
                 android:enabled="false"
                 android:text="Save meal"
-                android:textColor="@color/trainingOnAction"
-                app:backgroundTint="@color/trainingAction"
+                android:textColor="@color/repaw_on_primary"
+                app:backgroundTint="@color/repaw_primary"
                 app:cornerRadius="26dp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButtonToggleGroup
             android:id="@+id/mealSegment"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="wrap_content" android:minHeight="48dp"
             android:layout_marginTop="18dp"
-            android:background="@drawable/bg_progress_range"
+            android:background="@drawable/repaw_redesign_step"
             android:padding="4dp"
             app:checkedButton="@id/btnToday"
             app:selectionRequired="true"
@@ -362,18 +265,18 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnToday"
-                style="@style/Widget.Gym.RangeButton"
+                style="@style/Widget.Repaw.Segment"
                 android:text="Today" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHistory"
-                style="@style/Widget.Gym.RangeButton"
+                style="@style/Widget.Repaw.Segment"
                 android:text="History" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilSearch"
-            style="@style/Widget.Gym.NutritionInput"
+            style="@style/Widget.Repaw.Input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -383,7 +286,7 @@
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etSearch"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="wrap_content" android:minHeight="56dp" android:textSize="16sp" android:textColor="@color/repaw_text"
                 android:inputType="text" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -404,8 +307,8 @@
                 android:id="@+id/emptyState"
                 style="@style/Widget.Gym.ProgressEmptyState"
                 android:layout_width="match_parent"
-                android:layout_height="260dp"
-                android:background="@drawable/bg_nutrition_card"
+                android:layout_height="wrap_content" android:minHeight="240dp"
+                android:background="@drawable/repaw_redesign_panel"
                 android:visibility="gone">
 
                 <TextView
@@ -413,28 +316,18 @@
                     android:text="+" />
 
                 <TextView
-                    android:id="@+id/tvEmptyTitle"
+                    android:id="@+id/tvEmptyTitle" android:textSize="20sp" android:textColor="@color/repaw_text"
                     style="@style/Widget.Gym.ProgressEmptyTitle"
                     android:text="No meals logged today" />
 
                 <TextView
-                    android:id="@+id/tvEmptySubtitle"
+                    android:id="@+id/tvEmptySubtitle" android:textSize="16sp" android:textColor="@color/repaw_text_secondary"
                     style="@style/Widget.Gym.ProgressEmptyMessage"
                     android:text="Add your first meal or scan a product to start tracking." />
 
-                <TextView
-                    android:id="@+id/btnEmptyAdd"
-                    android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_nutrition_pill"
-                    android:gravity="center"
-                    android:paddingHorizontal="16dp"
-                    android:text="Add meal"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnEmptyAdd" style="@style/Widget.Repaw.SecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Add meal"/>
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>

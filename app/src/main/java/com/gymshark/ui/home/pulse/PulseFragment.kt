@@ -58,6 +58,7 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
     @SuppressLint("HandlerLeak")
     private val mainHandler: Handler = object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
+            if (_binding == null) return
             when (msg.what) {
                 MESSAGE_UPDATE_REALTIME -> {
                     binding.tvResult.text = msg.obj.toString()
@@ -90,6 +91,8 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        androidx.core.view.ViewCompat.setAccessibilityHeading(binding.tvTitle, true)
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) binding.animationView.cancelAnimation()
         cameraService = CameraService(requireActivity(), mainHandler)
         analyzer = OutputAnalyzer(requireContext(), binding.graphTextureView, mainHandler)
 
@@ -153,7 +156,7 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
             .scaleY(1.04f)
             .setDuration(180L)
             .withEndAction {
-                binding.cameraFrame.animate().scaleX(1f).scaleY(1f).setDuration(220L).start()
+                _binding?.cameraFrame?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(220L)?.start()
             }
             .start()
 
@@ -242,11 +245,14 @@ class PulseFragment : BaseFragment<FragmentPulseBinding>(FragmentPulseBinding::i
     }
 
     override fun onDestroyView() {
+        mainHandler.removeCallbacksAndMessages(null)
+        binding.cameraFrame.animate().cancel()
         cameraService?.stop()
         analyzer?.stop()
         super.onDestroyView()
     }
     private fun playIntro() = with(binding) {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return@with
         listOf(btnBack, tvKicker, tvTitle, tvSubtitle, cardPulse, actionRow)
             .forEachIndexed { index, target ->
                 target.alpha = 0f

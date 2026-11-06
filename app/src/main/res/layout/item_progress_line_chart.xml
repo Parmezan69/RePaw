@@ -5,10 +5,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardBackgroundColor="@color/surfaceCard"
+    app:cardBackgroundColor="@color/repaw_surface"
     app:cardCornerRadius="22dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/strokeSubtle"
+    app:strokeColor="@color/repaw_outline"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -21,7 +21,7 @@
             android:id="@+id/tvChartTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/textPrimary"
+            android:textColor="@color/repaw_text"
             android:textSize="16sp"
             android:textStyle="bold"
             tools:text="Training duration" />
@@ -31,38 +31,35 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/textSecondary"
-            android:textSize="12sp"
+            android:textColor="@color/repaw_text_secondary"
+            android:textSize="14sp"
             tools:text="Average 48 min" />
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="238dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp">
 
             <com.github.mikephil.charting.charts.LineChart
                 android:id="@+id/lineChart"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="200dp" />
 
             <LinearLayout
                 android:id="@+id/emptyState"
-                style="@style/Widget.Gym.ProgressEmptyState"
+                style="@style/Widget.Gym.ProgressEmptyState" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="140dp" android:padding="16dp"
                 android:visibility="gone">
 
-                <TextView
-                    android:id="@+id/tvEmptyIcon"
-                    style="@style/Widget.Gym.ProgressEmptyIcon"
-                    android:text="+" />
+                <ImageView android:id="@+id/tvEmptyIcon" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="center_horizontal" android:importantForAccessibility="no" android:src="@drawable/ic_prepare_timer" app:tint="@color/repaw_primary"/>
 
                 <TextView
                     android:id="@+id/tvEmptyTitle"
-                    style="@style/Widget.Gym.ProgressEmptyTitle"
+                    style="@style/Widget.Gym.ProgressEmptyTitle" android:textSize="18sp" android:textColor="@color/repaw_text"
                     android:text="No data yet" />
 
                 <TextView
                     android:id="@+id/tvEmptyMessage"
-                    style="@style/Widget.Gym.ProgressEmptyMessage"
+                    style="@style/Widget.Gym.ProgressEmptyMessage" android:textSize="14sp" android:textColor="@color/repaw_text_secondary"
                     android:text="Complete your first workout to start tracking progress." />
             </LinearLayout>
         </FrameLayout>

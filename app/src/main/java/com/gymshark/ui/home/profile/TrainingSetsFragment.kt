@@ -25,6 +25,7 @@ class TrainingSetsFragment : BaseFragment<FragmentTrainingSetsBinding>(FragmentT
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        androidx.core.view.ViewCompat.setAccessibilityHeading(binding.textView2, true)
 
         viewLifecycleOwner.lifecycleScope.launch {
             vm.baseDays.collectLatest { vm.syncWithBase() }
@@ -67,7 +68,7 @@ class TrainingSetsFragment : BaseFragment<FragmentTrainingSetsBinding>(FragmentT
         }
 
         val lp = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
             val m = 6.dp(requireContext())

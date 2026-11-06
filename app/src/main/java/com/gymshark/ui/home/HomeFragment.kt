@@ -4,8 +4,10 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
+import androidx.core.text.bold
+import androidx.core.text.buildSpannedString
 import androidx.core.view.isVisible
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -27,13 +29,16 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import java.time.LocalDate
-import java.time.format.TextStyle
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 import kotlin.math.abs
 
 class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::inflate) {
 
     companion object {
+        private const val KEY_SELECTED_DATE = "home_selected_date"
+        private const val KEY_SELECTED_TYPES = "home_selected_types"
         private const val KEY_HOME_EXERCISE_COACH_MARK_SEEN = "home_exercise_coach_mark_seen"
     }
 
@@ -45,15 +50,25 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
     private var selectedDate: LocalDate = LocalDate.now()
     private var coachMarkOverlay: CoachMarkOverlayView? = null
     private val recommendedAdapter by lazy {
-        RecommendedExercisesAdapter { exercise ->
-            ExerciseInfoBottomSheet
-                .newInstance(
+        RecommendedExercisesAdapter(
+            onExerciseClick = { exercise ->
+                ExerciseInfoBottomSheet.newInstance(
                     title = exercise.name,
                     category = exercise.baseCategory,
                     difficulty = exercise.difficulty
-                )
-                .show(parentFragmentManager, "exercise_info")
-        }
+                ).show(parentFragmentManager, "exercise_info")
+            },
+            onRemoveExercise = { id ->
+                val index = trainingVm.draft.value.exercises.indexOfFirst { it.exerciseId == id.toLong() }
+                if (index >= 0) trainingVm.removeExerciseAt(index)
+            },
+            onMoveExercise = { id, direction ->
+                val exercises = trainingVm.draft.value.exercises
+                val index = exercises.indexOfFirst { it.exerciseId == id.toLong() }
+                val destination = index + direction
+                if (index >= 0 && destination in exercises.indices) trainingVm.reorderExercises(index, destination)
+            }
+        )
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -61,7 +76,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
 
         binding.rvExercises.layoutManager = LinearLayoutManager(requireContext())
         binding.rvExercises.adapter = recommendedAdapter
+        listOf(binding.homeTitle, binding.exerciseSectionTitle, binding.tvRestTitle).forEach {
+            ViewCompat.setAccessibilityHeading(it, true)
+        }
 
+        savedInstanceState?.getString(KEY_SELECTED_DATE)?.let { selectedDate = LocalDate.parse(it) }
+        savedInstanceState?.getStringArrayList(KEY_SELECTED_TYPES)?.let { lastSelectedTypes = it }
         attachTouchHelper()
         binding.todayCard.root.setOnClickListener {
             openTodayWorkout()
@@ -70,19 +90,26 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
             openTodayWorkout()
         }
         binding.btnRestSetup.setOnClickListener {
-            findNavController().navigate(R.id.action_navHome_to_navProfile)
+            showTrainingPlanMissingAlert()
         }
 
         binding.cvCalendar.onDayClick = label@{ date, _, types ->
-            if (date == selectedDate && types == lastSelectedTypes) return@label
+            if (_binding == null) return@label
+            if (date == selectedDate && types == lastSelectedTypes) {
+                renderHomeState()
+                return@label
+            }
             selectedDate = date
             lastSelectedTypes = types
-            renderRestTipsIfNeeded()
+            renderHomeState()
             trainingVm.loadSuggestedExercises(types)
         }
         binding.cvCalendar.onTrainingDropped = { sourceDate, targetDate ->
             trainingVm.moveTrainingSlot(sourceDate, targetDate)
         }
+
+        binding.cvCalendar.selectDate(selectedDate)
+        renderHomeState()
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -94,17 +121,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
                 launch {
                     trainingVm.trainingDaysFlow.collect { calendarDays ->
                         binding.cvCalendar.setTrainingDays(calendarDays)
+                        renderHomeState()
                         maybeShowFirstUserTour()
                     }
                 }
                 launch {
                     trainingVm.trainingSlotsFlow.collect { slots ->
                         binding.cvCalendar.setTrainingSlots(slots)
+                        renderHomeState()
                         maybeShowFirstUserTour()
                     }
                 }
                 launch {
                     trainingVm.draft.collect { draft ->
+                        val catalogById = trainingVm.suggestedExercisesFlow.value.associateBy { it.id }
                         val sectionedItems = buildList {
                             var lastCategory: String? = null
                             draft.exercises.forEach { draftExercise ->
@@ -119,16 +149,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
                                             name = draftExercise.title,
                                             baseCategory = draftExercise.baseCategory,
                                             subCategory = "",
-                                            difficulty = 1
+                                            difficulty = catalogById[draftExercise.exerciseId.toInt()]?.difficulty ?: 1
                                         )
                                     )
                                 )
                             }
                         }
-                        updateTodayCard(draft.exercises.size)
-                        binding.rvExercises.isVisible = draft.exercises.isNotEmpty()
-                        binding.restTipsPanel.isVisible = draft.exercises.isEmpty() && lastSelectedTypes.isEmpty()
-                        renderRestTipsIfNeeded()
+                        renderHomeState()
                         recommendedAdapter.submitList(sectionedItems) {
                             maybeShowExerciseCoachMark()
                             maybeShowFirstUserTour()
@@ -149,96 +176,93 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(KEY_SELECTED_DATE, selectedDate.toString())
+        outState.putStringArrayList(KEY_SELECTED_TYPES, ArrayList(lastSelectedTypes))
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onDestroyView() {
+        binding.cvCalendar.onDayClick = null
+        binding.cvCalendar.onTrainingDropped = null
+        binding.rvExercises.adapter = null
         coachMarkOverlay?.removeWithoutDismissCallback()
         coachMarkOverlay = null
         super.onDestroyView()
     }
 
     private fun openTodayWorkout() {
-        if (trainingVm.draft.value.exercises.isEmpty()) return
         if (!hasTrainingPlan()) {
             showTrainingPlanMissingAlert()
             return
         }
+        if (trainingVm.draft.value.exercises.isEmpty()) return
 
         findNavController().navigate(R.id.action_navHome_to_prepareFragment)
     }
 
-    private fun updateTodayCard(exCount: Int) {
+    private fun renderHomeState() {
+        if (_binding == null) return
+        val count = trainingVm.draft.value.exercises.size
+        val hasExercises = count > 0 && lastSelectedTypes.isNotEmpty()
+        updateTodayCard(if (hasExercises) count else 0)
+        binding.rvExercises.isVisible = hasExercises
+        binding.exercisesHeading.isVisible = hasExercises
+        binding.restTipsPanel.isVisible = !hasExercises
+        renderRestTipsIfNeeded()
+    }
+
+    private fun updateTodayCard(exCount: Int) = with(binding.todayCard) {
         val hasSetup = hasTrainingPlan()
         val isWorkout = exCount > 0
-        binding.todayCard.root.alpha = 1f
-        binding.todayCard.root.isClickable = isWorkout
-        binding.todayCard.btnStartWorkout.isVisible = isWorkout
-        binding.todayCard.btnStartWorkout.isEnabled = isWorkout
-        binding.todayCard.root.setBackgroundResource(
-            when {
-                isWorkout -> R.drawable.bg_home_today_workout
-                !hasSetup -> R.drawable.bg_home_today_setup
-                else -> R.drawable.bg_home_today_rest
-            }
-        )
-        val primaryTextColor = ContextCompat.getColor(
-            requireContext(),
-            if (isWorkout) R.color.trainingOnAction else R.color.textPrimary
-        )
-        val secondaryTextColor = ContextCompat.getColor(
-            requireContext(),
-            if (isWorkout) R.color.trainingOnAction else R.color.textSecondary
-        )
-
-        val title = if (lastSelectedTypes.isEmpty()) {
-            "Rest day"
-        } else {
-            lastSelectedTypes.joinToString(", ")
-                .replaceFirstChar { it.uppercase() }
+        root.isClickable = isWorkout
+        root.isFocusable = isWorkout
+        btnStartWorkout.isVisible = isWorkout
+        btnStartWorkout.isEnabled = isWorkout
+        binding.btnRestSetup.isVisible = !hasSetup
+        tvToday.text = selectedDateLabel()
+        tvTrainingName.text = when {
+            !hasSetup && !isWorkout -> getString(R.string.home_redesign_setup_title)
+            lastSelectedTypes.isEmpty() -> getString(R.string.home_redesign_rest_title)
+            else -> lastSelectedTypes.joinToString(", ").replaceFirstChar { it.titlecase(Locale.getDefault()) }
         }
-
-        binding.todayCard.tvToday.text = selectedDateLabel()
-        binding.todayCard.tvTrainingName.text = title
-        binding.todayCard.tvToday.setTextColor(primaryTextColor)
-        binding.todayCard.tvTrainingName.setTextColor(primaryTextColor)
-        binding.todayCard.tvMeta.setTextColor(secondaryTextColor)
-        binding.todayCard.tvMeta.text = when {
-            isWorkout -> "$exCount exercises"
-            !hasSetup -> "Set days and muscle groups"
-            lastSelectedTypes.isEmpty() -> "Recovery tips"
-            else -> "No exercises"
+        tvMeta.text = when {
+            isWorkout -> resources.getQuantityString(R.plurals.home_redesign_exercise_count, exCount, exCount)
+            !hasSetup -> getString(R.string.home_redesign_setup_message)
+            lastSelectedTypes.isEmpty() -> getString(R.string.home_redesign_rest_message)
+            else -> getString(R.string.home_redesign_empty_message)
         }
     }
 
     private fun selectedDateLabel(): String {
         val today = LocalDate.now()
         return when (selectedDate) {
-            today -> "Today"
-            today.plusDays(1) -> "Tomorrow"
-            today.minusDays(1) -> "Yesterday"
-            else -> selectedDate.dayOfWeek
-                .getDisplayName(TextStyle.SHORT, Locale.getDefault())
-                .replaceFirstChar { it.uppercase() } + " - ${selectedDate.dayOfMonth}.${selectedDate.monthValue}"
+            today -> getString(R.string.home_redesign_today)
+            today.plusDays(1) -> getString(R.string.home_redesign_tomorrow)
+            today.minusDays(1) -> getString(R.string.home_redesign_yesterday)
+            else -> selectedDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()))
         }
     }
 
     private fun renderRestTipsIfNeeded() {
-        if (lastSelectedTypes.isNotEmpty()) return
-
-        val tips = restTipsForDate(selectedDate)
-        binding.tvRestTitle.text = if (selectedDate == LocalDate.now()) {
-            "Rest day"
-        } else {
-            "Rest day - ${selectedDate.dayOfMonth}.${selectedDate.monthValue}"
-        }
-        binding.tvRestSubtitle.text = "Recovery is part of the plan. Keep the day light, useful, and consistent."
+        val noMatches = lastSelectedTypes.isNotEmpty()
         val hasSetup = hasTrainingPlan()
-        binding.btnRestSetup.isVisible = !hasSetup
-        if (!hasSetup) {
-            binding.tvRestSubtitle.text = "Set your weekly rhythm first, then rest days and workout days become clearer."
+        binding.tvRestTitle.setText(when {
+            noMatches -> R.string.home_redesign_empty_title
+            !hasSetup -> R.string.home_redesign_setup_tips_title
+            else -> R.string.home_redesign_recovery_title
+        })
+        binding.tvRestSubtitle.setText(when {
+            noMatches -> R.string.home_redesign_empty_message
+            !hasSetup -> R.string.home_redesign_setup_tips_message
+            else -> R.string.home_redesign_recovery_message
+        })
+        val views = listOf(binding.tvRestTipOne, binding.tvRestTipTwo, binding.tvRestTipThree, binding.tvRestTipFour)
+        val tips = restTipsForDate(selectedDate)
+        views.forEachIndexed { index, view ->
+            view.isVisible = !noMatches
+            view.text = tips[index].format()
         }
-        binding.tvRestTipOne.text = tips[0].format()
-        binding.tvRestTipTwo.text = tips[1].format()
-        binding.tvRestTipThree.text = tips[2].format()
-        binding.tvRestTipFour.text = tips[3].format()
     }
 
     private fun restTipsForDate(date: LocalDate): List<RestTip> {
@@ -254,7 +278,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         }
     }
 
-    private fun RestTip.format(): String = "$label\n$text"
+    private fun RestTip.format(): CharSequence = buildSpannedString {
+        bold { append(label) }
+        append("\n")
+        append(text)
+    }
 
     private data class RestTip(
         val label: String,
@@ -320,20 +348,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
     }
 
     private fun showTrainingPlanMissingAlert() {
-        val hasDays = trainingVm.trainingDaysFlow.value.isNotEmpty()
-        val hasMuscleGroups = trainingVm.trainingSlotsFlow.value.any { it.types.isNotEmpty() }
-
-        val missingParts = buildList {
-            if (!hasDays) add("training days")
-            if (!hasMuscleGroups) add("muscle groups")
-        }
-
         BaseAlert(requireContext())
-            .title("Training setup required")
-            .message("Select ${missingParts.joinToString(" and ")} in profile before starting the workout.")
-            .positiveButton("Open profile", action = {
-                findNavController().navigate(R.id.action_navHome_to_navProfile)
-            })
+            .title(getString(R.string.home_redesign_setup_alert_title))
+            .message(getString(R.string.home_redesign_setup_alert_message))
             .show()
     }
 

@@ -89,6 +89,14 @@ class CalendarView @JvmOverloads constructor(
         binding.daysRecycler.post { updateDayTileMetrics() }
     }
 
+    fun selectDate(date: LocalDate) {
+        selectedDate = date
+        visibleWeekStart = weekStartFor(date)
+        lastAutoSelectKey = null
+        requestAutoSelectToday()
+        updateWeek()
+    }
+
     fun setTrains(list: List<Train>) {
         if (trains == list) return
         trains = list
@@ -148,7 +156,8 @@ class CalendarView @JvmOverloads constructor(
         adapter.submitList(days) {
             binding.daysRecycler.post {
                 val layoutManager = binding.daysRecycler.layoutManager as LinearLayoutManager
-                layoutManager.scrollToPositionWithOffset(0, 0)
+                val selectedPosition = selectedDate?.let { ChronoUnit.DAYS.between(visibleWeekStart, it).toInt() }
+                layoutManager.scrollToPosition(selectedPosition?.takeIf { it in 0 until WEEK_DAYS } ?: 0)
 
                 binding.daysRecycler.animate().cancel()
                 binding.daysRecycler.alpha = 1f
@@ -165,26 +174,16 @@ class CalendarView @JvmOverloads constructor(
 
         if (availableWidth <= 0) return
 
-        val gap = resources.getDimensionPixelSize(R.dimen.calendar_day_gap)
+        val gap = resources.getDimensionPixelSize(R.dimen.home_redesign_day_gap)
         val tileWidth = (availableWidth - gap * (WEEK_DAYS - 1)) / WEEK_DAYS
-        adapter.updateTileMetrics(tileWidth.coerceAtLeast(1), gap)
+        val minimum = (resources.getDimensionPixelSize(R.dimen.home_redesign_day_min_width) *
+            (resources.configuration.fontScale / 1.25f).coerceAtLeast(1f)).toInt()
+        adapter.updateTileMetrics(tileWidth.coerceAtLeast(minimum), gap)
     }
 
     private fun animateArrow(view: android.view.View) {
-        view.setBackgroundResource(R.drawable.bg_calendar_arrow_button_active)
-        view.animate()
-            .scaleX(0.92f)
-            .scaleY(0.92f)
-            .setDuration(90L)
-            .withEndAction {
-                view.setBackgroundResource(R.drawable.bg_calendar_arrow_button)
-                view.animate()
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .setDuration(110L)
-                    .start()
-            }
-            .start()
+        // Native ripple supplies feedback without delaying the selection.
+        view.isPressed = false
     }
 
     private fun buildWeekDays(): List<TrainingCalendarDay> {
@@ -197,81 +196,17 @@ class CalendarView @JvmOverloads constructor(
 
     private fun maybeAutoSelectToday() {
         if (!pendingAutoSelectToday) return
-
-        val today = LocalDate.now()
-
-        if (today.isBefore(visibleWeekStart) || today.isAfter(visibleWeekStart.plusDays(WEEK_DAYS - 1L))) {
-            pendingAutoSelectToday = false
-            return
-        }
-
-        val types = typesForDate(today)
-
-        val key = buildString {
-            append(today)
-            append("|")
-            append(types.joinToString(","))
-            append("|slots=")
-            append(trainingSlots.size)
-            append("|planned=")
-            append(plannedDays.size)
-            append("|trains=")
-            append(trains.size)
-        }
-
-        if (lastAutoSelectKey == key) {
-            pendingAutoSelectToday = false
-            return
-        }
-
-        lastAutoSelectKey = key
         pendingAutoSelectToday = false
-
-        animateTodayCell(today) {
-            onDayClick?.invoke(today, trains.firstOrNull { it.localDate == today }, types)
-        }
-    }
-
-    private fun animateTodayCell(today: LocalDate, onEnd: (() -> Unit)? = null) {
-        val position = ChronoUnit.DAYS.between(visibleWeekStart, today).toInt()
-        if (position !in 0 until WEEK_DAYS) {
-            onEnd?.invoke()
-            return
-        }
-
-        binding.daysRecycler.post {
-            if (isWeekAnimating) return@post
-
-            val viewHolder =
-                binding.daysRecycler.findViewHolderForAdapterPosition(position) ?: run {
-                    onEnd?.invoke()
-                    return@post
-                }
-
-            val itemView = viewHolder.itemView
-            itemView.animate().cancel()
-            itemView.clearAnimation()
-            itemView.scaleX = 1f
-            itemView.scaleY = 1f
-
-            itemView.animate()
-                .scaleX(1.04f)
-                .scaleY(1.04f)
-                .setDuration(120L)
-                .withEndAction {
-                    itemView.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(120L)
-                        .withEndAction {
-                            selectedDate = today
-                            adapter.updateSelectedDate(today)
-                            onEnd?.invoke()
-                        }
-                        .start()
-                }
-                .start()
-        }
+        val date = selectedDate ?: LocalDate.now()
+        if (date.isBefore(visibleWeekStart) || date.isAfter(visibleWeekStart.plusDays(WEEK_DAYS - 1L))) return
+        val types = typesForDate(date)
+        val key = date.toString() + "|" + types.joinToString(",") + "|" +
+            trainingSlots.size + "|" + plannedDays.size + "|" + trains.size
+        if (lastAutoSelectKey == key) return
+        lastAutoSelectKey = key
+        selectedDate = date
+        adapter.updateSelectedDate(date)
+        onDayClick?.invoke(date, trains.firstOrNull { it.localDate == date }, types)
     }
 
     private fun hasScheduledWorkout(date: LocalDate): Boolean {

@@ -1,37 +1,15 @@
-<FrameLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/dayRoot"
-    android:layout_width="@dimen/calendar_day_w"
-    android:layout_height="@dimen/calendar_day_h"
-    android:layout_marginEnd="@dimen/calendar_day_gap"
-    android:background="@drawable/day_default">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp">
-
-        <TextView
-            android:id="@+id/dayNumber"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="21"
-            android:textColor="@color/text_secondary"
-            android:textSize="18sp"
-            android:textStyle="bold"/>
-
-        <TextView
-            android:id="@+id/dayName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="MON"
-            android:textColor="@color/text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold"/>
-
-    </LinearLayout>
-
-</FrameLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dayRoot" android:layout_width="@dimen/home_redesign_day_min_width"
+    android:layout_height="wrap_content" android:minHeight="80dp"
+    android:layout_marginEnd="@dimen/home_redesign_day_gap" android:orientation="vertical"
+    android:gravity="center" android:paddingHorizontal="4dp" android:paddingVertical="12dp"
+    android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground"
+    android:background="@drawable/home_redesign_day">
+    <TextView android:id="@+id/dayName" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/home_redesign_text_secondary" android:importantForAccessibility="no" android:textSize="12sp" />
+    <TextView android:id="@+id/dayNumber" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:textColor="@color/home_redesign_text"
+        android:importantForAccessibility="no" android:textSize="18sp" android:fontFamily="sans-serif-medium" />
+    <ImageView android:id="@+id/dayStatus" android:layout_width="12dp" android:layout_height="12dp"
+        android:layout_marginTop="6dp" android:importantForAccessibility="no" android:contentDescription="@null" />
+</LinearLayout>

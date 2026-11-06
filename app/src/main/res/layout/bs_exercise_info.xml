@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/infoSheetCard"
+    android:id="@+id/infoSheetCard" android:theme="@style/ThemeOverlay.Repaw.Redesign"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_marginHorizontal="12dp"
     android:layout_marginTop="8dp"
-    app:cardBackgroundColor="@color/surfaceCard"
+    app:cardBackgroundColor="@color/repaw_surface"
     app:cardCornerRadius="28dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/strokeSubtle"
+    app:strokeColor="@color/repaw_outline"
     app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -51,8 +51,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Exercise guide"
-                    android:textColor="@color/trainingStatus"
-                    android:textSize="12sp"
+                    android:textColor="@color/repaw_primary"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -60,8 +60,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="21sp"
+                    android:textColor="@color/repaw_text"
+                    android:textSize="24sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -69,15 +69,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="13sp" />
+                    android:textColor="@color/repaw_text_secondary"
+                    android:textSize="16sp" />
 
                 <LinearLayout
                     android:id="@+id/movementGuideContainer"
                     android:layout_width="match_parent"
-                    android:layout_height="184dp"
+                    android:layout_height="wrap_content" android:minHeight="184dp"
                     android:layout_marginTop="16dp"
-                    android:background="@drawable/bg_exercise_info_figure"
+                    android:background="@drawable/repaw_redesign_step"
                     android:orientation="vertical"
                     android:padding="10dp"
                     android:visibility="gone">
@@ -85,8 +85,7 @@
                     <ImageView
                         android:id="@+id/ivMovementGuide"
                         android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
+                        android:layout_height="160dp"
                         android:adjustViewBounds="true"
                         android:scaleType="fitCenter" />
 
@@ -101,8 +100,8 @@
                             android:layout_weight="1"
                             android:gravity="center"
                             android:text="Start"
-                            android:textColor="@color/trainingAction"
-                            android:textSize="12sp"
+                            android:textColor="@color/repaw_primary"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -111,8 +110,8 @@
                             android:layout_weight="1"
                             android:gravity="center"
                             android:text="Finish"
-                            android:textColor="@color/trainingStatus"
-                            android:textSize="12sp"
+                            android:textColor="@color/repaw_primary"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -127,18 +126,17 @@
 
                     <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="148dp"
+                        android:layout_height="wrap_content" android:minHeight="148dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_exercise_info_figure"
+                        android:background="@drawable/repaw_redesign_step"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="10dp">
 
                         <ImageView
                             android:layout_width="match_parent"
-                            android:layout_height="0dp"
-                            android:layout_weight="1"
+                            android:layout_height="96dp" android:importantForAccessibility="no"
                             android:src="@drawable/ic_exercise_start_pose" />
 
                         <TextView
@@ -146,25 +144,24 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:text="Start"
-                            android:textColor="@color/trainingAction"
-                            android:textSize="12sp"
+                            android:textColor="@color/repaw_primary"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="148dp"
+                        android:layout_height="wrap_content" android:minHeight="148dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_exercise_info_figure"
+                        android:background="@drawable/repaw_redesign_step"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="10dp">
 
                         <ImageView
                             android:layout_width="match_parent"
-                            android:layout_height="0dp"
-                            android:layout_weight="1"
+                            android:layout_height="96dp" android:importantForAccessibility="no"
                             android:src="@drawable/ic_exercise_finish_pose" />
 
                         <TextView
@@ -172,8 +169,8 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:text="Finish"
-                            android:textColor="@color/trainingStatus"
-                            android:textSize="12sp"
+                            android:textColor="@color/repaw_primary"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -183,7 +180,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:textColor="@color/textPrimary"
+                    android:textColor="@color/repaw_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -193,8 +190,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:lineSpacingExtra="3dp"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="13sp" />
+                    android:textColor="@color/repaw_text_secondary"
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tvCues"
@@ -202,8 +199,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:lineSpacingExtra="3dp"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="13sp" />
+                    android:textColor="@color/repaw_text"
+                    android:textSize="16sp" />
 
                 <TextView
                     android:id="@+id/tvMistakes"
@@ -211,16 +208,16 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:lineSpacingExtra="3dp"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="13sp" />
+                    android:textColor="@color/repaw_text_secondary"
+                    android:textSize="16sp" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnClose"
-            style="@style/Widget.Gym.PrimaryButton"
+            style="@style/Widget.Repaw.PrimaryButton"
             android:layout_width="0dp"
-            android:layout_height="50dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="Got it"
             app:layout_constraintBottom_toBottomOf="parent"

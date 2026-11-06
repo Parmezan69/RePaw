@@ -47,6 +47,20 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (resources.configuration.screenWidthDp < 400 && resources.configuration.fontScale > 1.3f) {
+            val identity = binding.avatarContainer.parent as LinearLayout
+            identity.orientation = LinearLayout.VERTICAL
+            identity.getChildAt(1).layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 16.dp() }
+            val streak = (binding.tvHeroCurrentStreakValue.parent as LinearLayout).parent as LinearLayout
+            val metrics = binding.tvMetricHeight.parent as LinearLayout
+            listOf(streak, metrics).forEach { row ->
+                row.orientation = LinearLayout.VERTICAL
+                for (index in 0 until row.childCount) {
+                    row.getChildAt(index).layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8.dp() }
+                    row.getChildAt(index).setPadding(12.dp(), 12.dp(), 12.dp(), 12.dp())
+                }
+            }
+        }
 
         renderThemeIcon()
         setupActions()
@@ -119,7 +133,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
                 ),
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
-                    52.dp()
+                    LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
                     if (index > 0) topMargin = 8.dp()
                 }
@@ -135,10 +149,11 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
         LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(12.dp(), 0, 12.dp(), 0)
+            minimumHeight = 56.dp()
+            setPadding(12.dp(), 8.dp(), 12.dp(), 8.dp())
             background = ContextCompat.getDrawable(
                 context,
-                if (selected) R.drawable.bg_profile_settings_tab_selected else R.drawable.bg_profile_settings_tab
+                if (selected) R.drawable.repaw_redesign_step_complete else R.drawable.repaw_redesign_step
             )
             isClickable = true
             isFocusable = true
@@ -155,7 +170,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
             addView(
                 TextView(context).apply {
                     text = companion.displayName
-                    setTextColor(ContextCompat.getColor(context, R.color.textPrimary))
+                    setTextColor(ContextCompat.getColor(context, R.color.repaw_text))
                     textSize = 14f
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 },
@@ -170,7 +185,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
                     setTextColor(
                         ContextCompat.getColor(
                             context,
-                            if (selected) R.color.trainingAction else R.color.textSecondary
+                            if (selected) R.color.repaw_primary else R.color.repaw_text_secondary
                         )
                     )
                     textSize = 13f
@@ -191,31 +206,35 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
             val isToday = day == today
             weekStrip.addView(
                 TextView(requireContext()).apply {
-                    text = day.getDisplayName(TextStyle.SHORT, locale).take(3).uppercase(locale)
+                    text = day.getDisplayName(TextStyle.SHORT, locale).uppercase(locale)
+                    minimumWidth = 48.dp()
+                    minimumHeight = 56.dp()
+                    setPadding(8.dp(), 12.dp(), 8.dp(), 12.dp())
+                    contentDescription = day.getDisplayName(TextStyle.FULL, locale) + if (selected) ", training day" else ", rest day"
                     gravity = android.view.Gravity.CENTER
-                    textSize = 11f
+                    textSize = 14f
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     setTextColor(
                         ContextCompat.getColor(
                             context,
                             when {
-                                selected -> R.color.trainingAction
-                                isToday -> R.color.textPrimary
-                                else -> R.color.textSecondary
+                                selected -> R.color.repaw_primary
+                                isToday -> R.color.repaw_text
+                                else -> R.color.repaw_text_secondary
                             }
                         )
                     )
                     background = ContextCompat.getDrawable(
                         context,
                         when {
-                            selected -> R.drawable.bg_week_day_selected
-                            isToday -> R.drawable.bg_week_day_today
-                            else -> R.drawable.bg_week_day_rest
+                            selected -> R.drawable.repaw_redesign_step_complete
+                            isToday -> R.drawable.repaw_redesign_tonal
+                            else -> R.drawable.repaw_redesign_step
                         }
                     )
                 },
-                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-                    marginEnd = if (day != DayOfWeek.SUNDAY) 7.dp() else 0
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    marginEnd = if (day != DayOfWeek.SUNDAY) 8.dp() else 0
                 }
             )
         }
@@ -223,7 +242,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
         tvNextWorkout.setTextColor(
             ContextCompat.getColor(
                 requireContext(),
-                if (days.isEmpty()) R.color.trainingWarmup else R.color.textSecondary
+                if (days.isEmpty()) R.color.repaw_warning else R.color.repaw_text_secondary
             )
         )
     }
@@ -251,7 +270,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
         tvSplitSummary.text = if (hasSplit) focus.joinToString(" - ") else "No split configured"
         tvSplitAction.text = if (hasSplit) "Edit training plan" else "Build training plan"
         tvSplitSummary.setTextColor(
-            ContextCompat.getColor(requireContext(), if (hasSplit) R.color.textPrimary else R.color.textSecondary)
+            ContextCompat.getColor(requireContext(), if (hasSplit) R.color.repaw_text else R.color.repaw_text_secondary)
         )
     }
 
@@ -283,6 +302,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
     }
 
     private fun playHeroIntro() = with(binding.profileHeroCard) {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return@with
         alpha = 0f
         translationY = 12f * resources.displayMetrics.density
         animate()
@@ -295,6 +315,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
 
     private fun renderThemeIcon() {
         val mode = ThemeModeStore.current(requireContext())
+        binding.btnThemeToggle.contentDescription = if (mode == AppThemeMode.Light) "Switch to dark theme" else "Switch to light theme"
         binding.ivThemeIcon.setImageResource(
             if (mode == AppThemeMode.Light) R.drawable.ic_moon else R.drawable.ic_sun
         )

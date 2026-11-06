@@ -8,10 +8,10 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@color/trainingSurface"
-    app:cardCornerRadius="8dp"
+    app:cardBackgroundColor="@color/repaw_surface"
+    app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/trainingOutline"
+    app:strokeColor="@color/repaw_outline"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -23,7 +23,7 @@
             android:id="@+id/vAccent"
             android:layout_width="3dp"
             android:layout_height="match_parent"
-            android:background="@color/trainingAction" />
+            android:background="@color/repaw_primary" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -48,11 +48,11 @@
                         android:id="@+id/tvTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="2"
+
+
                         android:text="Incline Dumbbell Press"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="15sp"
+                        android:textColor="@color/repaw_text"
+                        android:textSize="18sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -60,24 +60,24 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:ellipsize="end"
-                        android:maxLines="1"
+
+
                         android:text="Target: 3 Sets - 10-12 Reps"
-                        android:textColor="@color/textSecondary"
-                        android:textSize="11sp" />
+                        android:textColor="@color/repaw_text_secondary"
+                        android:textSize="14sp" />
                 </LinearLayout>
 
                 <ImageButton
                     android:id="@+id/btnNext"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="10dp"
                     android:background="@android:color/transparent"
-                    android:contentDescription="@string/app_name"
+                    android:contentDescription="Log exercise sets"
                     android:padding="7dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="@color/trainingAction" />
+                    app:tint="@color/repaw_primary" />
             </LinearLayout>
 
             <LinearLayout
@@ -85,7 +85,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:orientation="horizontal" />
+                android:orientation="vertical" />
 
             <LinearLayout
                 android:id="@+id/llSetRows"

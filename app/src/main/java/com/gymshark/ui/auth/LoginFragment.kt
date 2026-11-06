@@ -16,10 +16,14 @@ class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::i
         super.onViewCreated(view, savedInstanceState)
 
         initView()
+        androidx.core.view.ViewCompat.setAccessibilityHeading(binding.tvAuthTitle, true)
 
         vm.loading.observe(viewLifecycleOwner) {
             binding.progress.visibleIf(it)
             binding.btnLogin.isEnabled = !it
+            binding.etEmail.isEnabled = !it
+            binding.etPass.isEnabled = !it
+            binding.btnLogin.text = if (it) "Signing in…" else getString(R.string.auth_login)
             binding.tvToRegister.isEnabled = !it
         }
         vm.error.observe(viewLifecycleOwner) { message ->

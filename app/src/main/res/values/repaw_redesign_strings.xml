@@ -1,0 +1,20 @@
+<resources>
+    <string name="redesign_back">Back</string>
+    <string name="redesign_session_actions">Session actions</string>
+    <string name="redesign_back_to_plan">Back to plan</string>
+    <string name="redesign_prepare_title">Ready to train?</string>
+    <string name="redesign_prepare_subtitle">Review your session, warm up, then make it count.</string>
+    <string name="redesign_exercises">Exercises</string>
+    <string name="redesign_sets">Sets</string>
+    <string name="redesign_timer">Timer</string>
+    <string name="redesign_live">Live</string>
+    <string name="redesign_review_plan">Your session is ready</string>
+    <string name="redesign_review_plan_body">Your selected exercises are lined up for this workout.</string>
+    <string name="redesign_warmup_title">Find your rhythm</string>
+    <string name="redesign_warmup_body">Take a few minutes to warm up at your own pace.</string>
+    <string name="redesign_warmup_open">Open warm-up timer</string>
+    <string name="redesign_warmup_review">Review warm-up timer</string>
+    <string name="redesign_execute_title">Start your session</string>
+    <string name="redesign_execute_body">Your session timer begins when you start.</string>
+    <string name="redesign_start_workout">Start workout</string>
+</resources>

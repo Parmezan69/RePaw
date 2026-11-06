@@ -10,6 +10,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -19,6 +21,8 @@ import com.gymshark.domain.models.TrainingCalendarDay
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 
 class DaysAdapter(
@@ -134,30 +138,8 @@ class DaysAdapter(
                 binding.root.translationY = 0f
                 binding.root.isEnabled = true
 
-                binding.root.setOnClickListener { view ->
-                    val currentTypes = typesProvider(item.date)
-
-                    view.animate().cancel()
-                    view.scaleX = 1f
-                    view.scaleY = 1f
-                    view.isEnabled = false
-
-                    view.animate()
-                        .scaleX(0.95f)
-                        .scaleY(0.95f)
-                        .setDuration(110L)
-                        .withEndAction {
-                            view.animate()
-                                .scaleX(1f)
-                                .scaleY(1f)
-                                .setDuration(110L)
-                                .withEndAction {
-                                    view.isEnabled = true
-                                    onClick(item, currentTypes)
-                                }
-                                .start()
-                        }
-                        .start()
+                binding.root.setOnClickListener {
+                    onClick(item, typesProvider(item.date))
                 }
 
                 binding.root.setOnLongClickListener { view ->
@@ -202,26 +184,45 @@ class DaysAdapter(
             binding.root.layoutParams = params
         }
 
-        private fun applyVisualState(item: TrainingCalendarDay, typesForDay: List<String>) {
+        private fun applyVisualState(item: TrainingCalendarDay, typesForDay: List<String>) = with(binding) {
             val date = item.date
             val state = resolveDayState(item, typesForDay)
-
-            binding.root.foreground = if (date == selectedDate) {
-                ContextCompat.getDrawable(binding.root.context, R.drawable.day_selected_foreground)
-            } else {
-                null
-            }
-
-            when (state) {
-                DayState.SELECTED_TODAY -> applySelectedToday()
-                DayState.SELECTED -> applySelected()
-                DayState.TODAY -> applyToday()
-                DayState.COMPLETED -> applyCompleted()
-                DayState.MISSED -> applyMissed()
-                DayState.NEXT_WORKOUT -> applyNextWorkout()
-                DayState.UPCOMING_WORKOUT -> applyUpcoming()
-                DayState.REST -> applyDefault()
-            }
+            val selected = date == selectedDate
+            root.isSelected = selected
+            root.setBackgroundResource(when {
+                selected -> R.drawable.home_redesign_day_selected
+                date == today -> R.drawable.home_redesign_day_today
+                else -> R.drawable.home_redesign_day
+            })
+            dayNumber.setTextColor(getColor(if (selected) R.color.home_redesign_on_accent else R.color.home_redesign_text))
+            dayName.setTextColor(getColor(if (selected) R.color.home_redesign_on_accent else R.color.home_redesign_text_secondary))
+            val completed = item.train != null
+            val missed = date.isBefore(today) && !completed && hasWorkoutProvider(date)
+            val planned = typesForDay.isNotEmpty()
+            dayStatus.visibility = if (completed || missed || planned) View.VISIBLE else View.INVISIBLE
+            dayStatus.setImageResource(when {
+                completed -> R.drawable.ic_home_redesign_check
+                missed -> R.drawable.ic_home_redesign_minus
+                else -> R.drawable.ic_home_redesign_dot
+            })
+            dayStatus.imageTintList = android.content.res.ColorStateList.valueOf(getColor(when {
+                selected -> R.color.home_redesign_on_accent
+                completed -> R.color.home_redesign_success
+                missed -> R.color.home_redesign_warning
+                else -> R.color.home_redesign_accent
+            }))
+            val stateLabel = root.context.getString(when {
+                completed -> R.string.home_redesign_calendar_completed
+                missed -> R.string.home_redesign_calendar_missed
+                state == DayState.NEXT_WORKOUT -> R.string.home_redesign_calendar_next
+                planned -> R.string.home_redesign_calendar_planned
+                else -> R.string.home_redesign_calendar_rest
+            })
+            root.contentDescription = listOfNotNull(
+                date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())),
+                root.context.getString(R.string.home_redesign_today).takeIf { date == today }
+            ).joinToString(", ")
+            ViewCompat.setStateDescription(root, stateLabel)
         }
 
         private fun resolveDayState(
@@ -247,54 +248,6 @@ class DaysAdapter(
                 hasUpcomingWorkout -> DayState.UPCOMING_WORKOUT
                 else -> DayState.REST
             }
-        }
-
-        private fun applySelectedToday() {
-            binding.root.setBackgroundResource(R.drawable.day_selected_today)
-            binding.dayNumber.setTextColor(getColor(R.color.trainingOnAction))
-            binding.dayName.setTextColor(getColor(R.color.trainingOnAction))
-        }
-
-        private fun applySelected() {
-            binding.root.setBackgroundResource(R.drawable.day_selected)
-            binding.dayNumber.setTextColor(getColor(R.color.trainingOnAction))
-            binding.dayName.setTextColor(getColor(R.color.trainingOnAction))
-        }
-
-        private fun applyToday() {
-            binding.root.setBackgroundResource(R.drawable.day_today)
-            binding.dayNumber.setTextColor(getColor(R.color.textPrimary))
-            binding.dayName.setTextColor(getColor(R.color.trainingAction))
-        }
-
-        private fun applyCompleted() {
-            binding.root.setBackgroundResource(R.drawable.day_completed)
-            binding.dayNumber.setTextColor(getColor(R.color.textPrimary))
-            binding.dayName.setTextColor(getColor(R.color.trainingStatus))
-        }
-
-        private fun applyNextWorkout() {
-            binding.root.setBackgroundResource(R.drawable.day_next_workout)
-            binding.dayNumber.setTextColor(getColor(R.color.textPrimary))
-            binding.dayName.setTextColor(getColor(R.color.trainingAction))
-        }
-
-        private fun applyUpcoming() {
-            binding.root.setBackgroundResource(R.drawable.day_planned)
-            binding.dayNumber.setTextColor(getColor(R.color.textPrimary))
-            binding.dayName.setTextColor(getColor(R.color.trainingAction))
-        }
-
-        private fun applyMissed() {
-            binding.root.setBackgroundResource(R.drawable.day_missed)
-            binding.dayNumber.setTextColor(getColor(R.color.textPrimary))
-            binding.dayName.setTextColor(getColor(R.color.trainingWarmup))
-        }
-
-        private fun applyDefault() {
-            binding.root.setBackgroundResource(R.drawable.day_default)
-            binding.dayNumber.setTextColor(getColor(R.color.textSecondary))
-            binding.dayName.setTextColor(getColor(R.color.textSecondary))
         }
 
         private fun getColor(id: Int): Int {
@@ -406,7 +359,7 @@ class DaysAdapter(
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = sourceView.resources.displayMetrics.density * 2f
-            color = ContextCompat.getColor(sourceView.context, R.color.trainingAction)
+            color = ContextCompat.getColor(sourceView.context, R.color.home_redesign_accent)
         }
 
         override fun onProvideShadowMetrics(size: Point, touch: Point) {

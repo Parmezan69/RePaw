@@ -75,23 +75,27 @@ class FinishFragment : BaseFragment<FragmentFinishBinding>(FragmentFinishBinding
 
     private fun MaterialButton.applyMoodState(selected: Boolean) {
         val context = requireContext()
-        val surface = ContextCompat.getColor(context, R.color.trainingSurfaceRaised)
-        val selectedColor = ContextCompat.getColor(context, R.color.trainingAction)
-        val stroke = ContextCompat.getColor(context, R.color.trainingOutline)
-        val actionText = ContextCompat.getColor(context, R.color.trainingAction)
-        val selectedText = ContextCompat.getColor(context, R.color.trainingOnAction)
+        val surface = ContextCompat.getColor(context, R.color.repaw_surface)
+        val selectedColor = ContextCompat.getColor(context, R.color.repaw_primary)
+        val stroke = ContextCompat.getColor(context, R.color.repaw_outline)
+        val actionText = ContextCompat.getColor(context, R.color.repaw_primary)
+        val selectedText = ContextCompat.getColor(context, R.color.repaw_on_primary)
 
+        isChecked = selected
+        isSelected = selected
+        androidx.core.view.ViewCompat.setStateDescription(this, if (selected) "Selected" else "Not selected")
         backgroundTintList = ColorStateList.valueOf(if (selected) selectedColor else surface)
         strokeColor = ColorStateList.valueOf(if (selected) selectedColor else stroke)
         setTextColor(if (selected) selectedText else actionText)
         animate()
-            .scaleX(if (selected) 1.03f else 1f)
-            .scaleY(if (selected) 1.03f else 1f)
+            .scaleX(1f)
+            .scaleY(1f)
             .setDuration(160L)
             .start()
     }
 
     private fun playIntro() = with(binding) {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return@with
         listOf(btnBack, tvKicker, tvTitle, tvSubtitle, moodGrid, cardNext, btnContinue)
             .forEachIndexed { index, target ->
                 target.alpha = 0f

@@ -85,8 +85,11 @@ abstract class BaseActivity<VB : ViewBinding>(
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
             val status = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+            val sides = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
 
             v.updatePadding(
+                left = sides.left,
+                right = sides.right,
                 top = status.top,
                 bottom = if (imeVisible) ime.bottom else nav.bottom
             )

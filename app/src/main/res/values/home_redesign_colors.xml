@@ -1,0 +1,14 @@
+<resources>
+    <color name="home_redesign_background">#F4F8F7</color>
+    <color name="home_redesign_surface">#FFFFFF</color>
+    <color name="home_redesign_surface_soft">#E8F0ED</color>
+    <color name="home_redesign_text">#12211D</color>
+    <color name="home_redesign_text_secondary">#52665E</color>
+    <color name="home_redesign_accent">#007E72</color>
+    <color name="home_redesign_on_accent">#FFFFFF</color>
+    <color name="home_redesign_accent_container">#DDF2ED</color>
+    <color name="home_redesign_outline">#CFDDD7</color>
+    <color name="home_redesign_success">#13794D</color>
+    <color name="home_redesign_warning">#8A5700</color>
+    <color name="home_redesign_ripple">#20007E72</color>
+</resources>

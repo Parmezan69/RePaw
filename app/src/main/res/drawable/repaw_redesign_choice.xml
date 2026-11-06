@@ -1,0 +1,4 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:drawable="@drawable/repaw_redesign_step_complete"/>
+    <item android:drawable="@drawable/repaw_redesign_step"/>
+</selector>

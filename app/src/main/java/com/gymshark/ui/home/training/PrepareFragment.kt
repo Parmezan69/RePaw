@@ -1,6 +1,9 @@
 package com.gymshark.ui.home.training
 
 import android.os.Bundle
+import android.animation.ValueAnimator
+import android.widget.PopupMenu
+import androidx.core.view.ViewCompat
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -19,7 +22,19 @@ class PrepareFragment : BaseFragment<FragmentPrepareTrainBinding>(FragmentPrepar
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (resources.configuration.screenWidthDp < 400 && resources.configuration.fontScale > 1.3f) {
+            binding.statsRow.orientation = android.widget.LinearLayout.VERTICAL
+            for (index in 0 until binding.statsRow.childCount) {
+                binding.statsRow.getChildAt(index).layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (8 * resources.displayMetrics.density).toInt() }
+            }
+        }
 
+        listOf(binding.tvTitle, binding.tvPlanTitle, binding.tvWarmupTitle, binding.tvExecuteTitle).forEach {
+            ViewCompat.setAccessibilityHeading(it, true)
+        }
         playIntro()
 
         binding.btnBack.setOnClickListener {
@@ -27,8 +42,18 @@ class PrepareFragment : BaseFragment<FragmentPrepareTrainBinding>(FragmentPrepar
             findNavController().navigateUp()
         }
 
-        binding.btnMore.setOnClickListener {
-            it.pressPulse()
+        binding.btnMore.setOnClickListener { anchor ->
+            PopupMenu(requireContext(), anchor).apply {
+                menu.add(R.string.redesign_warmup_open).setOnMenuItemClickListener {
+                    binding.btnWarmupTimer.performClick()
+                    true
+                }
+                menu.add(R.string.redesign_back_to_plan).setOnMenuItemClickListener {
+                    binding.btnBack.performClick()
+                    true
+                }
+                show()
+            }
         }
 
         binding.btnWarmupTimer.setOnClickListener {
@@ -48,7 +73,7 @@ class PrepareFragment : BaseFragment<FragmentPrepareTrainBinding>(FragmentPrepar
                     trainingVm.draft.collect { draft ->
                         binding.tvExerciseCount.text = draft.exercises.size.toString()
                         binding.tvSetCount.text = draft.exercises.sumOf { it.sets.size }.toString()
-                        binding.tvMinutesCount.text = "55"
+                        binding.tvMinutesCount.setText(R.string.redesign_live)
                     }
                 }
                 launch {
@@ -61,35 +86,35 @@ class PrepareFragment : BaseFragment<FragmentPrepareTrainBinding>(FragmentPrepar
     }
 
     private fun renderWarmupState(completed: Boolean) = with(binding) {
-        val primary = ContextCompat.getColor(requireContext(), R.color.textPrimary)
-        val secondary = ContextCompat.getColor(requireContext(), R.color.textSecondary)
-        val disabled = ContextCompat.getColor(requireContext(), R.color.textDisabled)
-        val action = ContextCompat.getColor(requireContext(), R.color.trainingAction)
+        val primary = ContextCompat.getColor(requireContext(), R.color.repaw_text)
+        val secondary = ContextCompat.getColor(requireContext(), R.color.repaw_text_secondary)
+        val action = ContextCompat.getColor(requireContext(), R.color.repaw_primary)
 
         if (completed) {
-            iconWarmup.setBackgroundResource(R.drawable.bg_prepare_step_done)
+            iconWarmup.setBackgroundResource(R.drawable.repaw_redesign_step_complete)
             tvWarmupTitle.setTextColor(primary)
-            tvWarmupCtaText.text = "Review Warm-up Timer"
+            tvWarmupCtaText.setText(R.string.redesign_warmup_review)
             lineFuture.setBackgroundColor(action)
 
-            iconExecute.setBackgroundResource(R.drawable.bg_prepare_step_active)
+            iconExecute.setBackgroundResource(R.drawable.repaw_redesign_step_complete)
             ivExecute.alpha = 1f
             tvExecuteTitle.setTextColor(primary)
             tvExecuteSubtitle.setTextColor(secondary)
         } else {
-            iconWarmup.setBackgroundResource(R.drawable.bg_prepare_step_active)
+            iconWarmup.setBackgroundResource(R.drawable.repaw_redesign_step_complete)
             tvWarmupTitle.setTextColor(action)
-            tvWarmupCtaText.text = "Launch Warm-up Timer"
-            lineFuture.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.trainingOutline))
+            tvWarmupCtaText.setText(R.string.redesign_warmup_open)
+            lineFuture.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.repaw_outline))
 
-            iconExecute.setBackgroundResource(R.drawable.bg_prepare_step_disabled)
-            ivExecute.alpha = 0.55f
-            tvExecuteTitle.setTextColor(disabled)
-            tvExecuteSubtitle.setTextColor(disabled)
+            iconExecute.setBackgroundResource(R.drawable.repaw_redesign_step)
+            ivExecute.alpha = 1f
+            tvExecuteTitle.setTextColor(primary)
+            tvExecuteSubtitle.setTextColor(secondary)
         }
     }
 
     private fun playIntro() = with(binding) {
+        if (!ValueAnimator.areAnimatorsEnabled()) return
         listOf(
             btnBack,
             btnMore,

@@ -25,7 +25,11 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import java.time.DayOfWeek
 import java.util.Locale
-import kotlin.math.roundToInt
+import com.gymshark.ui.home.profile.weight.WeightValue
+import com.gymshark.ui.home.profile.weight.WeightHoldController
+import androidx.core.view.isVisible
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class ProfileSettingsFragment :
     BaseFragment<FragmentProfileSettingsBinding>(FragmentProfileSettingsBinding::inflate) {
@@ -43,12 +47,21 @@ class ProfileSettingsFragment :
     private var weightDirty = false
     private var isMale = true
     private val selectedDays = mutableSetOf<DayOfWeek>()
-    private var currentWeight = DEFAULT_WEIGHT
+    private var currentWeightTenths = WeightValue.DEFAULT
+    private var savedWeightTenths: Int? = null
+    private var weightInputOpen = false
+    private val weightHolds = mutableListOf<WeightHoldController>()
+    private var daysConfirmation: androidx.appcompat.app.AlertDialog? = null
     private var updatingWeightInput = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        targetSection = arguments?.getString(ARG_INITIAL_SECTION) ?: SECTION_PERSONAL
+        targetSection = savedInstanceState?.getString("redesign_active_section") ?: arguments?.getString(ARG_INITIAL_SECTION) ?: SECTION_PERSONAL
+        currentWeightTenths = savedInstanceState?.getInt("weight_draft_tenths", WeightValue.DEFAULT) ?: WeightValue.DEFAULT
+        weightDirty = savedInstanceState?.getBoolean("weight_draft_dirty") ?: false
+        weightInputOpen = savedInstanceState?.getBoolean("weight_input_open") ?: false
+        daysDirty = savedInstanceState?.getBoolean("days_draft_dirty") ?: false
+        savedInstanceState?.getIntArray("days_draft")?.filter { it in 1..7 }?.mapTo(selectedDays, DayOfWeek::of)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -60,7 +73,9 @@ class ProfileSettingsFragment :
         }
 
         setupActions()
+        renderSelectedDays()
         setupWeightEditor()
+        observeWeightSaveState()
         observeProfileState()
     }
 
@@ -125,35 +140,134 @@ class ProfileSettingsFragment :
     }
 
     private fun setupWeightEditor() = with(binding) {
-        sliderWeight.valueFrom = MIN_WEIGHT
-        sliderWeight.valueTo = MAX_WEIGHT
-        sliderWeight.stepSize = 1f
-        sliderWeight.addOnChangeListener { _, value, fromUser ->
-            if (fromUser && !bindingState) {
-                weightDirty = true
-                setWeight(value, updateInput = true)
+        // EditText does not support framework auto-size. Fit the full legal range,
+        // including 200.0, inside the physical display at large system font sizes.
+        val displayPaint = android.graphics.Paint(etWeight.paint)
+        etWeight.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val desired = android.util.TypedValue.applyDimension(
+                android.util.TypedValue.COMPLEX_UNIT_SP, 44f, etWeight.resources.displayMetrics
+            )
+            displayPaint.textSize = desired
+            val available = etWeight.width - etWeight.compoundPaddingStart - etWeight.compoundPaddingEnd
+            if (available > 0) {
+                val fitted = minOf(desired, desired * available / displayPaint.measureText("200.0"))
+                if (kotlin.math.abs(etWeight.textSize - fitted) > .5f) {
+                    etWeight.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, fitted)
+                }
             }
         }
-
+        setWeight(currentWeightTenths, updateInput = true)
+        weightLayout.isVisible = true
+        btnApplyWeight.isVisible = weightInputOpen
+        etWeight.isFocusableInTouchMode = weightInputOpen
+        etWeight.isFocusable = weightInputOpen
+        etWeight.isCursorVisible = weightInputOpen
+        fun editDisplay() {
+            weightHolds.forEach { it.stop() }
+            weightInputOpen = true
+            btnApplyWeight.isVisible = true
+            etWeight.isFocusableInTouchMode = true
+            etWeight.isCursorVisible = true
+            etWeight.contentDescription = null
+            etWeight.requestFocus()
+            etWeight.selectAll()
+            etWeight.post {
+                if (_binding != null) ViewCompat.getWindowInsetsController(etWeight)?.show(WindowInsetsCompat.Type.ime())
+            }
+        }
+        tvWeightValue.setOnClickListener { editDisplay() }
+        etWeight.setOnClickListener { if (!weightInputOpen) editDisplay() }
         etWeight.addTextChangedListener(simpleWatcher {
-            if (updatingWeightInput || bindingState) return@simpleWatcher
-            weightDirty = true
-            weightLayout.error = null
-            etWeight.text?.toString()?.toFloatOrNull()?.let { value ->
-                if (value in MIN_WEIGHT..MAX_WEIGHT) setWeight(value, updateInput = false)
+            if (updatingWeightInput) return@simpleWatcher
+            val value = WeightValue.parse(etWeight.text?.toString().orEmpty())
+            // A partial number (e.g. "7" while typing "70") is not an error yet.
+            // Validate on Done/Save and remove the supporting-text row once valid.
+            if (value != null) {
+                weightLayout.error = null
+                weightLayout.isErrorEnabled = false
             }
+            if (value != null && value != currentWeightTenths) {
+                markWeightDirty()
+                setWeight(value, updateInput = false)
+            }
+            updateWeightButtons()
         })
+        fun applyInput() {
+            val value = WeightValue.parse(etWeight.text?.toString().orEmpty())
+            if (value == null) { weightLayout.error = getString(R.string.weight_scale_error); return }
+            if (value != currentWeightTenths) markWeightDirty()
+            setWeight(value, updateInput = true)
+            closeWeightInput()
+        }
+        btnApplyWeight.setOnClickListener { applyInput() }
+        etWeight.setOnEditorActionListener { _, action, _ ->
+            if (action == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) { applyInput(); true } else false
+        }
+        listOf(weightPlatform to 1, btnWeightPlus to 1, btnWeightMinus to -1).forEach { (control, direction) ->
+            weightHolds += WeightHoldController(control, viewLifecycleOwner.lifecycleScope) {
+                if (vm.weightSaveState.value != WeightSaveState.Saving) {
+                    val next = WeightValue.step(currentWeightTenths, direction)
+                    if (next != currentWeightTenths) {
+                        if (weightInputOpen) closeWeightInput()
+                        if (next / 10 != currentWeightTenths / 10) control.hapticTick()
+                        markWeightDirty()
+                        setWeight(next, updateInput = true)
+                    }
+                }
+            }
+        }
+        btnCancelWeight.setOnClickListener {
+            weightHolds.forEach { it.stop() }
+            weightDirty = false
+            vm.resetWeightSaveState()
+            setWeight(savedWeightTenths ?: WeightValue.DEFAULT, updateInput = true)
+            closeWeightInput()
+        }
+    }
 
-        btnWeightMinus.setOnClickListener {
-            weightDirty = true
-            setWeight((currentWeight - 1f).coerceAtLeast(MIN_WEIGHT), updateInput = true)
-            it.hapticTick()
+    private fun closeWeightInput() = with(binding) {
+        weightInputOpen = false
+        etWeight.clearFocus()
+        ViewCompat.getWindowInsetsController(root)?.hide(WindowInsetsCompat.Type.ime())
+        etWeight.isFocusable = false
+        etWeight.isFocusableInTouchMode = false
+        etWeight.isCursorVisible = false
+        etWeight.contentDescription = getString(R.string.weight_scale_edit, WeightValue.format(currentWeightTenths, locale))
+        btnApplyWeight.isVisible = false
+    }
+
+    private fun markWeightDirty() {
+        weightDirty = true
+        vm.resetWeightSaveState()
+    }
+
+    private fun observeWeightSaveState() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                vm.weightSaveState.collectLatest { state ->
+                    if (state == WeightSaveState.Saved) {
+                        val confirm = weightDirty
+                        weightDirty = false
+                        savedWeightTenths = currentWeightTenths
+                        renderWeightDisplay()
+                        if (confirm) binding.btnSaveWeight.hapticConfirm()
+                    }
+                    binding.tvWeightSaveStatus.setText(when (state) {
+                        WeightSaveState.Saving -> R.string.weight_scale_saving
+                        WeightSaveState.Saved -> R.string.weight_scale_success
+                        WeightSaveState.Failed -> R.string.weight_scale_retry
+                        WeightSaveState.Idle -> R.string.weight_scale_manual_hint
+                    })
+                    updateWeightButtons()
+                }
+            }
         }
-        btnWeightPlus.setOnClickListener {
-            weightDirty = true
-            setWeight((currentWeight + 1f).coerceAtMost(MAX_WEIGHT), updateInput = true)
-            it.hapticTick()
-        }
+    }
+
+    private fun updateWeightButtons() = with(binding) {
+        val saving = vm.weightSaveState.value == WeightSaveState.Saving || vm.profileState.value.user == null
+        listOf(weightPlatform, btnWeightPlus, btnWeightMinus, tvWeightValue, etWeight, btnApplyWeight, btnCancelWeight).forEach { it.isEnabled = !saving }
+        btnSaveWeight.isEnabled = !saving && weightDirty && WeightValue.parse(etWeight.text?.toString().orEmpty()) != null
     }
 
     private fun observeProfileState() {
@@ -187,12 +301,9 @@ class ProfileSettingsFragment :
             renderSelectedDays()
         }
 
-        if (!weightDirty) {
-            bindingState = true
-            val savedWeight = state.user?.weight?.takeIf { it > 0f } ?: DEFAULT_WEIGHT
-            setWeight(savedWeight.coerceIn(MIN_WEIGHT, MAX_WEIGHT), updateInput = true)
-            bindingState = false
-        }
+        savedWeightTenths = state.user?.weight?.takeIf { it > 0f }?.let(WeightValue::fromModel)
+        if (!weightDirty) setWeight(savedWeightTenths ?: WeightValue.DEFAULT, updateInput = true)
+        else renderWeightDisplay()
     }
 
     private fun savePersonal() = with(binding) {
@@ -226,9 +337,27 @@ class ProfileSettingsFragment :
     }
 
     private fun saveDays() {
-        vm.saveTrainingDays(selectedDays.toSet())
-        daysDirty = false
-        binding.btnSaveDays.hapticConfirm()
+        val pending = selectedDays.toSet()
+        val affected = vm.profileState.value.trainingSlots.filter { it.day !in pending && it.types.isNotEmpty() }.sortedBy { it.day.value }
+        fun commit() {
+            if (_binding == null) return
+            vm.saveTrainingDays(pending)
+            daysDirty = false
+            binding.btnSaveDays.hapticConfirm()
+        }
+        if (affected.isEmpty()) { commit(); return }
+        if (daysConfirmation?.isShowing == true) return
+        val details = affected.joinToString("\n") { slot ->
+            slot.day.getDisplayName(java.time.format.TextStyle.FULL, locale) + " — " +
+                slot.types.joinToString { com.gymshark.domain.models.MuscleRegion.displayNameFor(it) }
+        }
+        daysConfirmation = com.google.android.material.dialog.MaterialAlertDialogBuilder(
+            androidx.appcompat.view.ContextThemeWrapper(requireContext(),R.style.ThemeOverlay_Repaw_Redesign)
+        ).setTitle(R.string.rhythm_remove_title)
+            .setMessage(getString(R.string.rhythm_remove_message,details))
+            .setNegativeButton(R.string.rhythm_keep_editing,null)
+            .setPositiveButton(R.string.rhythm_remove_confirm) { _, _ -> commit() }
+            .show()
     }
 
     private fun applyDaysPreset(days: Set<DayOfWeek>) {
@@ -239,16 +368,18 @@ class ProfileSettingsFragment :
     }
 
     private fun saveWeight() = with(binding) {
-        weightLayout.error = null
-        val enteredWeight = etWeight.text?.toString()?.toFloatOrNull()
-        if (enteredWeight == null || enteredWeight !in MIN_WEIGHT..MAX_WEIGHT) {
-            weightLayout.error = "Use ${MIN_WEIGHT.toInt()}-${MAX_WEIGHT.toInt()} kg"
+        val entered = WeightValue.parse(etWeight.text?.toString().orEmpty())
+        if (entered == null) {
+            weightLayout.isVisible = true
+            weightLayout.error = getString(R.string.weight_scale_error)
             return
         }
-
-        vm.saveWeight(enteredWeight.roundToInt().toFloat())
-        weightDirty = false
-        btnSaveWeight.hapticConfirm()
+        currentWeightTenths = entered
+        weightHolds.forEach { it.stop() }
+        closeWeightInput()
+        // Float is used only at the existing model boundary, never for repeated steps.
+        vm.saveWeight(entered / 10f)
+        updateWeightButtons()
     }
 
     private fun renderGender() = with(binding) {
@@ -257,40 +388,87 @@ class ProfileSettingsFragment :
     }
 
     private fun renderSegment(view: TextView, selected: Boolean) {
+        view.isSelected = selected
+        androidx.core.view.ViewCompat.setStateDescription(view, if (selected) "Selected" else "Not selected")
         view.background = ContextCompat.getDrawable(
             view.context,
-            if (selected) R.drawable.bg_profile_settings_tab_selected else R.drawable.bg_profile_settings_tab
+            if (selected) R.drawable.repaw_redesign_step_complete else R.drawable.repaw_redesign_step
         )
         view.setTextColor(
             ContextCompat.getColor(
                 view.context,
-                if (selected) R.color.trainingAction else R.color.textSecondary
+                if (selected) R.color.repaw_primary else R.color.repaw_text_secondary
             )
         )
     }
 
     private fun renderDayTile(tile: TextView, selected: Boolean) {
-        renderSegment(tile, selected)
+        val changed = tile.isSelected != selected
+        tile.isSelected = selected
+        val day = dayViews().entries.first { it.value === tile }.key
+        val today = day == java.time.LocalDate.now().dayOfWeek
+        tile.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = (if (resources.configuration.fontScale > 1.3f) 16f else 100f) * resources.displayMetrics.density
+            setColor(ContextCompat.getColor(requireContext(),if(selected) R.color.repaw_primary else R.color.repaw_surface_soft))
+            if(today) setStroke((2*resources.displayMetrics.density).toInt(),ContextCompat.getColor(requireContext(),if(selected) R.color.repaw_on_primary else R.color.repaw_primary))
+        }
+        tile.setTextColor(ContextCompat.getColor(requireContext(),if(selected) R.color.repaw_on_primary else R.color.repaw_text_secondary))
+        tile.contentDescription = day.getDisplayName(java.time.format.TextStyle.FULL,locale)
+        ViewCompat.setStateDescription(tile,getString(if(selected) R.string.rhythm_training else R.string.rhythm_rest) + if(today) ", " + getString(R.string.rhythm_today) else "")
+        tile.accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View,info: android.view.accessibility.AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host,info)
+                info.className = android.widget.ToggleButton::class.java.name
+                info.isCheckable = true
+                info.isChecked = selected
+            }
+        }
+        if (changed && tile.isLaidOut && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            tile.animate().cancel()
+            tile.scaleX = .96f; tile.scaleY = .96f
+            tile.animate().scaleX(1f).scaleY(1f).setDuration(160L).start()
+        }
     }
 
     private fun renderSelectedDays() = with(binding) {
         dayViews().forEach { (day, tile) -> renderDayTile(tile, day in selectedDays) }
         tvDaysPreview.text = ProfilePreviewFormatter.trainingDays(selectedDays, locale)
+        rhythmSummary.text = getString(if(resources.configuration.fontScale > 1.3f) R.string.rhythm_summary_compact else R.string.rhythm_summary,selectedDays.size,7-selectedDays.size)
+        trainingRhythm.invalidate()
     }
 
-    private fun setWeight(value: Float, updateInput: Boolean) = with(binding) {
-        currentWeight = value.coerceIn(MIN_WEIGHT, MAX_WEIGHT).roundToInt().toFloat()
-        tvWeightValue.text = "${currentWeight.toInt()} kg"
-        if (sliderWeight.value != currentWeight) sliderWeight.value = currentWeight
-        if (updateInput && etWeight.text?.toString() != currentWeight.toInt().toString()) {
-            updatingWeightInput = true
-            etWeight.setText(currentWeight.toInt().toString())
-            etWeight.setSelection(etWeight.text?.length ?: 0)
-            updatingWeightInput = false
+    private fun setWeight(value: Int, updateInput: Boolean) = with(binding) {
+        currentWeightTenths = value.coerceIn(WeightValue.MIN, WeightValue.MAX)
+        if (updateInput) {
+            val text = WeightValue.format(currentWeightTenths, locale)
+            if (etWeight.text?.toString() != text) {
+                updatingWeightInput = true
+                etWeight.setText(text)
+                etWeight.setSelection(etWeight.text?.length ?: 0)
+                updatingWeightInput = false
+            }
+            weightLayout.error = null
+            weightLayout.isErrorEnabled = false
         }
+        renderWeightDisplay()
+        updateWeightButtons()
+    }
+
+    private fun renderWeightDisplay() = with(binding) {
+        val text = WeightValue.format(currentWeightTenths, locale)
+        tvWeightValue.text = text
+        tvWeightValue.contentDescription = getString(R.string.weight_scale_edit, text)
+        if (!weightInputOpen) etWeight.contentDescription = getString(R.string.weight_scale_edit, text)
+        tvSavedWeight.text = savedWeightTenths?.let { getString(R.string.weight_scale_saved, WeightValue.format(it, locale)) }
+            ?: getString(R.string.weight_scale_unsaved)
+        tvWeightDelta.text = savedWeightTenths?.let {
+            val delta = currentWeightTenths - it
+            getString(R.string.weight_scale_delta, (if (delta >= 0) "+" else "") + WeightValue.format(delta, locale))
+        }.orEmpty()
     }
 
     private fun selectSection(section: String) = with(binding) {
+        weightHolds.forEach { it.stop() }
         activeSection = section
         personalSection.visibility = if (section == SECTION_PERSONAL) View.VISIBLE else View.GONE
         daysSection.visibility = if (section == SECTION_DAYS) View.VISIBLE else View.GONE
@@ -304,14 +482,16 @@ class ProfileSettingsFragment :
     }
 
     private fun renderTab(tab: TextView, selected: Boolean) {
+        tab.isSelected = selected
+        androidx.core.view.ViewCompat.setStateDescription(tab, if (selected) "Selected tab" else "Tab")
         tab.background = ContextCompat.getDrawable(
             tab.context,
-            if (selected) R.drawable.bg_profile_settings_tab_selected else R.drawable.bg_profile_settings_tab
+            if (selected) R.drawable.repaw_redesign_step_complete else R.drawable.repaw_redesign_step
         )
         tab.setTextColor(
             ContextCompat.getColor(
                 tab.context,
-                if (selected) R.color.trainingAction else R.color.textSecondary
+                if (selected) R.color.repaw_primary else R.color.repaw_text_secondary
             )
         )
     }
@@ -397,6 +577,29 @@ class ProfileSettingsFragment :
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) = afterChanged()
         }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("redesign_active_section", activeSection)
+        outState.putInt("weight_draft_tenths", currentWeightTenths)
+        outState.putBoolean("weight_draft_dirty", weightDirty)
+        outState.putBoolean("weight_input_open", weightInputOpen)
+        outState.putBoolean("days_draft_dirty",daysDirty)
+        outState.putIntArray("days_draft",selectedDays.map { it.value }.toIntArray())
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onPause() {
+        weightHolds.forEach { it.stop() }
+        super.onPause()
+    }
+
+    override fun onDestroyView() {
+        daysConfirmation?.dismiss()
+        daysConfirmation = null
+        weightHolds.forEach { it.detach() }
+        weightHolds.clear()
+        super.onDestroyView()
+    }
 
     companion object {
         const val ARG_INITIAL_SECTION = "initialSection"

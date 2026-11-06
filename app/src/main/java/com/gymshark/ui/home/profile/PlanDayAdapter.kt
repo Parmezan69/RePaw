@@ -42,19 +42,21 @@ class PlanDayAdapter(
                 else -> "${item.assignedCount} focuses"
             }
             root.isSelected = item.selected
+            androidx.core.view.ViewCompat.setStateDescription(root, if (item.selected) "Selected" else "Not selected")
+            root.contentDescription = item.day.getDisplayName(TextStyle.FULL, locale) + ", " + tvCount.text
             tvDayName.setTextColor(
                 ContextCompat.getColor(
                     context,
-                    if (item.selected) R.color.trainingAction else R.color.textPrimary
+                    if (item.selected) R.color.repaw_primary else R.color.repaw_text
                 )
             )
             tvCount.setTextColor(
                 ContextCompat.getColor(
                     context,
                     when {
-                        item.selected -> R.color.trainingAction
-                        isFilled -> R.color.trainingStatus
-                        else -> R.color.textSecondary
+                        item.selected -> R.color.repaw_primary
+                        isFilled -> R.color.repaw_success
+                        else -> R.color.repaw_text_secondary
                     }
                 )
             )
@@ -64,9 +66,9 @@ class PlanDayAdapter(
                     ContextCompat.getColor(
                         context,
                         when {
-                            item.selected -> R.color.trainingAction
-                            isFilled -> R.color.trainingStatus
-                            else -> R.color.trainingOutline
+                            item.selected -> R.color.repaw_primary
+                            isFilled -> R.color.repaw_success
+                            else -> R.color.repaw_outline
                         }
                     )
                 )

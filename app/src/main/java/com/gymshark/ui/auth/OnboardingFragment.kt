@@ -28,12 +28,12 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
         super.onViewCreated(view, savedInstanceState)
         finishingOnboarding = false
 
-        val adapter = OnboardingAdapter(childFragmentManager, lifecycle)
+        val adapter = OnboardingAdapter(childFragmentManager, viewLifecycleOwner.lifecycle)
         binding.vpOnboarding.adapter = adapter
         setupPageIndicator(adapter.itemCount)
         updatePageControls(0, adapter.itemCount)
         binding.wave.setOnboardingProgress(0f)
-        binding.wave.post { binding.wave.setOnboardingProgress(binding.vpOnboarding.currentItem.toFloat()) }
+        binding.wave.post { _binding?.let { it.wave.setOnboardingProgress(it.vpOnboarding.currentItem.toFloat()) } }
 
         val callback = object : ViewPager2.OnPageChangeCallback() {
             override fun onPageScrolled(
@@ -54,11 +54,12 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
         binding.btnOnboardingPrimary.setOnClickListener {
             val nextPage = binding.vpOnboarding.currentItem + 1
             if (nextPage < adapter.itemCount) {
-                binding.vpOnboarding.setCurrentItem(nextPage, true)
+                binding.vpOnboarding.setCurrentItem(nextPage, android.animation.ValueAnimator.areAnimatorsEnabled())
             } else {
                 finishOnboarding()
             }
         }
+        binding.vpOnboarding.setCurrentItem(savedInstanceState?.getInt("redesign_page") ?: 0, false)
         attachFinishSwipe(adapter)
     }
 
@@ -66,6 +67,7 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
         pageChangeCallback?.let(binding.vpOnboarding::unregisterOnPageChangeCallback)
         pageChangeCallback = null
         binding.vpOnboarding.getChildAt(0)?.setOnTouchListener(null)
+        binding.vpOnboarding.adapter = null
         super.onDestroyView()
     }
 
@@ -91,6 +93,7 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
     private fun finishOnboarding() {
         if (finishingOnboarding) return
         finishingOnboarding = true
+        OnboardingStore(requireContext()).complete()
 
         if (firebaseAuth.currentUser != null) {
             (activity as? AuthActivity)?.openHomeAndFinish() ?: run {
@@ -112,7 +115,7 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
         binding.pageIndicator.removeAllViews()
         repeat(pageCount) {
             val dot = View(requireContext()).apply {
-                background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_auth_page_dot)
+                background = ContextCompat.getDrawable(requireContext(), R.drawable.repaw_redesign_page_dot)
                 layoutParams = LinearLayout.LayoutParams(
                     8.dp.toInt(),
                     8.dp.toInt()
@@ -126,6 +129,7 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
     }
 
     private fun updatePageControls(position: Int, pageCount: Int) {
+        binding.pageIndicator.contentDescription = "Page " + (position + 1) + " of " + pageCount
         for (index in 0 until binding.pageIndicator.childCount) {
             val dot = binding.pageIndicator.getChildAt(index)
             val isSelected = index == position
@@ -138,6 +142,11 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
         binding.btnOnboardingPrimary.setText(
             if (position == pageCount - 1) R.string.onboarding_continue else R.string.onboarding_next
         )
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("redesign_page", binding.vpOnboarding.currentItem)
+        super.onSaveInstanceState(outState)
     }
 
     private val Int.dp: Float

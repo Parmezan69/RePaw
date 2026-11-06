@@ -1,10 +1,14 @@
 package com.gymshark.ui.home.adapter
 
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.core.view.ViewCompat
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import android.os.Bundle
+import com.gymshark.R
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -13,7 +17,9 @@ import com.gymshark.databinding.ItemExerciseCardBinding
 import com.gymshark.databinding.ItemExerciseHeaderBinding
 
 class RecommendedExercisesAdapter(
-    private val onExerciseClick: (ExercisesEntity) -> Unit
+    private val onExerciseClick: (ExercisesEntity) -> Unit,
+    private val onRemoveExercise: (Int) -> Unit,
+    private val onMoveExercise: (Int, Int) -> Unit
 ) : ListAdapter<ExerciseListItem, RecyclerView.ViewHolder>(DIFF) {
 
     companion object {
@@ -114,10 +120,11 @@ class RecommendedExercisesAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: ExerciseListItem.Header) {
             binding.tvHeader.text = item.title
+            ViewCompat.setAccessibilityHeading(binding.tvHeader, true)
         }
     }
 
-    class ExerciseVH(
+    inner class ExerciseVH(
         private val binding: ItemExerciseCardBinding,
         private val onExerciseClick: (ExercisesEntity) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -130,8 +137,38 @@ class RecommendedExercisesAdapter(
                 boundExercise?.let(onExerciseClick)
             }
 
-            // Press animation (scale 0.97)
-            applyPressAnimation(binding.card)
+            ViewCompat.setScreenReaderFocusable(binding.card, true)
+            ViewCompat.setAccessibilityDelegate(binding.card, object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    val position = bindingAdapterPosition
+                    if (position == RecyclerView.NO_POSITION) return
+                    info.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                        R.id.home_redesign_remove, host.context.getString(R.string.home_redesign_action_remove)
+                    ))
+                    if (currentList.take(position).any { it is ExerciseListItem.ExerciseRow }) {
+                        info.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                            R.id.home_redesign_move_up, host.context.getString(R.string.home_redesign_action_move_up)
+                        ))
+                    }
+                    if (currentList.drop(position + 1).any { it is ExerciseListItem.ExerciseRow }) {
+                        info.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                            R.id.home_redesign_move_down, host.context.getString(R.string.home_redesign_action_move_down)
+                        ))
+                    }
+                }
+                override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+                    val exercise = boundExercise
+                    if (exercise != null && bindingAdapterPosition != RecyclerView.NO_POSITION) {
+                        when (action) {
+                            R.id.home_redesign_remove -> { onRemoveExercise(exercise.id); return true }
+                            R.id.home_redesign_move_up -> { onMoveExercise(exercise.id, -1); return true }
+                            R.id.home_redesign_move_down -> { onMoveExercise(exercise.id, 1); return true }
+                        }
+                    }
+                    return super.performAccessibilityAction(host, action, args)
+                }
+            })
         }
 
         fun bind(exercise: ExercisesEntity, completed: Boolean) = with(binding) {
@@ -141,6 +178,7 @@ class RecommendedExercisesAdapter(
             tvMeta.text = buildMeta(exercise)
 
             completedBar.isVisible = completed
+            tvCompleted.isVisible = completed
 
             // drag icon baseline
             ivDrag.alpha = 0.5f
@@ -148,54 +186,27 @@ class RecommendedExercisesAdapter(
             // reset transformations (важно при recycle)
             card.scaleX = 1f
             card.scaleY = 1f
-            card.cardElevation = 2f
+            card.cardElevation = 0f
         }
 
         fun bindCompletedOnly(completed: Boolean) {
             binding.completedBar.isVisible = completed
+            binding.tvCompleted.isVisible = completed
         }
 
-        private fun buildMeta(exercise: ExercisesEntity): String {
-            // Здесь уже "живой план", но без фейка.
-            // difficulty — реально из сущности. Sets summary — появится, когда ты начнёшь хранить план/сеты на этот день.
-            return "Difficulty ${exercise.difficulty} · ready to train"
-        }
+        private fun buildMeta(exercise: ExercisesEntity): String =
+            binding.root.context.getString(R.string.home_redesign_exercise_meta, exercise.difficulty)
 
         fun onDragStart() {
-            binding.card.animate()
-                .scaleX(1.03f)
-                .scaleY(1.03f)
-                .setDuration(140)
-                .start()
-
-            binding.card.cardElevation = 6f
+            binding.card.cardElevation = 4 * binding.root.resources.displayMetrics.density
             binding.ivDrag.alpha = 1f
         }
 
         fun onDragEnd() {
-            binding.card.animate()
-                .scaleX(1f)
-                .scaleY(1f)
-                .setDuration(160)
-                .start()
-
-            binding.card.cardElevation = 2f
-            binding.ivDrag.alpha = 0.5f
+            binding.card.cardElevation = 0f
         }
 
-        private fun applyPressAnimation(view: View) {
-            view.setOnTouchListener { v, event ->
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(120).start()
-                    }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                        v.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
-                    }
-                }
-                false
-            }
-        }
+
     }
 
 }

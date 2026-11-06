@@ -35,11 +35,24 @@ class AuthActivity : BaseActivity<ActivityAuthBinding>(ActivityAuthBinding::infl
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val completed = OnboardingStore(this).completed
+        val requestedStart = intent.getStringExtra(EXTRA_START)
+        if (completed && requestedStart == null &&
+            com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null) {
+            openHomeAndFinish()
+            return
+        }
+
         ensureNavHost()
 
         if (savedInstanceState == null) {
             val graph = navController.navInflater.inflate(R.navigation.nav_graph).apply {
-                setStartDestination(R.id.onboardingFragment)
+                setStartDestination(when {
+                    requestedStart == Start.LOGIN.name -> R.id.loginFragment
+                    requestedStart == Start.REGISTER.name -> R.id.registerFragment
+                    completed -> R.id.loginFragment
+                    else -> R.id.onboardingFragment
+                })
             }
 
             val handled = navController.handleDeepLink(intent)

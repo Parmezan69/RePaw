@@ -3,6 +3,7 @@ package com.gymshark.ui.home.training
 import android.os.Bundle
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -19,6 +20,7 @@ class WarmupTimerFragment : BaseFragment<FragmentWarmupTimerBinding>(FragmentWar
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        ViewCompat.setAccessibilityHeading(binding.tvTitle, true)
 
         binding.btnBack.setOnClickListener {
             it.pressPulse()
@@ -92,18 +94,28 @@ class WarmupTimerFragment : BaseFragment<FragmentWarmupTimerBinding>(FragmentWar
     }
 
     private fun updatePresetState(durationSeconds: Long) {
-        val selected = R.drawable.bg_warmup_duration_selected
-        val normal = R.drawable.bg_warmup_duration_chip
+        val selected = R.drawable.repaw_redesign_step_complete
+        val normal = R.drawable.repaw_redesign_step
 
         binding.btnFive.setBackgroundResource(if (durationSeconds == 5 * 60L) selected else normal)
         binding.btnEight.setBackgroundResource(if (durationSeconds == 8 * 60L) selected else normal)
         binding.btnTen.setBackgroundResource(if (durationSeconds == 10 * 60L) selected else normal)
 
-        val selectedText = ContextCompat.getColor(requireContext(), R.color.trainingOnAction)
-        val normalText = ContextCompat.getColor(requireContext(), R.color.textSecondary)
+        val selectedText = ContextCompat.getColor(requireContext(), R.color.repaw_primary)
+        val normalText = ContextCompat.getColor(requireContext(), R.color.repaw_text_secondary)
         binding.btnFive.setTextColor(if (durationSeconds == 5 * 60L) selectedText else normalText)
         binding.btnEight.setTextColor(if (durationSeconds == 8 * 60L) selectedText else normalText)
         binding.btnTen.setTextColor(if (durationSeconds == 10 * 60L) selectedText else normalText)
+        listOf(binding.btnFive to 5L, binding.btnEight to 8L, binding.btnTen to 10L).forEach { (preset, minutes) ->
+            preset.isSelected = durationSeconds == minutes * 60L
+            ViewCompat.setStateDescription(preset, if (preset.isSelected) "Selected" else "Not selected")
+            preset.accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = android.widget.Button::class.java.name
+                }
+            }
+        }
     }
 
     private fun Long.formatTimer(): String {

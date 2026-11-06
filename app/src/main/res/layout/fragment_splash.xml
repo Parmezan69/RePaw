@@ -3,17 +3,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bgMain">
+    android:background="@color/repaw_background" android:theme="@style/ThemeOverlay.Repaw.Redesign">
 
     <com.gymshark.utils.view.WaveView
-        android:id="@+id/wave"
+        android:id="@+id/wave" android:visibility="gone" android:importantForAccessibility="no"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false">
+<androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/splashPanel"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:paddingHorizontal="24dp"
         android:paddingVertical="32dp">
 
@@ -21,8 +22,8 @@
             android:id="@+id/splashCard"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_splash_panel"
-            android:elevation="2dp"
+            app:layout_constraintWidth_max="520dp"
+            android:elevation="0dp"
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:paddingHorizontal="24dp"
@@ -36,15 +37,15 @@
                 android:id="@+id/markContainer"
                 android:layout_width="92dp"
                 android:layout_height="92dp"
-                android:background="@drawable/bg_splash_mark"
-                android:padding="14dp">
+                android:padding="0dp">
 
                 <ImageView
                     android:id="@+id/logo"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:contentDescription="@string/app_name"
-                    android:src="@drawable/ic_splash_mark" />
+                    android:contentDescription="@null" android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@mipmap/ic_launcher" />
             </FrameLayout>
 
             <TextView
@@ -54,7 +55,7 @@
                 android:layout_marginTop="20dp"
                 android:gravity="center"
                 android:text="@string/app_name"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/repaw_text"
                 android:textSize="28sp"
                 android:textStyle="bold" />
 
@@ -65,7 +66,7 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/splash_title"
-                android:textColor="@color/trainingAction"
+                android:textColor="@color/repaw_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -77,15 +78,15 @@
                 android:gravity="center"
                 android:lineSpacingExtra="2dp"
                 android:text="@string/splash_subtitle"
-                android:textColor="@color/textSecondary"
-                android:textSize="14sp" />
+                android:textColor="@color/repaw_text_secondary"
+                android:textSize="16sp" />
 
             <LinearLayout
                 android:id="@+id/statusChip"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:paddingVertical="12dp"
                 android:layout_marginTop="22dp"
-                android:background="@drawable/bg_splash_status_chip"
+                android:background="@drawable/repaw_redesign_tonal"
                 android:gravity="center"
                 android:orientation="horizontal"
                 android:paddingHorizontal="14dp">
@@ -96,17 +97,18 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:indeterminate="true"
-                    android:indeterminateTint="@color/trainingAction" />
+                    android:indeterminateTint="@color/repaw_primary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:text="@string/splash_loading"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="13sp"
+                    android:textColor="@color/repaw_text"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>
 </FrameLayout>

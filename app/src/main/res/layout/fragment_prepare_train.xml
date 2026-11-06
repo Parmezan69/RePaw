@@ -1,379 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bgMain"
-    android:paddingStart="16dp"
-    android:paddingTop="4dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="12dp">
-
-    <ImageButton
-        android:id="@+id/btnBack"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:background="@android:color/transparent"
-        android:contentDescription="@null"
-        android:padding="5dp"
-        android:src="@drawable/arrow"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ImageButton
-        android:id="@+id/btnMore"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:background="@android:color/transparent"
-        android:contentDescription="@null"
-        android:padding="7dp"
-        android:src="@drawable/ic_more_vertical"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/tvTitle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="Prepare Session"
-        android:textColor="@color/textPrimary"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnBack" />
-
-    <TextView
-        android:id="@+id/tvSubtitle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="Ready for Upper Body Power?"
-        android:textColor="@color/textSecondary"
-        android:textSize="10sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
-
-    <LinearLayout
-        android:id="@+id/statsRow"
-        android:layout_width="0dp"
-        android:layout_height="48dp"
-        android:layout_marginTop="18dp"
-        android:orientation="horizontal"
-        android:weightSum="3"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvSubtitle">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_prepare_stat_card"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvExerciseCount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="8"
-                android:textColor="@color/textPrimary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:letterSpacing="0.18"
-                android:text="EXERCISES"
-                android:textColor="@color/trainingAction"
-                android:textSize="7sp"
-                android:textStyle="bold" />
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/repaw_background" android:theme="@style/ThemeOverlay.Repaw.Redesign"
+    android:fillViewport="true" android:clipToPadding="false" android:paddingBottom="16dp">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            app:layout_constraintWidth_max="720dp" app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" android:orientation="vertical" android:padding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageButton android:id="@+id/btnBack" android:layout_width="48dp" android:layout_height="48dp"
+                    android:background="@drawable/repaw_redesign_icon_button" android:padding="12dp"
+                    android:contentDescription="@string/redesign_back" android:src="@drawable/ic_repaw_redesign_back" />
+                <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                <ImageButton android:id="@+id/btnMore" android:layout_width="48dp" android:layout_height="48dp"
+                    android:background="@drawable/repaw_redesign_icon_button" android:padding="12dp"
+                    android:contentDescription="@string/redesign_session_actions" android:src="@drawable/ic_more_vertical" app:tint="@color/repaw_text" />
+            </LinearLayout>
+            <TextView android:id="@+id/tvTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/redesign_prepare_title" android:textAppearance="@style/TextAppearance.Repaw.Title" />
+            <TextView android:id="@+id/tvSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/redesign_prepare_subtitle" android:textAppearance="@style/TextAppearance.Repaw.Body" />
+            <LinearLayout android:id="@+id/statsRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:orientation="horizontal" android:baselineAligned="false">
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:background="@drawable/repaw_redesign_panel" android:gravity="center" android:orientation="vertical" android:padding="12dp" android:minHeight="96dp">
+<TextView android:id="@+id/tvExerciseCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="0" android:textSize="24sp" android:fontFamily="sans-serif-medium" android:textColor="@color/repaw_text" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center" android:text="@string/redesign_exercises" android:textAppearance="@style/TextAppearance.Repaw.Meta" />
+</LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:background="@drawable/repaw_redesign_panel" android:gravity="center" android:orientation="vertical" android:padding="12dp" android:minHeight="96dp">
+<TextView android:id="@+id/tvSetCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="0" android:textSize="24sp" android:fontFamily="sans-serif-medium" android:textColor="@color/repaw_text" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center" android:text="@string/redesign_sets" android:textAppearance="@style/TextAppearance.Repaw.Meta" />
+</LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:background="@drawable/repaw_redesign_panel" android:gravity="center" android:orientation="vertical" android:padding="12dp" android:minHeight="96dp">
+<TextView android:id="@+id/tvMinutesCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/redesign_live" android:textSize="24sp" android:fontFamily="sans-serif-medium" android:textColor="@color/repaw_text" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center" android:text="@string/redesign_timer" android:textAppearance="@style/TextAppearance.Repaw.Meta" />
+</LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/timeline" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:background="@drawable/repaw_redesign_panel" android:paddingHorizontal="20dp" android:paddingBottom="20dp" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:orientation="horizontal" android:gravity="top">
+<FrameLayout android:id="@+id/iconPlan" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/repaw_redesign_step">
+<ImageView  android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:importantForAccessibility="no" android:contentDescription="@null" android:src="@drawable/ic_prepare_check" app:tint="@color/repaw_primary" />
+</FrameLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:orientation="vertical">
+<TextView android:id="@+id/tvPlanTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/redesign_review_plan" android:textSize="18sp" android:fontFamily="sans-serif-medium" android:textColor="@color/repaw_text" />
+<TextView android:id="@+id/tvPlanSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/redesign_review_plan_body" android:textAppearance="@style/TextAppearance.Repaw.Meta" />
+</LinearLayout></LinearLayout>
+                <View android:id="@+id/lineDone" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="20dp" android:background="@color/repaw_outline" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:orientation="horizontal" android:gravity="top">
+<FrameLayout android:id="@+id/iconWarmup" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/repaw_redesign_step">
+<ImageView  android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:importantForAccessibility="no" android:contentDescription="@null" android:src="@drawable/ic_prepare_warmup" app:tint="@color/repaw_primary" />
+</FrameLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:orientation="vertical">
+<TextView android:id="@+id/tvWarmupTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/redesign_warmup_title" android:textSize="18sp" android:fontFamily="sans-serif-medium" android:textColor="@color/repaw_text" />
+<TextView android:id="@+id/tvWarmupSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/redesign_warmup_body" android:textAppearance="@style/TextAppearance.Repaw.Meta" />
+<LinearLayout android:id="@+id/btnWarmupTimer" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:layout_marginTop="16dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="12dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" android:background="@drawable/repaw_redesign_tonal">
+<ImageView android:layout_width="24dp" android:layout_height="24dp" android:contentDescription="@null" android:importantForAccessibility="no" android:src="@drawable/ic_prepare_timer" app:tint="@color/repaw_primary" />
+<TextView android:id="@+id/tvWarmupCtaText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:text="@string/redesign_warmup_open" android:textSize="16sp" android:textColor="@color/repaw_primary" />
+</LinearLayout></LinearLayout></LinearLayout>
+                <View android:id="@+id/lineFuture" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="20dp" android:background="@color/repaw_outline" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:orientation="horizontal" android:gravity="top">
+<FrameLayout android:id="@+id/iconExecute" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/repaw_redesign_step">
+<ImageView android:id="@+id/ivExecute" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:importantForAccessibility="no" android:contentDescription="@null" android:src="@drawable/ic_prepare_execute_disabled" app:tint="@color/repaw_primary" />
+</FrameLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:orientation="vertical">
+<TextView android:id="@+id/tvExecuteTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/redesign_execute_title" android:textSize="18sp" android:fontFamily="sans-serif-medium" android:textColor="@color/repaw_text" />
+<TextView android:id="@+id/tvExecuteSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/redesign_execute_body" android:textAppearance="@style/TextAppearance.Repaw.Meta" />
+</LinearLayout></LinearLayout>
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnStartWorkout" style="@style/Widget.Repaw.PrimaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="16dp" android:text="@string/redesign_start_workout" app:icon="@drawable/ic_play" app:iconGravity="textStart" app:iconPadding="8dp" />
         </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginHorizontal="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_prepare_stat_card"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvSetCount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="24"
-                android:textColor="@color/textPrimary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:letterSpacing="0.18"
-                android:text="SETS"
-                android:textColor="@color/trainingAction"
-                android:textSize="7sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_prepare_stat_card"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvMinutesCount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="55"
-                android:textColor="@color/textPrimary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:letterSpacing="0.18"
-                android:text="MINS"
-                android:textColor="@color/trainingAction"
-                android:textSize="7sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/timeline"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/statsRow">
-
-        <View
-            android:id="@+id/lineDone"
-            android:layout_width="1dp"
-            android:layout_height="54dp"
-            android:background="@color/trainingAction"
-            app:layout_constraintEnd_toEndOf="@id/iconPlan"
-            app:layout_constraintStart_toStartOf="@id/iconPlan"
-            app:layout_constraintTop_toBottomOf="@id/iconPlan" />
-
-        <View
-            android:id="@+id/lineFuture"
-            android:layout_width="1dp"
-            android:layout_height="0dp"
-            android:background="@color/trainingOutline"
-            app:layout_constraintBottom_toTopOf="@id/iconExecute"
-            app:layout_constraintEnd_toEndOf="@id/iconWarmup"
-            app:layout_constraintStart_toStartOf="@id/iconWarmup"
-            app:layout_constraintTop_toBottomOf="@id/iconWarmup" />
-
-        <FrameLayout
-            android:id="@+id/iconPlan"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_prepare_step_done"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_prepare_check" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/tvPlanTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="2dp"
-            android:text="Plan Confirmed"
-            android:textColor="@color/textPrimary"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/iconPlan"
-            app:layout_constraintTop_toTopOf="@id/iconPlan" />
-
-        <TextView
-            android:id="@+id/tvPlanSubtitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="Equipment and layout verified."
-            android:textColor="@color/textSecondary"
-            android:textSize="9sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="@id/tvPlanTitle"
-            app:layout_constraintTop_toBottomOf="@id/tvPlanTitle" />
-
-        <FrameLayout
-            android:id="@+id/iconWarmup"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/bg_prepare_step_active"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/iconPlan">
-
-            <ImageView
-                android:layout_width="17dp"
-                android:layout_height="17dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_prepare_warmup" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/tvWarmupTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="2dp"
-            android:text="Warm-up Protocol"
-            android:textColor="@color/trainingAction"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/iconWarmup"
-            app:layout_constraintTop_toTopOf="@id/iconWarmup" />
-
-        <TextView
-            android:id="@+id/tvWarmupSubtitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="5-10 mins dynamic movement."
-            android:textColor="@color/textPrimary"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="@id/tvWarmupTitle"
-            app:layout_constraintTop_toBottomOf="@id/tvWarmupTitle" />
-
-        <LinearLayout
-            android:id="@+id/btnWarmupTimer"
-            android:layout_width="0dp"
-            android:layout_height="32dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_prepare_warmup_cta"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingEnd="10dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="@id/tvWarmupTitle"
-            app:layout_constraintTop_toBottomOf="@id/tvWarmupSubtitle">
-
-            <ImageView
-                android:layout_width="15dp"
-                android:layout_height="15dp"
-                android:src="@drawable/ic_prepare_timer" />
-
-            <TextView
-                android:id="@+id/tvWarmupCtaText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:text="Launch Warm-up Timer"
-                android:textColor="@color/textPrimary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:src="@drawable/ic_chevron_right"
-                app:tint="@color/textPrimary" />
-        </LinearLayout>
-
-        <FrameLayout
-            android:id="@+id/iconExecute"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/bg_prepare_step_disabled"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnWarmupTimer">
-
-            <ImageView
-                android:id="@+id/ivExecute"
-                android:layout_width="17dp"
-                android:layout_height="17dp"
-                android:layout_gravity="center"
-                android:alpha="0.55"
-                android:src="@drawable/ic_prepare_execute_disabled" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/tvExecuteTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="2dp"
-            android:text="Execute Session"
-            android:textColor="@color/textDisabled"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/iconExecute"
-            app:layout_constraintTop_toTopOf="@id/iconExecute" />
-
-        <TextView
-            android:id="@+id/tvExecuteSubtitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="Begin main lifting protocol."
-            android:textColor="@color/textDisabled"
-            android:textSize="9sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="@id/tvExecuteTitle"
-            app:layout_constraintTop_toBottomOf="@id/tvExecuteTitle" />
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnStartWorkout"
-        android:layout_width="0dp"
-        android:layout_height="40dp"
-        android:background="@drawable/bg_prepare_start_button"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:minHeight="0dp"
-        android:text="Start Workout"
-        android:textAllCaps="false"
-        android:textColor="@color/trainingOnAction"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        app:backgroundTint="@null"
-        app:cornerRadius="20dp"
-        app:icon="@drawable/ic_prepare_play_small"
-        app:iconGravity="textStart"
-        app:iconPadding="8dp"
-        app:iconSize="12dp"
-        app:iconTint="@color/trainingOnAction"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

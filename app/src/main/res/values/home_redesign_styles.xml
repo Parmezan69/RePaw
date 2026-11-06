@@ -1,0 +1,40 @@
+<resources>
+    <style name="TextAppearance.Repaw.Home.Title" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textColor">@color/home_redesign_text</item>
+    </style>
+    <style name="TextAppearance.Repaw.Home.Section" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/home_redesign_text</item>
+    </style>
+    <style name="TextAppearance.Repaw.Home.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/home_redesign_text_secondary</item>
+    </style>
+    <style name="Widget.Repaw.Home.PrimaryButton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/home_redesign_on_accent</item>
+        <item name="backgroundTint">@color/home_redesign_button_tint</item>
+        <item name="iconTint">@color/home_redesign_on_accent</item>
+        <item name="rippleColor">@color/home_redesign_ripple</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+    <style name="Widget.Repaw.Home.RestTip" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Repaw.Home.Body</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+</resources>

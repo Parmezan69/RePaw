@@ -1,0 +1,39 @@
+<resources>
+    <string name="home_redesign_title">Home</string>
+    <string name="home_redesign_subtitle">Your week, in focus.</string>
+    <string name="home_redesign_setup_title">Make room for progress</string>
+    <string name="home_redesign_setup_message">Choose your training days and muscle groups to build your week.</string>
+    <string name="home_redesign_setup_action">Set up weekly plan</string>
+    <string name="home_redesign_rest_title">Rest day</string>
+    <string name="home_redesign_rest_message">A little recovery goes a long way.</string>
+    <string name="home_redesign_recovery_title">Recovery</string>
+    <string name="home_redesign_recovery_message">Keep today light. These small habits support your next session.</string>
+    <string name="home_redesign_setup_tips_title">Start with the essentials</string>
+    <string name="home_redesign_setup_tips_message">Build a routine you can return to, one day at a time.</string>
+    <string name="home_redesign_empty_title">No exercises for this day</string>
+    <string name="home_redesign_empty_message">The selected muscle groups have no exercises in the current list.</string>
+    <string name="home_redesign_exercises_title">Your exercises</string>
+    <string name="home_redesign_exercises_hint">Tap for technique. Hold to reorder, or swipe right to remove.</string>
+    <string name="home_redesign_exercise_meta">Level %1$d · Technique &amp; details</string>
+    <string name="home_redesign_completed">Completed today</string>
+    <string name="home_redesign_today">Today</string>
+    <string name="home_redesign_tomorrow">Tomorrow</string>
+    <string name="home_redesign_yesterday">Yesterday</string>
+    <string name="home_redesign_previous_week">Previous week</string>
+    <string name="home_redesign_next_week">Next week</string>
+    <string name="home_redesign_calendar_rest">Rest day</string>
+    <string name="home_redesign_calendar_planned">Workout planned</string>
+    <string name="home_redesign_calendar_completed">Workout completed</string>
+    <string name="home_redesign_calendar_missed">Workout not logged</string>
+    <string name="home_redesign_calendar_next">Next planned workout</string>
+    <string name="home_redesign_action_remove">Remove exercise</string>
+    <string name="home_redesign_action_move_up">Move exercise up</string>
+    <string name="home_redesign_action_move_down">Move exercise down</string>
+    <string name="home_redesign_setup_alert_title">Training setup required</string>
+    <string name="home_redesign_setup_alert_message">Select training days and muscle groups in your profile before starting a workout.</string>
+    <string name="home_redesign_open_profile">Open profile</string>
+    <plurals name="home_redesign_exercise_count">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
+</resources>

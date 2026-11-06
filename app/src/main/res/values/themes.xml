@@ -7,15 +7,20 @@
 
     <style name="Theme.MyApplication" parent="Theme.Material3.DayNight.NoActionBar">
 
-        <item name="android:colorBackground">@color/md_theme_background</item>
+        <item name="android:colorBackground">@color/repaw_background</item>
+        <item name="android:windowBackground">@color/repaw_background</item>
 
-        <item name="colorSurface">@color/md_theme_surface</item>
+        <item name="colorSurface">@color/repaw_surface</item>
+        <item name="colorSurfaceVariant">@color/repaw_surface_soft</item>
+        <item name="colorOutline">@color/repaw_outline</item>
+        <item name="colorError">@color/repaw_error</item>
 
-        <item name="colorPrimary">@color/trainingAction</item>
-        <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
+        <item name="colorPrimary">@color/repaw_primary</item>
+        <item name="colorOnPrimary">@color/repaw_on_primary</item>
 
-        <item name="colorOnBackground">@color/md_theme_onBackground</item>
-        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnBackground">@color/repaw_text</item>
+        <item name="colorOnSurface">@color/repaw_text</item>
+        <item name="colorOnSurfaceVariant">@color/repaw_text_secondary</item>
 
     </style>
 

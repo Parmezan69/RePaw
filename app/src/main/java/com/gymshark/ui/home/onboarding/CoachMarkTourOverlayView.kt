@@ -1,238 +1,165 @@
 package com.gymshark.ui.home.onboarding
 
 import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
-import android.graphics.RectF
+import android.content.res.ColorStateList
+import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
-import android.view.Gravity
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
 import com.google.android.material.button.MaterialButton
 import com.gymshark.R
 import kotlin.math.max
 import kotlin.math.min
 
 class CoachMarkTourOverlayView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null
+    context: Context, attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
-
     data class State(
-        val target: View,
-        val title: String,
-        val body: String,
-        val index: Int,
-        val total: Int,
-        val previousEnabled: Boolean,
-        val nextLabel: String,
-        val onPrevious: () -> Unit,
-        val onNext: () -> Unit,
-        val onSkip: () -> Unit
+        val target: View, val title: String, val body: String,
+        val index: Int, val total: Int, val previousEnabled: Boolean,
+        val nextLabel: String, val onPrevious: () -> Unit,
+        val onNext: () -> Unit, val onSkip: () -> Unit
     )
 
-    private val targetRect = RectF()
-    private val targetPadding = 8.dp
-    private val bubbleGap = 12.dp
-    private val screenMargin = 16.dp
-    private val bottomChromeClearance = 112.dp
-    private val spotlightRadius = 22.dp.toFloat()
-
     private var state: State? = null
-
-    private val scrimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(196, 0, 0, 0)
-    }
+    private val targetRect = RectF()
+    private val hiddenSiblings = mutableMapOf<View, Int>()
+    private val scrimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(196, 0, 0, 0) }
     private val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
     }
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2.dp.toFloat()
-        color = ContextCompat.getColor(context, R.color.trainingAction)
+        color = color(R.color.repaw_primary)
     }
-
-    private val counterView = TextView(context).apply {
-        setTextColor(ContextCompat.getColor(context, R.color.trainingAction))
-        textSize = 11f
-        setTypeface(typeface, android.graphics.Typeface.BOLD)
+    private fun text(size: Float, textColor: Int, bold: Boolean = false) = TextView(context).apply {
+        textSize = size
+        setTextColor(color(textColor))
+        if (bold) setTypeface(typeface, Typeface.BOLD)
     }
-
-    private val titleView = TextView(context).apply {
-        setTextColor(ContextCompat.getColor(context, R.color.textPrimary))
-        textSize = 17f
-        setTypeface(typeface, android.graphics.Typeface.BOLD)
-    }
-
-    private val bodyView = TextView(context).apply {
-        setTextColor(ContextCompat.getColor(context, R.color.textSecondary))
-        textSize = 14f
-        setLineSpacing(2.dp.toFloat(), 1f)
-    }
-
-    private val previousButton = MaterialButton(context).apply {
-        text = context.getString(R.string.tour_previous)
-        minHeight = 0
-        minimumHeight = 0
+    private val counterView = text(14f, R.color.repaw_primary, true)
+    private val titleView = text(20f, R.color.repaw_text, true)
+    private val bodyView = text(16f, R.color.repaw_text_secondary).apply { setLineSpacing(2.dp.toFloat(), 1f) }
+    private fun action(primary: Boolean) = MaterialButton(context).apply {
+        minimumHeight = if (primary) 56.dp else 48.dp
+        minHeight = minimumHeight
         insetTop = 0
         insetBottom = 0
+        textSize = 16f
         setAllCaps(false)
-        setPadding(12.dp, 0, 12.dp, 0)
-        setTextColor(ContextCompat.getColor(context, R.color.trainingAction))
-        background = GradientDrawable().apply {
-            cornerRadius = 18.dp.toFloat()
-            setColor(Color.TRANSPARENT)
-            setStroke(1.dp, ContextCompat.getColor(context, R.color.trainingAction))
-        }
+        setPadding(16.dp, 12.dp, 16.dp, 12.dp)
+        cornerRadius = 16.dp
+        backgroundTintList = ColorStateList.valueOf(color(if (primary) R.color.repaw_primary else R.color.repaw_primary_container))
+        setTextColor(color(if (primary) R.color.repaw_on_primary else R.color.repaw_primary))
+    }
+    private val previousButton = action(false).apply {
+        setText(R.string.tour_previous)
         setOnClickListener { state?.onPrevious?.invoke() }
     }
-
-    private val skipButton = MaterialButton(context).apply {
-        text = context.getString(R.string.tour_skip)
-        minHeight = 0
-        minimumHeight = 0
-        insetTop = 0
-        insetBottom = 0
-        setAllCaps(false)
-        setPadding(10.dp, 0, 10.dp, 0)
-        setTextColor(ContextCompat.getColor(context, R.color.textSecondary))
-        background = GradientDrawable().apply {
-            cornerRadius = 18.dp.toFloat()
-            setColor(Color.TRANSPARENT)
-        }
+    private val skipButton = action(false).apply {
+        setText(R.string.tour_skip)
         setOnClickListener { state?.onSkip?.invoke() }
     }
-
-    private val nextButton = MaterialButton(context).apply {
-        minHeight = 0
-        minimumHeight = 0
-        insetTop = 0
-        insetBottom = 0
-        setAllCaps(false)
-        setPadding(16.dp, 0, 16.dp, 0)
-        setTextColor(ContextCompat.getColor(context, R.color.trainingOnAction))
-        background = GradientDrawable().apply {
-            cornerRadius = 18.dp.toFloat()
-            setColor(ContextCompat.getColor(context, R.color.trainingAction))
-        }
-        setOnClickListener { state?.onNext?.invoke() }
-    }
-
+    private val nextButton = action(true).apply { setOnClickListener { state?.onNext?.invoke() } }
     private val bubbleView = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(16.dp, 14.dp, 16.dp, 14.dp)
-        background = GradientDrawable().apply {
-            cornerRadius = 18.dp.toFloat()
-            setColor(ContextCompat.getColor(context, R.color.surfaceCard))
-            setStroke(1.dp, ContextCompat.getColor(context, R.color.strokeSubtle))
-        }
-        elevation = 12.dp.toFloat()
+        setPadding(20.dp, 20.dp, 20.dp, 20.dp)
         addView(counterView)
-        addView(
-            titleView,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = 6.dp
-            }
-        )
-        addView(
-            bodyView,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = 6.dp
-            }
-        )
-        addView(
-            LinearLayout(context).apply {
-                gravity = Gravity.END
-                orientation = LinearLayout.HORIZONTAL
-                addView(previousButton, LinearLayout.LayoutParams(98.dp, 40.dp))
-                addView(
-                    skipButton,
-                    LinearLayout.LayoutParams(82.dp, 40.dp).apply {
-                        marginStart = 8.dp
-                    }
-                )
-                addView(
-                    nextButton,
-                    LinearLayout.LayoutParams(98.dp, 40.dp).apply {
-                        marginStart = 8.dp
-                    }
-                )
-            },
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = 14.dp
-            }
-        )
+        addView(titleView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8.dp })
+        addView(bodyView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8.dp })
+        addView(nextButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 20.dp })
+        addView(previousButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8.dp })
+        addView(skipButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8.dp })
     }
-
+    private val bubbleScroll = NestedScrollView(context).apply {
+        isFillViewport = false
+        clipToPadding = false
+        background = GradientDrawable().apply {
+            cornerRadius = 20.dp.toFloat()
+            setColor(color(R.color.repaw_surface))
+            setStroke(1.dp, color(R.color.repaw_outline))
+        }
+        clipToOutline = true
+        elevation = 8.dp.toFloat()
+        addView(bubbleView)
+    }
     val backBlocker = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() = Unit
     }
+    private val scrollListener = ViewTreeObserver.OnScrollChangedListener { updateTargetAndBubble() }
 
     init {
         setWillNotDraw(false)
         isClickable = true
         isFocusable = true
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+        ViewCompat.setAccessibilityHeading(titleView, true)
         ViewCompat.setElevation(this, 80.dp.toFloat())
-        addView(bubbleView)
+        addView(bubbleScroll)
     }
 
     fun render(nextState: State) {
+        val changed = state?.index != nextState.index
         state = nextState
-        counterView.text = context.getString(
-            R.string.tour_step_counter,
-            nextState.index + 1,
-            nextState.total
-        )
+        counterView.text = context.getString(R.string.tour_step_counter, nextState.index + 1, nextState.total)
         titleView.text = nextState.title
         bodyView.text = nextState.body
         previousButton.isEnabled = nextState.previousEnabled
         previousButton.alpha = if (nextState.previousEnabled) 1f else 0.45f
         nextButton.text = nextState.nextLabel
-        post { updateTargetAndBubble() }
+        ViewCompat.setAccessibilityPaneTitle(this, nextState.title)
+        if (changed) bubbleScroll.scrollTo(0, 0)
+        post {
+            if (state !== nextState || !isAttachedToWindow) return@post
+            nextState.target.requestRectangleOnScreen(
+                Rect(0, 0, nextState.target.width, min(nextState.target.height, 120.dp)), true
+            )
+            updateTargetAndBubble()
+        }
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        (parent as? ViewGroup)?.let { group ->
+            for (index in 0 until group.childCount) {
+                val child = group.getChildAt(index)
+                if (child !== this) {
+                    hiddenSiblings[child] = child.importantForAccessibility
+                    child.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                }
+            }
+        }
+        viewTreeObserver.addOnScrollChangedListener(scrollListener)
         post { updateTargetAndBubble() }
     }
 
-    override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
-        super.onSizeChanged(width, height, oldWidth, oldHeight)
+    override fun onDetachedFromWindow() {
+        if (viewTreeObserver.isAlive) viewTreeObserver.removeOnScrollChangedListener(scrollListener)
+        hiddenSiblings.forEach { (view, value) -> view.importantForAccessibility = value }
+        hiddenSiblings.clear()
+        super.onDetachedFromWindow()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
         updateTargetAndBubble()
     }
 
     override fun onDraw(canvas: Canvas) {
         val checkpoint = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), scrimPaint)
-        if (!targetRect.isEmpty) {
-            canvas.drawRoundRect(targetRect, spotlightRadius, spotlightRadius, clearPaint)
-        }
+        if (!targetRect.isEmpty) canvas.drawRoundRect(targetRect, 20.dp.toFloat(), 20.dp.toFloat(), clearPaint)
         canvas.restoreToCount(checkpoint)
-
-        if (!targetRect.isEmpty) {
-            canvas.drawRoundRect(targetRect, spotlightRadius, spotlightRadius, ringPaint)
-        }
+        if (!targetRect.isEmpty) canvas.drawRoundRect(targetRect, 20.dp.toFloat(), 20.dp.toFloat(), ringPaint)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean = true
@@ -246,55 +173,51 @@ class CoachMarkTourOverlayView @JvmOverloads constructor(
     private fun updateTargetAndBubble() {
         if (width == 0 || height == 0) return
         val target = state?.target ?: return
-        if (!target.isAttachedToWindow || target.width == 0 || target.height == 0) return
-
-        val overlayLocation = IntArray(2)
-        val targetLocation = IntArray(2)
-        getLocationOnScreen(overlayLocation)
-        target.getLocationOnScreen(targetLocation)
-
-        targetRect.set(
-            (targetLocation[0] - overlayLocation[0] - targetPadding).toFloat(),
-            (targetLocation[1] - overlayLocation[1] - targetPadding).toFloat(),
-            (targetLocation[0] - overlayLocation[0] + target.width + targetPadding).toFloat(),
-            (targetLocation[1] - overlayLocation[1] + target.height + targetPadding).toFloat()
-        )
-        targetRect.left = max(0f, targetRect.left)
-        targetRect.top = max(0f, targetRect.top)
-        targetRect.right = min(width.toFloat(), targetRect.right)
-        targetRect.bottom = min(height.toFloat(), targetRect.bottom)
-
+        val visible = Rect()
+        val origin = IntArray(2)
+        getLocationOnScreen(origin)
+        if (target.getGlobalVisibleRect(visible)) {
+            targetRect.set(
+                (visible.left - origin[0] - 8.dp).coerceAtLeast(0).toFloat(),
+                (visible.top - origin[1] - 8.dp).coerceAtLeast(0).toFloat(),
+                (visible.right - origin[0] + 8.dp).coerceAtMost(width).toFloat(),
+                (visible.bottom - origin[1] + 8.dp).coerceAtMost(height).toFloat()
+            )
+        } else targetRect.setEmpty()
         positionBubble()
         invalidate()
     }
 
     private fun positionBubble() {
-        val maxBubbleWidth = width - screenMargin * 2
-        if (maxBubbleWidth <= 0) return
-
-        val bubbleWidth = min(342.dp, maxBubbleWidth)
-        bubbleView.measure(
-            MeasureSpec.makeMeasureSpec(bubbleWidth, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        val bars = ViewCompat.getRootWindowInsets(this)?.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
         )
-        val bubbleHeight = bubbleView.measuredHeight
-        val belowTop = targetRect.bottom.toInt() + bubbleGap
-        val aboveTop = targetRect.top.toInt() - bubbleGap - bubbleHeight
-        val usableBottom = (height - screenMargin - bottomChromeClearance).coerceAtLeast(screenMargin)
+        val safeTop = max(16.dp, (bars?.top ?: 0) + 16.dp)
+        val safeBottom = height - (bars?.bottom ?: 0) - 16.dp
+        val bubbleWidth = min(400.dp, width - 32.dp).coerceAtLeast(1)
+        val available = (safeBottom - safeTop).coerceAtLeast(1)
+        bubbleScroll.measure(
+            MeasureSpec.makeMeasureSpec(bubbleWidth, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(available, MeasureSpec.AT_MOST)
+        )
+        val bubbleHeight = bubbleScroll.measuredHeight
+        val below = targetRect.bottom.toInt() + 12.dp
+        val above = targetRect.top.toInt() - 12.dp - bubbleHeight
         val top = when {
-            belowTop + bubbleHeight <= usableBottom -> belowTop
-            aboveTop >= screenMargin -> aboveTop
-            else -> usableBottom - bubbleHeight
-        }.coerceAtLeast(screenMargin)
-        val left = (targetRect.centerX().toInt() - bubbleWidth / 2)
-            .coerceIn(screenMargin, max(screenMargin, width - screenMargin - bubbleWidth))
-
-        bubbleView.layoutParams = LayoutParams(bubbleWidth, LayoutParams.WRAP_CONTENT).apply {
-            leftMargin = left
-            topMargin = top
+            !targetRect.isEmpty && below + bubbleHeight <= safeBottom -> max(safeTop, below)
+            !targetRect.isEmpty && above >= safeTop -> above
+            else -> safeTop
+        }
+        val left = ((width - bubbleWidth) / 2).coerceAtLeast(0)
+        val current = bubbleScroll.layoutParams as? LayoutParams
+        if (current?.width != bubbleWidth || current.height != bubbleHeight || current.leftMargin != left || current.topMargin != top) {
+            bubbleScroll.layoutParams = LayoutParams(bubbleWidth, bubbleHeight).apply {
+                leftMargin = left
+                topMargin = top
+            }
         }
     }
 
-    private val Int.dp: Int
-        get() = (this * resources.displayMetrics.density).toInt()
+    private fun color(id: Int) = ContextCompat.getColor(context, id)
+    private val Int.dp: Int get() = (this * resources.displayMetrics.density).toInt()
 }

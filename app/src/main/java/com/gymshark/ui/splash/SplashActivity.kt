@@ -1,7 +1,12 @@
 package com.gymshark.ui.splash
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.SystemClock
+import androidx.core.view.doOnPreDraw
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
 import com.gymshark.R
@@ -11,6 +16,7 @@ import com.gymshark.ui.auth.AuthActivity
 import com.gymshark.utils.BaseActivity
 import com.gymshark.utils.Constants
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.io.InputStreamReader
@@ -19,19 +25,36 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(ActivitySplashBinding
 
     private val splashViewModel: SplashViewModel by viewModel()
     private var launchTime = 0L
+    private var routingJob: Job? = null
+    private var routed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        launchTime = System.currentTimeMillis()
-        playEntranceAnimation()
+        showLauncherIcon()
+        binding.root.doOnPreDraw {
+            launchTime = SystemClock.elapsedRealtime()
+            playEntranceAnimation()
+            if (splashViewModel.saveExercise.value == true) checkTime()
+        }
         observe()
         readAndInsertExercise()
+    }
+
+    private fun showLauncherIcon() {
+        val launcher = packageManager.getLaunchIntentForPackage(packageName)?.component
+        val icon = try {
+            launcher?.let { packageManager.getActivityIcon(it) }
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
+        binding.logo.setImageDrawable(icon ?: applicationInfo.loadIcon(packageManager))
     }
 
     private fun routeNext() {
 
 
-        if (isFinishing || isDestroyed) return
+        if (routed || isFinishing || isDestroyed) return
+        routed = true
 
         startActivity(
             Intent(this, AuthActivity::class.java).addFlags(
@@ -43,23 +66,25 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(ActivitySplashBinding
     }
 
     private fun checkTime() {
-        val elapsed = System.currentTimeMillis() - launchTime
-        val remainingDelay = Constants.SPLASH_DELAY_MS - elapsed
-        if (remainingDelay > 0) {
-            lifecycleScope.launch {
-                delay(remainingDelay)
+        if (launchTime == 0L || routingJob != null) return
+        routingJob = lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                val elapsed = SystemClock.elapsedRealtime() - launchTime
+                delay((Constants.SPLASH_DELAY_MS - elapsed).coerceAtLeast(0L))
                 routeNext()
             }
-        } else {
-            routeNext()
         }
     }
 
     private fun readAndInsertExercise() {
-        val inputStream = resources.openRawResource(R.raw.exercises)
-        val reader = InputStreamReader(inputStream)
-
-        splashViewModel.saveAllExercise(Gson().fromJson(reader, ExerciseJson::class.java))
+        lifecycleScope.launch {
+            val exercises = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                InputStreamReader(resources.openRawResource(R.raw.exercises)).use { reader ->
+                    Gson().fromJson(reader, ExerciseJson::class.java)
+                }
+            }
+            splashViewModel.saveAllExercise(exercises)
+        }
     }
 
     private fun observe() {
@@ -73,6 +98,7 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(ActivitySplashBinding
     }
 
     private fun playEntranceAnimation() = with(binding) {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return@with
         splashCard.alpha = 0f
         splashCard.translationY = 14.dp
         splashCard.scaleX = 0.97f

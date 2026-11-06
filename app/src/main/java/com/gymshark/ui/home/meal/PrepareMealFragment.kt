@@ -39,14 +39,27 @@ class PrepareMealFragment : BaseFragment<FragmentPrepareMealBinding>(FragmentPre
     private var isHistoryMode = false
     private var query = ""
     private var nutritionGoals = NutritionGoals.default()
+    private var goalsDialog: BottomSheetDialog? = null
+    // Keep the requested state when Navigation destroys this Fragment's View.
+    private var isManualFormOpen = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (resources.configuration.screenWidthDp < 400 && resources.configuration.fontScale > 1.3f) {
+            binding.macroGrid.orientation = android.widget.LinearLayout.VERTICAL
+            for (index in 0 until binding.macroGrid.childCount) {
+                binding.macroGrid.getChildAt(index).layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (12 * resources.displayMetrics.density).toInt() }
+            }
+        }
 
         applyInsets()
         setupHeader()
         setupMealTypeDropdown()
         setupQuickActions()
+        setupMacroSelection()
         setupGoalsAction()
         nutritionGoals = loadGoals()
         setupTextWatchers()
@@ -60,11 +73,15 @@ class PrepareMealFragment : BaseFragment<FragmentPrepareMealBinding>(FragmentPre
         viewModel.loadTodayMeals()
         viewModel.loadAllHistoryMeals()
         validateForm()
-        renderFormVisibility(show = false, animate = false)
+        renderFormVisibility(
+            show = savedInstanceState?.getBoolean(KEY_FORM_OPEN, isManualFormOpen) ?: isManualFormOpen,
+            animate = false
+        )
         playIntro()
     }
 
     private fun setupHeader() {
+        ViewCompat.setAccessibilityHeading(binding.tvTitle, true)
         binding.tvTodayDate.text = "Today - ${SimpleDateFormat("MMM d", Locale.getDefault()).format(Date())}"
     }
 
@@ -91,6 +108,30 @@ class PrepareMealFragment : BaseFragment<FragmentPrepareMealBinding>(FragmentPre
         btnScanProduct.setOnClickListener { onScanProductClicked() }
         btnAddManual.setOnClickListener { renderFormVisibility(!addMealCard.isVisible, animate = true) }
         btnEmptyAdd.setOnClickListener { renderFormVisibility(show = true, animate = true) }
+    }
+
+    private fun setupMacroSelection() = with(binding) {
+        val labels = listOf(tvProtein, tvFat, tvCarbs)
+        val colors = listOf(R.color.repaw_success, R.color.repaw_warning, R.color.chartBlue)
+        fun select(index: Int) {
+            macroDonut.select(index)
+            labels.forEachIndexed { i, label ->
+                label.isSelected = i == index
+                label.setBackgroundResource(if (i == index) R.drawable.repaw_redesign_step_complete else R.drawable.repaw_redesign_step)
+                ViewCompat.setStateDescription(label, if (i == index) "Selected" else null)
+            }
+        }
+        labels.forEachIndexed { index, label ->
+            val dot = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(androidx.core.content.ContextCompat.getColor(requireContext(), colors[index]))
+                setBounds(0, 0, (12 * resources.displayMetrics.density).toInt(), (12 * resources.displayMetrics.density).toInt())
+            }
+            label.setCompoundDrawablesRelative(dot, null, null, null)
+            label.compoundDrawablePadding = (12 * resources.displayMetrics.density).toInt()
+            label.setOnClickListener { select(index) }
+        }
+        macroDonut.onSegmentSelected = ::select
     }
 
     private fun setupGoalsAction() {
@@ -150,7 +191,7 @@ class PrepareMealFragment : BaseFragment<FragmentPrepareMealBinding>(FragmentPre
     }
 
     private fun loadProductsFromDb() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             foodList = viewModel.getAllLocalFoods()
             val names = foodList.map { it.name }
             binding.actProductName.threshold = 1
@@ -184,8 +225,8 @@ class PrepareMealFragment : BaseFragment<FragmentPrepareMealBinding>(FragmentPre
 
             binding.btnSaveMeal.text = "Saved"
             binding.btnSaveMeal.animate().scaleX(0.98f).scaleY(0.98f).setDuration(80L).withEndAction {
-                binding.btnSaveMeal.animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
-                binding.btnSaveMeal.text = "Save meal"
+                _binding?.btnSaveMeal?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(120L)?.start()
+                _binding?.btnSaveMeal?.text = "Save meal"
             }.start()
             clearForm()
             validateForm()
@@ -252,15 +293,24 @@ class PrepareMealFragment : BaseFragment<FragmentPrepareMealBinding>(FragmentPre
         val protein = meals.sumOf { (it.proteins100g ?: 0f).toDouble() }.toFloat()
         val fat = meals.sumOf { (it.fat100g ?: 0f).toDouble() }.toFloat()
         val carbs = meals.sumOf { (it.carbohydrates100g ?: 0f).toDouble() }.toFloat()
-        val remaining = (nutritionGoals.caloriesTarget - calories).coerceAtLeast(0)
+        val remaining = nutritionGoals.caloriesTarget - calories
+        val energy = MacroEnergy.fromGrams(protein.toDouble(), fat.toDouble(), carbs.toDouble())
 
-        tvCaloriesSummary.text = "$calories / ${nutritionGoals.caloriesTarget} kcal"
-        tvCaloriesRemaining.text = "$remaining kcal remaining"
+        tvCaloriesSummary.text = calories.toString()
+        tvCalorieGoal.text = getString(R.string.nutrition_goal, nutritionGoals.caloriesTarget)
+        tvCaloriesRemaining.text = if (remaining >= 0) getString(R.string.nutrition_remaining, remaining, percent(calories.toFloat(), nutritionGoals.caloriesTarget.toFloat()))
+            else getString(R.string.nutrition_over, -remaining)
+        macroDonut.setEnergy(energy)
+        tvMacroNote.setText(when {
+            energy.total == 0.0 -> R.string.nutrition_macro_empty
+            meals.any { it.proteins100g == null || it.fat100g == null || it.carbohydrates100g == null } -> R.string.nutrition_macro_incomplete
+            else -> R.string.nutrition_macro_note
+        })
         progressCalories.progress = percent(calories.toFloat(), nutritionGoals.caloriesTarget.toFloat())
 
-        tvProtein.text = "Protein\n${protein.clean()} / ${nutritionGoals.proteinTarget.clean()}g"
-        tvFat.text = "Fat\n${fat.clean()} / ${nutritionGoals.fatTarget.clean()}g"
-        tvCarbs.text = "Carbs\n${carbs.clean()} / ${nutritionGoals.carbsTarget.clean()}g"
+        tvProtein.text = getString(R.string.nutrition_macro_legend, "Protein", protein.clean(), nutritionGoals.proteinTarget.clean(), (energy.fractions[0] * 100).roundToInt())
+        tvFat.text = getString(R.string.nutrition_macro_legend, "Fat", fat.clean(), nutritionGoals.fatTarget.clean(), (energy.fractions[1] * 100).roundToInt())
+        tvCarbs.text = getString(R.string.nutrition_macro_legend, "Carbs", carbs.clean(), nutritionGoals.carbsTarget.clean(), (energy.fractions[2] * 100).roundToInt())
         progressProtein.progress = percent(protein, nutritionGoals.proteinTarget)
         progressFat.progress = percent(fat, nutritionGoals.fatTarget)
         progressCarbs.progress = percent(carbs, nutritionGoals.carbsTarget)
@@ -268,11 +318,30 @@ class PrepareMealFragment : BaseFragment<FragmentPrepareMealBinding>(FragmentPre
 
     private fun showEditGoalsSheet() {
         val dialog = BottomSheetDialog(requireContext())
+        goalsDialog = dialog
         val sheetBinding = ModalNutritionGoalsBinding.inflate(layoutInflater)
         dialog.setContentView(sheetBinding.root)
+        ViewCompat.setAccessibilityHeading(sheetBinding.tvGoalsTitle, true)
         dialog.setOnShowListener {
-            dialog.window?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-                ?.setBackgroundColor(Color.TRANSPARENT)
+            dialog.window?.let { window ->
+                window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
+                    val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime()).bottom
+                    sheetBinding.root.setPadding(0, 0, 0, bottom + (16 * resources.displayMetrics.density).toInt())
+                    insets
+                }
+                ViewCompat.requestApplyInsets(window.decorView)
+            }
+            dialog.window?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let { sheet ->
+                sheet.setBackgroundColor(Color.TRANSPARENT)
+                sheet.layoutParams.height = android.view.ViewGroup.LayoutParams.MATCH_PARENT
+                dialog.behavior.isFitToContents = false
+                dialog.behavior.expandedOffset = ViewCompat.getRootWindowInsets(sheet)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+                dialog.behavior.skipCollapsed = true
+                dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+                sheet.requestLayout()
+                ViewCompat.requestApplyInsets(sheetBinding.root)
+            }
         }
 
         with(sheetBinding) {
@@ -366,8 +435,9 @@ class PrepareMealFragment : BaseFragment<FragmentPrepareMealBinding>(FragmentPre
     }
 
     private fun renderFormVisibility(show: Boolean, animate: Boolean) = with(binding.addMealCard) {
+        isManualFormOpen = show
         if (show == isVisible) return
-        if (!animate) {
+        if (!animate || !android.animation.ValueAnimator.areAnimatorsEnabled()) {
             isVisible = show
             alpha = 1f
             translationY = 0f
@@ -397,6 +467,7 @@ class PrepareMealFragment : BaseFragment<FragmentPrepareMealBinding>(FragmentPre
     }
 
     private fun playIntro() {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return
         binding.content.alpha = 0f
         binding.content.translationY = 18f
         binding.content.animate().alpha(1f).translationY(0f).setDuration(280L).start()
@@ -468,7 +539,23 @@ class PrepareMealFragment : BaseFragment<FragmentPrepareMealBinding>(FragmentPre
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(KEY_FORM_OPEN, isManualFormOpen)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroyView() {
+        binding.macroDonut.onSegmentSelected = null
+        goalsDialog?.dismiss()
+        goalsDialog = null
+        binding.rvTodayMeals.adapter = null
+        binding.btnSaveMeal.animate().cancel()
+        binding.addMealCard.animate().cancel()
+        super.onDestroyView()
+    }
+
     private companion object {
+        const val KEY_FORM_OPEN = "redesign_form_open"
         const val NUTRITION_PREFS = "nutrition_goals"
         const val KEY_CALORIES_TARGET = "calories_target"
         const val KEY_PROTEIN_TARGET = "protein_target"

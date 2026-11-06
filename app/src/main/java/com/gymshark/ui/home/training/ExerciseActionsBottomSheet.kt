@@ -49,10 +49,12 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
         val sheet = (dialog as? BottomSheetDialog)
             ?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
         sheet?.setBackgroundColor(Color.TRANSPARENT)
-        sheet?.layoutParams?.height = (resources.displayMetrics.heightPixels * 0.72f).toInt()
+        sheet?.layoutParams?.height = ViewGroup.LayoutParams.MATCH_PARENT
         sheet?.requestLayout()
         sheet?.let {
             BottomSheetBehavior.from(it).apply {
+                isFitToContents = false
+                expandedOffset = ViewCompat.getRootWindowInsets(it)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
                 skipCollapsed = true
                 state = BottomSheetBehavior.STATE_EXPANDED
             }
@@ -108,7 +110,7 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
         val baseBottomPadding = (16 * resources.displayMetrics.density).toInt()
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.actionSheetContent) { content, insets ->
-            val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime())
 
             content.updatePadding(bottom = baseBottomPadding + nav.bottom)
 
@@ -121,6 +123,7 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
     override fun onDismiss(dialog: android.content.DialogInterface) {
         super.onDismiss(dialog)
 
+        if (_binding == null) return
         val newSets = collectSets()
         trainingVm.updateExerciseSets(exerciseId, newSets)
     }
@@ -165,7 +168,8 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
 
     private fun scrollSetsToRow(row: View) {
         binding.setsScroll.post {
-            val targetY = (row.bottom - binding.setsScroll.height + row.height).coerceAtLeast(0)
+            val currentBinding = _binding ?: return@post
+            val targetY = (row.bottom - currentBinding.setsScroll.height + row.height).coerceAtLeast(0)
             binding.setsScroll.smoothScrollTo(0, targetY)
         }
     }
@@ -186,6 +190,8 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
 
     private fun configureRow(row: View, number: Int) {
         row.findViewById<TextView>(R.id.tvSetNumber)?.text = number.toString()
+        row.findViewById<TextInputEditText>(R.id.etLeft)?.contentDescription = "Weight in kilograms, set $number"
+        row.findViewById<TextInputEditText>(R.id.etRight)?.contentDescription = "Repetitions, set $number"
         val watcher = object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -230,9 +236,9 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
             val row = binding.rowsContainer.getChildAt(index)
             row.setBackgroundResource(
                 if (index == activeIndex) {
-                    R.drawable.bg_exercise_sheet_row_active
+                    R.drawable.repaw_redesign_step_complete
                 } else {
-                    R.drawable.bg_exercise_sheet_row
+                    R.drawable.repaw_redesign_step
                 }
             )
         }
@@ -247,6 +253,7 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
         if (value % 1.0 == 0.0) value.toInt().toString() else "%.1f".format(value)
 
     private fun playIntro() = with(binding) {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return@with
         listOf(tvTitle, tvCategory, summaryRow, tableHeader, rowsContainer, btnPlus, btnDone)
             .forEachIndexed { index, target ->
                 target.alpha = 0f
@@ -261,6 +268,7 @@ class ExerciseActionsBottomSheet : BottomSheetDialogFragment() {
     }
 
     private fun animateRowIn(row: View) {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return
         row.alpha = 0f
         row.translationY = 18f
         row.animate()

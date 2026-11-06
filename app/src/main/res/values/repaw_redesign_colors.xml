@@ -1,0 +1,15 @@
+<resources>
+    <color name="repaw_background">#F4F8F7</color>
+    <color name="repaw_surface">#FFFFFF</color>
+    <color name="repaw_surface_soft">#E8F0ED</color>
+    <color name="repaw_text">#12211D</color>
+    <color name="repaw_text_secondary">#52665E</color>
+    <color name="repaw_primary">#007E72</color>
+    <color name="repaw_on_primary">#FFFFFF</color>
+    <color name="repaw_primary_container">#DDF2ED</color>
+    <color name="repaw_outline">#CFDDD7</color>
+    <color name="repaw_success">#13794D</color>
+    <color name="repaw_warning">#8A5700</color>
+    <color name="repaw_error">#B42339</color>
+    <color name="repaw_ripple">#20007E72</color>
+</resources>

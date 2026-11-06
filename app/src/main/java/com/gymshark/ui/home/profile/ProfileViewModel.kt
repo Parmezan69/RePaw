@@ -11,6 +11,8 @@ import com.gymshark.domain.models.Series
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -18,6 +20,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
+
+enum class WeightSaveState { Idle, Saving, Saved, Failed }
 
 data class ProfileState(
     val user: UserEntity? = null,
@@ -35,6 +39,11 @@ class ProfileViewModel(
 
     private val companionStore = ProfileCompanionStore(prefs)
     private val companionRefreshToken = MutableStateFlow(0)
+    private val _weightSaveState = MutableStateFlow(WeightSaveState.Idle)
+    val weightSaveState = _weightSaveState.asStateFlow()
+    fun resetWeightSaveState() {
+        if (_weightSaveState.value != WeightSaveState.Saving) _weightSaveState.value = WeightSaveState.Idle
+    }
 
     private val currentUserFlow = userRepository.currentUserIdFlow
         .flatMapLatest { id ->
@@ -120,11 +129,22 @@ class ProfileViewModel(
         userRepository.upsert(user.copy(weight = weight))
     }
 
-    fun saveWeight(weight: Float) = viewModelScope.launch {
-        val baseUser = loadUser() ?: emptyUser()
-        val userId = baseUser.userId.ifBlank { userRepository.currentUserId() ?: "1" }
-        userRepository.upsert(baseUser.copy(userId = userId, weight = weight))
-        userRepository.setCurrentUserId(userId)
+    fun saveWeight(weight: Float) {
+        if (_weightSaveState.value == WeightSaveState.Saving) return
+        _weightSaveState.value = WeightSaveState.Saving
+        viewModelScope.launch {
+            try {
+                val baseUser = loadUser() ?: emptyUser()
+                val userId = baseUser.userId.ifBlank { userRepository.currentUserId() ?: "1" }
+                userRepository.upsert(baseUser.copy(userId = userId, weight = weight))
+                userRepository.setCurrentUserId(userId)
+                _weightSaveState.value = WeightSaveState.Saved
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _weightSaveState.value = WeightSaveState.Failed
+            }
+        }
     }
 
     fun registerActivity(currentTime: Long) {

@@ -1,149 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bgMain"
-    android:paddingStart="20dp"
-    android:paddingTop="28dp"
-    android:paddingEnd="20dp"
-    android:paddingBottom="24dp">
-
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false" android:background="@color/repaw_background" android:theme="@style/ThemeOverlay.Repaw.Redesign">
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" app:layout_constraintWidth_max="600dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" android:padding="16dp" android:orientation="vertical">
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnBack"
+        android:id="@+id/btnBack" android:contentDescription="@string/redesign_back"
         style="@style/Widget.Material3.Button.Icon"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        app:backgroundTint="@color/training_secondary_button_bg"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        app:backgroundTint="@color/repaw_surface_soft"
         app:cornerRadius="22dp"
-        app:icon="@drawable/arrow"
+        app:icon="@drawable/ic_repaw_redesign_back"
         app:iconPadding="0dp"
-        app:iconTint="@color/trainingAction"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:iconTint="@color/repaw_primary"
+
+         />
 
     <TextView
         android:id="@+id/tvKicker"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:text="Session complete"
-        android:textColor="@color/trainingStatus"
-        android:textSize="13sp"
+        android:layout_marginTop="24dp"
+        android:text="Session review"
+        android:textColor="@color/repaw_primary"
+        android:textSize="14sp"
         android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/btnBack"
-        app:layout_constraintTop_toTopOf="@id/btnBack"
-        app:layout_constraintBottom_toBottomOf="@id/btnBack" />
+
+
+
+         />
 
     <TextView
         android:id="@+id/tvTitle"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:text="How did it feel?"
-        android:textColor="@color/textPrimary"
+        android:textColor="@color/repaw_text"
         android:textSize="32sp"
         android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvKicker" />
+
+
+         />
 
     <TextView
         android:id="@+id/tvSubtitle"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:lineSpacingExtra="3dp"
-        android:text="Save the mood now. The next step can capture pulse and make the stats richer."
-        android:textColor="@color/textSecondary"
+        android:text="Choose how your workout felt, then continue to the pulse check."
+        android:textColor="@color/repaw_text_secondary"
         android:textSize="15sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
+
+
+         />
 
     <GridLayout
         android:id="@+id/moodGrid"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="28dp"
         android:columnCount="2"
         android:rowCount="2"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvSubtitle">
+
+
+        >
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBad"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
-            android:layout_height="86dp"
+            android:layout_height="wrap_content" android:minHeight="80dp" android:textSize="18sp" android:paddingVertical="20dp" android:checkable="true"
             android:layout_columnWeight="1"
             android:layout_marginEnd="6dp"
             android:layout_marginBottom="12dp"
             android:text="Hard"
             android:textAllCaps="false"
-            android:textColor="@color/training_secondary_button_text"
-            app:backgroundTint="@color/training_secondary_button_bg"
+            android:textColor="@color/repaw_text"
+            app:backgroundTint="@color/repaw_surface_soft"
             app:cornerRadius="20dp"
-            app:strokeColor="@color/training_secondary_button_stroke" />
+            app:strokeColor="@color/repaw_outline" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNeutral"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
-            android:layout_height="86dp"
+            android:layout_height="wrap_content" android:minHeight="80dp" android:textSize="18sp" android:paddingVertical="20dp" android:checkable="true"
             android:layout_columnWeight="1"
             android:layout_marginStart="6dp"
             android:layout_marginBottom="12dp"
             android:text="Steady"
             android:textAllCaps="false"
-            android:textColor="@color/training_secondary_button_text"
-            app:backgroundTint="@color/training_secondary_button_bg"
+            android:textColor="@color/repaw_text"
+            app:backgroundTint="@color/repaw_surface_soft"
             app:cornerRadius="20dp"
-            app:strokeColor="@color/training_secondary_button_stroke" />
+            app:strokeColor="@color/repaw_outline" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGood"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
-            android:layout_height="86dp"
+            android:layout_height="wrap_content" android:minHeight="80dp" android:textSize="18sp" android:paddingVertical="20dp" android:checkable="true"
             android:layout_columnWeight="1"
             android:layout_marginEnd="6dp"
             android:text="Strong"
             android:textAllCaps="false"
-            android:textColor="@color/training_secondary_button_text"
-            app:backgroundTint="@color/training_secondary_button_bg"
+            android:textColor="@color/repaw_text"
+            app:backgroundTint="@color/repaw_surface_soft"
             app:cornerRadius="20dp"
-            app:strokeColor="@color/training_secondary_button_stroke" />
+            app:strokeColor="@color/repaw_outline" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAmazing"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
-            android:layout_height="86dp"
+            android:layout_height="wrap_content" android:minHeight="80dp" android:textSize="18sp" android:paddingVertical="20dp" android:checkable="true"
             android:layout_columnWeight="1"
             android:layout_marginStart="6dp"
             android:text="Peak"
             android:textAllCaps="false"
-            android:textColor="@color/training_secondary_button_text"
-            app:backgroundTint="@color/training_secondary_button_bg"
+            android:textColor="@color/repaw_text"
+            app:backgroundTint="@color/repaw_surface_soft"
             app:cornerRadius="20dp"
-            app:strokeColor="@color/training_secondary_button_stroke" />
+            app:strokeColor="@color/repaw_outline" />
     </GridLayout>
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardNext"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        app:cardBackgroundColor="@color/surfaceCard"
+        app:cardBackgroundColor="@color/repaw_surface"
         app:cardCornerRadius="20dp"
         app:cardElevation="0dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/moodGrid"
-        app:strokeColor="@color/strokeSubtle"
+
+
+
+        app:strokeColor="@color/repaw_outline"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -156,31 +149,34 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Next: pulse check"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/repaw_text"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tvSelectedMood"
+                android:id="@+id/tvSelectedMood" android:accessibilityLiveRegion="polite"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="Mood: Steady"
-                android:textColor="@color/textSecondary"
-                android:textSize="13sp" />
+                android:textColor="@color/repaw_text_secondary"
+                android:textSize="14sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnContinue"
-        style="@style/Widget.Gym.PrimaryButton"
-        android:layout_width="0dp"
-        android:layout_height="56dp"
+        style="@style/Widget.Repaw.PrimaryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="24dp"
         android:text="Continue"
         app:icon="@drawable/ic_chevron_right"
         app:iconGravity="textEnd"
-        app:iconTint="@color/trainingOnAction"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:iconTint="@color/repaw_on_primary"
+
+
+         />
+
+</LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

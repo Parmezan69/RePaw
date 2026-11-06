@@ -1,57 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bgMain">
-
-    <com.gymshark.utils.view.WaveView
-        android:id="@+id/wave"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/vpOnboarding"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:overScrollMode="never"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <LinearLayout
-        android:id="@+id/pageIndicator"
-        android:layout_width="wrap_content"
-        android:layout_height="24dp"
-        android:contentDescription="@string/onboarding_page_indicator"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:layout_marginBottom="12dp"
-        app:layout_constraintBottom_toTopOf="@id/btnOnboardingPrimary"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnOnboardingPrimary"
-        android:layout_width="0dp"
-        android:layout_height="56dp"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginBottom="28dp"
-        android:background="@drawable/bg_button_primary"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:text="@string/onboarding_next"
-        android:textAllCaps="false"
-        android:textColor="@color/trainingOnAction"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        app:backgroundTint="@null"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/repaw_background" android:theme="@style/ThemeOverlay.Repaw.Redesign">
+<com.gymshark.utils.view.WaveView android:id="@+id/wave" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" android:importantForAccessibility="no" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
+<androidx.viewpager2.widget.ViewPager2 android:id="@+id/vpOnboarding" android:layout_width="0dp" android:layout_height="0dp" android:overScrollMode="never" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/pageIndicator"/>
+<LinearLayout android:id="@+id/pageIndicator" android:layout_width="wrap_content" android:layout_height="32dp" android:contentDescription="@string/onboarding_page_indicator" android:accessibilityLiveRegion="polite" android:gravity="center" android:orientation="horizontal" android:layout_marginBottom="12dp" app:layout_constraintBottom_toTopOf="@id/btnOnboardingPrimary" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/btnOnboardingPrimary" style="@style/Widget.Repaw.PrimaryButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="24dp" android:layout_marginBottom="24dp" android:text="@string/onboarding_next" app:layout_constraintWidth_max="552dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

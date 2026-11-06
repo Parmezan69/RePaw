@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="0dp"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content" android:minHeight="88dp" android:paddingVertical="12dp"
     android:layout_marginHorizontal="4dp"
     android:layout_weight="1"
-    android:background="@drawable/bg_pulse_metric"
+    android:background="@drawable/repaw_redesign_step"
     android:gravity="center"
     android:orientation="vertical"
     android:paddingHorizontal="8dp">
@@ -14,7 +14,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/pulse_metric_empty"
-        android:textColor="@color/pulse_text_primary"
+        android:textColor="@color/repaw_text"
         android:textSize="21sp"
         android:textStyle="bold" />
 
@@ -24,6 +24,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:text="@string/pulse_avg"
-        android:textColor="@color/pulse_text_secondary"
-        android:textSize="12sp" />
+        android:textColor="@color/repaw_text_secondary"
+        android:textSize="14sp" />
 </LinearLayout>

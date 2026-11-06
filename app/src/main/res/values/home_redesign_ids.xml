@@ -1,0 +1,5 @@
+<resources>
+    <item name="home_redesign_remove" type="id" />
+    <item name="home_redesign_move_up" type="id" />
+    <item name="home_redesign_move_down" type="id" />
+</resources>

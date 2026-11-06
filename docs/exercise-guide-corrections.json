@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "reverse_fly",
+    "prompt": "Use case: scientific-educational. One wide horizontal exercise movement guide, genuine transparent RGBA PNG, width at least 1600px, aspect about 2.25:1. Exactly TWO complete full-body poses, left start and right finish. Same faceless athletic mannequin in fitted graphite clothing with restrained teal seams. Premium clean soft 3D educational render, anatomically credible neutral body, soft studio lighting, subtle contact shadows. Dark teal realistic equipment, graphite #10201C, teal #009C8A, pale mint #D5F3EE. Same camera angle and scale in both poses, three-quarter side view. Generous transparent padding, show all body parts and equipment, one thin pale floor line and a single teal curved motion arrow from left to right. No text, numbers, logo, watermark, border, scenery, opaque background or checkerboard. Exercise: Correct the exercise pose on the right: bent-over reverse dumbbell FLY, not a rowing motion. Both upper arms extend OUT TO THE SIDES at shoulder height, elbows only slightly bent about 15 degrees, hands far apart. Keep the same hip hinge and neutral back in both poses. Full figures and generous transparent margins. Output 1888x848 or similar minimum 1600px wide approximately 2.25:1 PNG.",
+    "tool": "image_gen",
+    "transparent_background": true,
+    "reference": "app/src/main/res/drawable-nodpi/exercise_guide_reverse_fly.png"
+  },
+  {
+    "slug": "preacher_curl",
+    "prompt": "Use case: scientific-educational. One wide horizontal exercise movement guide, genuine transparent RGBA PNG, width at least 1600px, aspect about 2.25:1. Exactly TWO complete full-body poses, left start and right finish. Same faceless athletic mannequin in fitted graphite clothing with restrained teal seams. Premium clean soft 3D educational render, anatomically credible neutral body, soft studio lighting, subtle contact shadows. Dark teal realistic equipment, graphite #10201C, teal #009C8A, pale mint #D5F3EE. Same camera angle and scale in both poses, three-quarter side view. Generous transparent padding, show all body parts and equipment, one thin pale floor line and a single teal curved motion arrow from left to right. No text, numbers, logo, watermark, border, scenery, opaque background or checkerboard. Exercise: Correct the equipment: a clearly visible sloped preacher / Scott PAD in front of the seated torso must support the BACK OF BOTH UPPER ARMS throughout. Left forearms extended down over the pad holding machine handles. Right forearms curled upwards, upper arms still resting on pad. It must clearly be a preacher curl rather than unsupported seated curl. Output 1888x848 or similar minimum 1600px wide approximately 2.25:1 PNG.",
+    "tool": "image_gen",
+    "transparent_background": true,
+    "reference": "app/src/main/res/drawable-nodpi/exercise_guide_preacher_curl.png"
+  },
+  {
+    "slug": "leg_press",
+    "prompt": "Use case: scientific-educational. One wide horizontal exercise movement guide, genuine transparent RGBA PNG, width at least 1600px, aspect about 2.25:1. Exactly TWO complete full-body poses, left start and right finish. Same faceless athletic mannequin in fitted graphite clothing with restrained teal seams. Premium clean soft 3D educational render, anatomically credible neutral body, soft studio lighting, subtle contact shadows. Dark teal realistic equipment, graphite #10201C, teal #009C8A, pale mint #D5F3EE. Same camera angle and scale in both poses, three-quarter side view. Generous transparent padding, show all body parts and equipment, one thin pale floor line and a single teal curved motion arrow from left to right. No text, numbers, logo, watermark, border, scenery, opaque background or checkerboard. Exercise: Keep both poses unchanged; reframe ONLY to give generous transparent padding on ALL sides so the machine frame does not touch or get cropped by left, right, or bottom canvas edges. Output 1888x848 or similar minimum 1600px wide approximately 2.25:1 PNG.",
+    "tool": "image_gen",
+    "transparent_background": true,
+    "reference": "app/src/main/res/drawable-nodpi/exercise_guide_leg_press.png"
+  },
+  {
+    "slug": "pec_deck",
+    "prompt": "Use case: scientific-educational. One wide horizontal exercise movement guide, genuine transparent RGBA PNG, width at least 1600px, aspect about 2.25:1. Exactly TWO complete full-body poses, left start and right finish. Same faceless athletic mannequin in fitted graphite clothing with restrained teal seams. Premium clean soft 3D educational render, anatomically credible neutral body, soft studio lighting, subtle contact shadows. Dark teal realistic equipment, graphite #10201C, teal #009C8A, pale mint #D5F3EE. Same camera angle and scale in both poses, three-quarter side view. Generous transparent padding, show all body parts and equipment, one thin pale floor line and a single teal curved motion arrow from left to right. No text, numbers, logo, watermark, border, scenery, opaque background or checkerboard. Exercise: Keep both exercise poses unchanged. Remove residual background halos and ensure genuine transparent alpha 0 everywhere outside figures, equipment, arrow, pale floor line and subtle contact shadows. Reframe with generous transparent padding so all machine equipment fits inside the canvas, including machine tops. Output 1888x848 or similar minimum 1600px wide approximately 2.25:1 PNG.",
+    "tool": "image_gen",
+    "transparent_background": true,
+    "reference": "app/src/main/res/drawable-nodpi/exercise_guide_pec_deck.png"
+  }
+]

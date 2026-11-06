@@ -1,0 +1,21 @@
+<resources>
+    <string name="weight_scale_title">Your weight, your way</string>
+    <string name="weight_scale_hint">Hold the platform to increase. Hold − to decrease.</string>
+    <string name="weight_scale_manual_hint">Tap the number to type · manual weight entry</string>
+    <string name="weight_scale_platform">Increase weight by 0.1 kilogram. Touch and hold to repeat.</string>
+    <string name="weight_scale_minus">Decrease weight by 0.1 kilogram. Touch and hold to repeat.</string>
+    <string name="weight_scale_plus">Increase weight by 0.1 kilogram. Touch and hold to repeat.</string>
+    <string name="weight_scale_edit">Weight %1$s kilograms. Edit exact weight.</string>
+    <string name="weight_scale_saved">Saved: %1$s kg</string>
+    <string name="weight_scale_unsaved">No weight saved yet</string>
+    <string name="weight_scale_delta">Draft change: %1$s kg</string>
+    <string name="weight_scale_done">Done</string>
+    <string name="weight_scale_cancel">Cancel changes</string>
+    <string name="weight_scale_error">Enter 35–200 kg, with up to one decimal digit.</string>
+    <string name="weight_scale_saving">Saving…</string>
+    <string name="weight_scale_success">Weight saved</string>
+    <string name="weight_scale_retry">Could not save. Tap Save weight to retry.</string>
+    <string name="weight_scale_save">Save weight</string>
+    <string name="weight_scale_minus_label">− 0.1</string>
+    <string name="weight_scale_plus_label">+ 0.1</string>
+</resources>

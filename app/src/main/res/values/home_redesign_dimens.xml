@@ -1,0 +1,6 @@
+<resources>
+    <dimen name="home_redesign_content_max_width">720dp</dimen>
+    <dimen name="home_redesign_gutter">16dp</dimen>
+    <dimen name="home_redesign_day_min_width">48dp</dimen>
+    <dimen name="home_redesign_day_gap">8dp</dimen>
+</resources>

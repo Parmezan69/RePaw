@@ -1,115 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:background="@color/bgMain"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <com.gymshark.utils.view.calendarview.CalendarView
-        android:id="@+id/cvCalendar"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_screen"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-
-    <include
-        android:id="@+id/todayCard"
-        layout="@layout/view_today_workout"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:elevation="16dp"
-        android:layout_marginStart="4dp"
-        android:layout_marginEnd="4dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/cvCalendar" />
-
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvExercises"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_margin="@dimen/space_screen"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/todayCard"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/todayCard" />
-
-    <ScrollView
-        android:id="@+id/restTipsPanel"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_margin="@dimen/space_screen"
-        android:background="@drawable/bg_profile_settings_panel"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        android:overScrollMode="ifContentScrolls"
-        android:padding="16dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/todayCard"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/todayCard">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvRestTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Rest day"
-                android:textColor="@color/textPrimary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvRestSubtitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Recover well and come back stronger."
-                android:textColor="@color/textSecondary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/tvRestTipOne"
-                style="@style/Widget.Gym.RestTip"
-                android:layout_marginTop="14dp" />
-
-            <TextView
-                android:id="@+id/tvRestTipTwo"
-                style="@style/Widget.Gym.RestTip" />
-
-            <TextView
-                android:id="@+id/tvRestTipThree"
-                style="@style/Widget.Gym.RestTip" />
-
-            <TextView
-                android:id="@+id/tvRestTipFour"
-                style="@style/Widget.Gym.RestTip" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRestSetup"
-                style="@style/Widget.Material3.Button"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_profile_settings_action"
-                android:text="Set weekly plan"
-                android:textColor="@color/trainingOnAction"
-                android:visibility="gone"
-                app:backgroundTint="@null"
-                app:cornerRadius="24dp" />
-        </LinearLayout>
-    </ScrollView>
-
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/home_redesign_background">
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="0dp" android:layout_height="0dp"
+        app:layout_constraintWidth_max="@dimen/home_redesign_content_max_width"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent">
+        <com.google.android.material.appbar.AppBarLayout android:id="@+id/homeAppBar"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="@android:color/transparent" android:elevation="0dp"
+            android:stateListAnimator="@null" app:liftOnScroll="false">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:paddingHorizontal="@dimen/home_redesign_gutter"
+                android:paddingTop="20dp" android:paddingBottom="8dp"
+                app:layout_scrollFlags="scroll|enterAlways">
+                <TextView android:id="@+id/homeTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:text="@string/home_redesign_title"
+                    android:textAppearance="@style/TextAppearance.Repaw.Home.Title" />
+                <com.gymshark.utils.view.calendarview.CalendarView android:id="@+id/cvCalendar"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <include android:id="@+id/todayCard" layout="@layout/view_today_workout"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnRestSetup"
+                    style="@style/Widget.Repaw.Home.PrimaryButton"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:text="@string/home_redesign_setup_action"
+                    android:visibility="gone" />
+                <LinearLayout android:id="@+id/exercisesHeading"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp" android:orientation="vertical" android:visibility="gone">
+                    <TextView android:id="@+id/exerciseSectionTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/home_redesign_exercises_title"
+                        android:textAppearance="@style/TextAppearance.Repaw.Home.Section" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:text="@string/home_redesign_exercises_hint"
+                        android:textAppearance="@style/TextAppearance.Repaw.Home.Body" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvExercises"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:paddingHorizontal="@dimen/home_redesign_gutter" android:paddingBottom="16dp"
+            android:clipToPadding="false" android:visibility="gone"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+        <androidx.core.widget.NestedScrollView android:id="@+id/restTipsPanel"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:clipToPadding="false" android:paddingHorizontal="@dimen/home_redesign_gutter"
+            android:paddingTop="16dp" android:paddingBottom="16dp"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/home_redesign_panel"
+                android:padding="20dp">
+                <TextView android:id="@+id/tvRestTitle" android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_redesign_recovery_title"
+                    android:textAppearance="@style/TextAppearance.Repaw.Home.Section" />
+                <TextView android:id="@+id/tvRestSubtitle" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                    android:text="@string/home_redesign_recovery_message"
+                    android:textAppearance="@style/TextAppearance.Repaw.Home.Body" />
+                <TextView android:id="@+id/tvRestTipOne" style="@style/Widget.Repaw.Home.RestTip" />
+                <TextView android:id="@+id/tvRestTipTwo" style="@style/Widget.Repaw.Home.RestTip" />
+                <TextView android:id="@+id/tvRestTipThree" style="@style/Widget.Repaw.Home.RestTip" />
+                <TextView android:id="@+id/tvRestTipFour" style="@style/Widget.Repaw.Home.RestTip" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
 

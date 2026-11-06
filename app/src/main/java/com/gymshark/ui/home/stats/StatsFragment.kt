@@ -52,6 +52,20 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        androidx.core.view.ViewCompat.setAccessibilityHeading(binding.tvTitle, true)
+        if (resources.configuration.screenWidthDp < 400 && resources.configuration.fontScale > 1.3f) {
+            binding.summaryGrid.columnCount = 1
+            binding.summaryGrid.rowCount = 4
+            for (index in 0 until binding.summaryGrid.childCount) {
+                binding.summaryGrid.getChildAt(index).layoutParams = android.widget.GridLayout.LayoutParams().apply {
+                    width = android.view.ViewGroup.LayoutParams.MATCH_PARENT
+                    height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                    columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
+                    rowSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED)
+                    setMargins(0, (6 * resources.displayMetrics.density).toInt(), 0, 0)
+                }
+            }
+        }
 
         setupStaticText()
         setupRangeSelector()
@@ -144,28 +158,28 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
         renderLine(
             card = durationCard,
             points = ranged(durationPoints),
-            color = color(R.color.trainingAction),
+            color = color(R.color.repaw_primary),
             meta = metricMeta(ranged(durationPoints), suffix = "min avg"),
             averageLine = true
         )
         renderLine(
             card = caloriesCard,
             points = ranged(caloriesPoints).filterNot { it.y == 0f && ranged(caloriesPoints).any { p -> p.y > 0f } },
-            color = color(R.color.chartAmber),
+            color = color(R.color.repaw_warning),
             meta = metricMeta(ranged(caloriesPoints), suffix = "kcal avg"),
             averageLine = true
         )
         renderLine(
             card = bpmCard,
             points = ranged(bpmPoints),
-            color = color(R.color.chartRose),
+            color = color(R.color.repaw_error),
             meta = metricMeta(ranged(bpmPoints), suffix = "bpm avg"),
             averageLine = false
         )
         renderLine(
             card = weightCard,
             points = ranged(weightPoints),
-            color = color(R.color.trainingStatus),
+            color = color(R.color.repaw_success),
             meta = weightMeta(ranged(weightPoints)),
             averageLine = false
         )
@@ -180,6 +194,7 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
         strengthEmpty.isVisible = rows.isEmpty()
         barStrength.isVisible = rows.isNotEmpty()
 
+        barStrength.contentDescription = "Maximum weight in kilograms. " + rows.joinToString { it.category + ": " + it.maxWeight }
         if (rows.isEmpty()) {
             barStrength.clear()
             return
@@ -187,8 +202,8 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
 
         val entries = rows.mapIndexed { index, row -> BarEntry(index.toFloat(), row.maxWeight) }
         val dataSet = BarDataSet(entries, "").apply {
-            color = color(R.color.trainingAction)
-            valueTextColor = color(R.color.textPrimary)
+            color = color(R.color.repaw_primary)
+            valueTextColor = color(R.color.repaw_text)
             valueTextSize = 10f
             setDrawValues(true)
         }
@@ -202,17 +217,17 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
             setScaleEnabled(false)
             setPinchZoom(false)
             setFitBars(true)
-            animateY(650)
+            if (android.animation.ValueAnimator.areAnimatorsEnabled()) animateY(650)
             xAxis.apply {
                 position = XAxis.XAxisPosition.BOTTOM
                 valueFormatter = IndexAxisValueFormatter(rows.map { it.category.compactCategory() })
-                textColor = color(R.color.textSecondary)
+                textColor = color(R.color.repaw_text_secondary)
                 setDrawGridLines(false)
                 granularity = 1f
             }
             axisLeft.apply {
-                textColor = color(R.color.textSecondary)
-                gridColor = color(R.color.chartGrid)
+                textColor = color(R.color.repaw_text_secondary)
+                gridColor = color(R.color.repaw_outline)
                 axisMinimum = 0f
                 setDrawAxisLine(false)
             }
@@ -237,7 +252,7 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
         moodBars.removeAllViews()
         if (moodDays.isEmpty()) {
             tvRecoverySummary.text = "Log workout feeling after sessions to spot recovery patterns."
-            addMoodBar(MoodUi.NEUTRAL, 1)
+            // Empty state has no fabricated mood distribution.
             return
         }
 
@@ -258,6 +273,7 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
         averageLine: Boolean
     ) {
         card.tvChartMeta.text = meta
+        card.lineChart.contentDescription = card.tvChartTitle.text.toString() + ". " + meta + ". " + points.takeLast(12).joinToString { it.label + ": " + it.y }
         card.emptyState.isVisible = points.isEmpty()
         card.lineChart.isVisible = points.isNotEmpty()
 
@@ -275,7 +291,7 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
             setDrawCircles(entries.size <= 18)
             circleRadius = 3.5f
             lineWidth = 2.6f
-            mode = LineDataSet.Mode.CUBIC_BEZIER
+            mode = if (card === binding.bpmCard) LineDataSet.Mode.LINEAR else LineDataSet.Mode.CUBIC_BEZIER
             setDrawValues(false)
             setDrawFilled(true)
             fillColor = color
@@ -287,7 +303,7 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
             setDrawCircles(true)
             setDrawCircleHole(false)
             circleRadius = 6f
-            setCircleColor(color(R.color.chartPeak))
+            setCircleColor(color(R.color.repaw_text))
         }
 
         card.lineChart.axisLeft.removeAllLimitLines()
@@ -295,10 +311,10 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
             val avg = entries.map { it.y }.average().toFloat()
             card.lineChart.axisLeft.addLimitLine(
                 LimitLine(avg, "avg").apply {
-                    lineColor = color(R.color.chartGrid)
+                    lineColor = color(R.color.repaw_outline)
                     lineWidth = 1f
                     enableDashedLine(10f, 7f, 0f)
-                    textColor = color(R.color.textSecondary)
+                    textColor = color(R.color.repaw_text_secondary)
                     textSize = 9f
                 }
             )
@@ -309,8 +325,8 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
     }
 
     private fun styleLineChart(chart: LineChart, labels: List<String>, entries: List<Entry>) {
-        val axisTextColor = color(R.color.textSecondary)
-        val gridColor = color(R.color.chartGrid)
+        val axisTextColor = color(R.color.repaw_text_secondary)
+        val gridColor = color(R.color.repaw_outline)
         val minY = entries.minOf { it.y }
         val maxY = entries.maxOf { it.y }
         val padding = ((maxY - minY) * 0.2f).coerceAtLeast(1f)
@@ -326,7 +342,7 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
             setBackgroundColor(Color.TRANSPARENT)
             setNoDataTextColor(axisTextColor)
             setExtraOffsets(4f, 8f, 8f, 6f)
-            animateX(520)
+            if (android.animation.ValueAnimator.areAnimatorsEnabled()) animateX(520)
         }
         chart.xAxis.apply {
             position = XAxis.XAxisPosition.BOTTOM
@@ -360,7 +376,16 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
         card.tvChartTitle.text = title
         card.tvEmptyTitle.text = emptyTitle
         card.tvEmptyMessage.text = emptyMessage
-        card.tvEmptyIcon.text = emptyIcon
+        card.tvEmptyIcon.setImageResource(iconResource(emptyIcon))
+    }
+
+    private fun iconResource(kind: String): Int = when (kind) {
+        "t", "l" -> R.drawable.ic_prepare_timer
+        "c" -> R.drawable.ic_prepare_warmup
+        "h" -> R.drawable.ic_repaw_redesign_heart
+        "w" -> R.drawable.ic_weight
+        "b" -> R.drawable.ic_calendar_small
+        else -> R.drawable.ic_home_redesign_check
     }
 
     private fun bindMetric(
@@ -373,25 +398,27 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
         card.tvMetricTitle.text = title
         card.tvMetricValue.text = value
         card.tvMetricDelta.text = delta
-        card.tvMetricIcon.text = icon
+        card.tvMetricIcon.setImageResource(iconResource(icon))
     }
 
     private fun bindInsight(card: ItemProgressInsightBinding, title: String, value: String, icon: String) {
         card.tvInsightTitle.text = title
         card.tvInsightValue.text = value
-        card.tvInsightIcon.text = icon
+        card.tvInsightIcon.setImageResource(iconResource(icon))
     }
 
     private fun addMoodBar(mood: MoodUi, count: Int) {
         val weight = count.coerceAtLeast(1).toFloat()
         val view = TextView(requireContext()).apply {
-            text = mood.label()
+            text = mood.label() + ": " + count
             gravity = android.view.Gravity.CENTER
-            textSize = 11f
-            setTextColor(color(R.color.textPrimary))
-            setBackgroundColor(mood.color())
-            alpha = if (count == 0) 0.28f else 0.9f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, weight).apply {
+            textSize = 14f
+            setTextColor(color(R.color.repaw_text))
+            background = ContextCompat.getDrawable(context, R.drawable.repaw_redesign_step)
+            alpha = 1f
+            minimumHeight = (48 * resources.displayMetrics.density).toInt()
+            setPadding(8, 12, 8, 12)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 marginEnd = 6
             }
         }
@@ -399,6 +426,7 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
     }
 
     private fun playIntro() {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return
         binding.content.alpha = 0f
         binding.content.translationY = 18f
         binding.content.animate().alpha(1f).translationY(0f).setDuration(280L).start()
@@ -416,7 +444,8 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
         if (points.isEmpty()) return "No data in this range"
         val avg = points.map { it.y }.average().roundToInt()
         val latest = points.last().y.roundToInt()
-        return "Latest $latest - $avg $suffix"
+        val unit = suffix.removeSuffix(" avg")
+        return "Latest $latest $unit · Avg $avg $unit"
     }
 
     private fun weightMeta(points: List<ChartPoint>): String {
@@ -425,7 +454,7 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
         if (points.size == 1) return "Current ${current.clean()} kg"
         val delta = current - points.first().y
         val sign = if (delta >= 0f) "+" else ""
-        return "Current ${current.clean()} kg - $sign${delta.clean()} kg"
+        return "Current ${current.clean()} kg · Change $sign${delta.clean()} kg"
     }
 
     private fun deltaText(current: Float, previous: Float?): String {
@@ -458,10 +487,10 @@ class StatsFragment : BaseFragment<FragmentStatsBinding>(FragmentStatsBinding::i
     }
 
     private fun MoodUi.color(): Int = when (this) {
-        MoodUi.BAD -> color(R.color.chartRose)
+        MoodUi.BAD -> color(R.color.repaw_error)
         MoodUi.NEUTRAL -> color(R.color.chartViolet)
-        MoodUi.GOOD -> color(R.color.trainingAction)
-        MoodUi.AMAZING -> color(R.color.trainingStatus)
+        MoodUi.GOOD -> color(R.color.repaw_primary)
+        MoodUi.AMAZING -> color(R.color.repaw_success)
     }
 
     private fun color(resId: Int): Int =

@@ -1,0 +1,10 @@
+<resources>
+    <string name="nutrition_kcal">kcal</string>
+    <string name="nutrition_goal">of %1$d kcal</string>
+    <string name="nutrition_remaining">%1$d kcal remaining · %2$d%% of daily goal</string>
+    <string name="nutrition_over">%1$d kcal above daily goal</string>
+    <string name="nutrition_macro_legend">%1$s · %2$s / %3$s g\n%4$d%% of macro energy</string>
+    <string name="nutrition_macro_note">Calories are taken from saved entries. The ring shows energy from protein (4), fat (9) and carbs (4 kcal/g).</string>
+    <string name="nutrition_macro_incomplete">Some macro values are missing. The ring shows known macro energy only.</string>
+    <string name="nutrition_macro_empty">Add a meal with macros to see its energy balance.</string>
+</resources>

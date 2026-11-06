@@ -10,5 +10,6 @@ class OnboardingFragmentTwo :
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        androidx.core.view.ViewCompat.setAccessibilityHeading(binding.tvOnboardingTitle, true)
     }
 }

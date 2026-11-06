@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/profileScroll"
+    android:id="@+id/profileScroll" android:theme="@style/ThemeOverlay.Repaw.Redesign"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bgMain"
+    android:background="@color/repaw_background"
     android:clipToPadding="false"
     android:fillViewport="true"
     android:overScrollMode="ifContentScrolls">
 
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
     <LinearLayout
         android:id="@+id/profileContent"
-        android:layout_width="match_parent"
+        android:layout_width="0dp" app:layout_constraintWidth_max="720dp" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
@@ -20,7 +21,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="54dp"
+            android:layout_height="wrap_content" android:minHeight="48dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -34,8 +35,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Profile"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="31sp"
+                    android:textColor="@color/repaw_text"
+                    android:textSize="28sp"
                     android:textStyle="bold" />
 
 
@@ -46,7 +47,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="12dp"
-                android:background="@drawable/bg_profile_theme_toggle"
+                android:background="@drawable/repaw_redesign_icon_button"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackgroundBorderless">
@@ -57,7 +58,7 @@
                     android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_moon" />
+                    android:src="@drawable/ic_moon" app:tint="@color/repaw_primary" />
             </FrameLayout>
         </LinearLayout>
 
@@ -66,7 +67,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:background="@drawable/bg_profile_dashboard_card_gradient"
+            android:background="@drawable/repaw_redesign_panel"
             android:orientation="vertical"
             android:padding="18dp">
 
@@ -77,73 +78,70 @@
                 android:orientation="horizontal">
 
                 <FrameLayout
-                    android:id="@+id/avatarContainer"
-                    android:layout_width="92dp"
-                    android:layout_height="92dp"
-                    android:background="@drawable/bg_profile_hero_avatar"
+                    android:id="@+id/avatarContainer" android:contentDescription="Edit profile"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/repaw_redesign_step"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackgroundBorderless">
 
                     <ImageView
                         android:id="@+id/ivAvatar"
-                        android:layout_width="74dp"
-                        android:layout_height="74dp"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:src="@drawable/profile_companion_cat" />
                 </FrameLayout>
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_weight="1"
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="16dp"
                     android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.08"
-                        android:text="FITNESS COMMAND"
+                        android:text="YOUR PROFILE" android:visibility="gone"
                         android:textAllCaps="true"
-                        android:textColor="@color/trainingAction"
-                        android:textSize="10sp"
+                        android:textColor="@color/repaw_primary"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvName"
+                        android:id="@+id/tvName" android:minHeight="48dp" android:gravity="center_vertical"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:ellipsize="end"
-                        android:maxLines="1"
+
+
                         android:text="Your profile"
-                        android:textColor="@color/textPrimary"
+                        android:textColor="@color/repaw_text"
                         android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvProfileSummary"
+                        android:id="@+id/tvProfileSummary" android:minHeight="48dp" android:gravity="center_vertical"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:ellipsize="end"
-                        android:maxLines="2"
+
+
                         android:text="Set up your profile"
-                        android:textColor="@color/textSecondary"
-                        android:textSize="13sp" />
+                        android:textColor="@color/repaw_text_secondary"
+                        android:textSize="14sp" />
 
                     <TextView
                         android:id="@+id/tvMotivationBubble"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_profile_hero_bubble"
-                        android:maxLines="2"
+                        android:background="@drawable/repaw_redesign_tonal"
+                        android:padding="12dp"
+
                         android:text="Stay consistent."
-                        android:textColor="@color/textPrimary"
-                        android:textSize="12sp"
+                        android:textColor="@color/repaw_text"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
@@ -157,10 +155,10 @@
 
                 <LinearLayout
                     android:layout_width="0dp"
-                    android:layout_height="92dp"
+                    android:layout_height="wrap_content" android:minHeight="96dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_profile_hero_streak_current"
+                    android:background="@drawable/repaw_redesign_step"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="12dp">
@@ -169,8 +167,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="CURRENT STREAK"
-                        android:textColor="@color/textSecondary"
-                        android:textSize="10sp"
+                        android:textColor="@color/repaw_text_secondary"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -179,7 +177,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="0"
-                        android:textColor="@color/trainingAction"
+                        android:textColor="@color/repaw_primary"
                         android:textSize="32sp"
                         android:textStyle="bold" />
 
@@ -187,17 +185,17 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="days"
-                        android:textColor="@color/textSecondary"
-                        android:textSize="11sp"
+                        android:textColor="@color/repaw_text_secondary"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
-                    android:layout_height="92dp"
+                    android:layout_height="wrap_content" android:minHeight="96dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_profile_hero_streak_best"
+                    android:background="@drawable/repaw_redesign_step"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="12dp">
@@ -206,8 +204,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="BEST STREAK"
-                        android:textColor="@color/textSecondary"
-                        android:textSize="10sp"
+                        android:textColor="@color/repaw_text_secondary"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -216,7 +214,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="0"
-                        android:textColor="@color/textPrimary"
+                        android:textColor="@color/repaw_text"
                         android:textSize="32sp"
                         android:textStyle="bold" />
 
@@ -224,8 +222,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="days"
-                        android:textColor="@color/textSecondary"
-                        android:textSize="11sp"
+                        android:textColor="@color/repaw_text_secondary"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
@@ -236,7 +234,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:background="@drawable/bg_profile_setup_panel"
+            android:background="@drawable/repaw_redesign_panel"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
@@ -247,7 +245,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="This week"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/repaw_text"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -257,16 +255,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="Choose training days"
-                android:textColor="@color/textSecondary"
-                android:textSize="13sp" />
+                android:textColor="@color/repaw_text_secondary"
+                android:textSize="14sp" />
 
-            <LinearLayout
-                android:id="@+id/weekStrip"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="14dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal" />
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:scrollbars="none"><LinearLayout android:id="@+id/weekStrip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:baselineAligned="false" android:orientation="horizontal"/></HorizontalScrollView>
         </LinearLayout>
 
         <LinearLayout
@@ -274,7 +266,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_profile_setup_panel"
+            android:background="@drawable/repaw_redesign_panel"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
@@ -285,7 +277,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Training split"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/repaw_text"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -295,23 +287,23 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="No split configured"
-                android:textColor="@color/textSecondary"
+                android:textColor="@color/repaw_text_secondary"
                 android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/tvSplitAction"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="wrap_content" android:minHeight="48dp"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_profile_settings_outline_action"
+                android:background="@drawable/repaw_redesign_tonal"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
                 android:text="Build training plan"
-                android:textColor="@color/trainingAction"
-                android:textSize="12sp"
+                android:textColor="@color/repaw_primary"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -320,7 +312,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_profile_setup_panel"
+            android:background="@drawable/repaw_redesign_panel"
             android:orientation="vertical"
             android:padding="16dp">
 
@@ -328,7 +320,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Body metrics"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/repaw_text"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -342,65 +334,65 @@
                 <TextView
                     android:id="@+id/tvMetricHeight"
                     android:layout_width="0dp"
-                    android:layout_height="64dp"
+                    android:layout_height="wrap_content" android:minHeight="48dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_profile_dashboard_metric"
+                    android:background="@drawable/repaw_redesign_step"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:gravity="center"
                     android:text="HEIGHT\nNot set"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="13sp"
+                    android:textColor="@color/repaw_text"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvMetricWeight"
                     android:layout_width="0dp"
-                    android:layout_height="64dp"
+                    android:layout_height="wrap_content" android:minHeight="48dp"
                     android:layout_marginHorizontal="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_profile_dashboard_metric"
+                    android:background="@drawable/repaw_redesign_step"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:gravity="center"
                     android:text="WEIGHT\nNot set"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="13sp"
+                    android:textColor="@color/repaw_text"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvMetricAge"
                     android:layout_width="0dp"
-                    android:layout_height="64dp"
+                    android:layout_height="wrap_content" android:minHeight="48dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_profile_dashboard_metric"
+                    android:background="@drawable/repaw_redesign_step"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
                     android:gravity="center"
                     android:text="AGE\nNot set"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="13sp"
+                    android:textColor="@color/repaw_text"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/tvMetricDays"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="wrap_content" android:minHeight="48dp"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_profile_dashboard_metric"
+                android:background="@drawable/repaw_redesign_step"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:gravity="center"
                 android:text="DAYS / WK  0"
-                android:textColor="@color/trainingAction"
-                android:textSize="13sp"
+                android:textColor="@color/repaw_primary"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -409,7 +401,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_profile_setup_panel"
+            android:background="@drawable/repaw_redesign_panel"
             android:orientation="vertical"
             android:padding="16dp"
             android:visibility="gone">
@@ -418,7 +410,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Debug pet selector"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/repaw_text"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -427,8 +419,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="Pick profile icon and inspect drop chances"
-                android:textColor="@color/textSecondary"
-                android:textSize="13sp" />
+                android:textColor="@color/repaw_text_secondary"
+                android:textSize="14sp" />
 
             <LinearLayout
                 android:id="@+id/debugCompanionList"
@@ -438,4 +430,5 @@
                 android:orientation="vertical" />
         </LinearLayout>
     </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

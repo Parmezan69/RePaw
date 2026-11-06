@@ -1,0 +1,12 @@
+<resources>
+    <color name="atlas_body">#A3B5B1</color>
+    <string name="atlas_accessibility">3D muscle map. Swipe horizontally to rotate. Tap a muscle to add or remove its group. All groups are also available in the muscle library.</string>
+    <string name="atlas_hint">Drag to rotate · tap a muscle to select</string>
+    <string name="atlas_front">Front</string>
+    <string name="atlas_back">Back</string>
+    <string name="atlas_rotate_right">Rotate right</string>
+    <string name="atlas_rotate_left">Rotate left</string>
+    <string name="atlas_loading">Preparing muscle map…</string>
+    <string name="atlas_error">The 3D map is unavailable. Choose your muscles from the library below.</string>
+    <string name="atlas_credits">3D model credits</string>
+</resources>

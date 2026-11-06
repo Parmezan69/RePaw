@@ -1,0 +1,12 @@
+<resources>
+    <string name="rhythm_title">Training rhythm</string>
+    <string name="rhythm_summary">%1$d\ntraining days\n%2$d rest</string>
+    <string name="rhythm_summary_compact">%1$d training · %2$d rest days</string>
+    <string name="rhythm_training">Training day</string>
+    <string name="rhythm_rest">Rest day</string>
+    <string name="rhythm_today">Today</string>
+    <string name="rhythm_remove_title">Remove training days?</string>
+    <string name="rhythm_remove_message">Saving this rhythm will remove the muscle-group settings for:\n\n%1$s\n\nOther days remain unchanged.</string>
+    <string name="rhythm_remove_confirm">Remove days and save</string>
+    <string name="rhythm_keep_editing">Keep editing</string>
+</resources>
