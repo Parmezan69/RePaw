@@ -19,6 +19,7 @@ import org.koin.androidx.viewmodel.ext.android.activityViewModel
 class PrepareFragment : BaseFragment<FragmentPrepareTrainBinding>(FragmentPrepareTrainBinding::inflate) {
     private val statVm: TrainingStatViewModel by activityViewModel()
     private val trainingVm: TrainingViewModel by activityViewModel()
+    private val pulseVm: com.gymshark.ui.home.pulse.PulseViewModel by activityViewModel()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -63,6 +64,8 @@ class PrepareFragment : BaseFragment<FragmentPrepareTrainBinding>(FragmentPrepar
 
         binding.btnStartWorkout.setOnClickListener {
             it.pressPulse()
+            trainingVm.beginSession()
+            pulseVm.reset()
             statVm.start()
             findNavController().navigate(R.id.trainingFragment)
         }

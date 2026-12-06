@@ -325,48 +325,49 @@ class MorphingBottomNavView @JvmOverloads constructor(
 
     private data class IconSpec(val parts: List<IconPart>) {
         companion object {
-            // Change icon shapes here. Keep parts simple for clean morphing.
+            // Optical 22dp grid, rounded 1.8dp strokes, six parts per icon.
+            // Keep the part count stable: the morph uses it for stagger and scatter.
             fun home() = IconSpec(
                 listOf(
-                    IconPart.line(-9f, -1f, 0f, -9f),
-                    IconPart.line(0f, -9f, 9f, -1f),
-                    IconPart.line(-7f, 0f, -7f, 9f),
-                    IconPart.line(7f, 0f, 7f, 9f),
-                    IconPart.line(-7f, 9f, 7f, 9f),
-                    IconPart.roundRect(0f, 5f, 5.5f, 8f, 2f, 1.7f)
+                    IconPart.line(-10f, -1f, 0f, -9.5f),
+                    IconPart.line(0f, -9.5f, 10f, -1f),
+                    IconPart.line(-8f, -2.5f, -8f, 9f),
+                    IconPart.line(8f, -2.5f, 8f, 9f),
+                    IconPart.line(-8f, 9f, 8f, 9f),
+                    IconPart.roundRect(0f, 5.5f, 5f, 7f, 1.3f)
                 )
             )
 
             fun stats() = IconSpec(
                 listOf(
-                    IconPart.line(-10f, 9f, 10f, 9f),
-                    IconPart.roundRect(-6f, 3f, 3.2f, 12f, 1.6f, 1.7f),
-                    IconPart.roundRect(0f, -1f, 3.2f, 20f, 1.6f, 1.7f),
-                    IconPart.roundRect(6f, -5f, 3.2f, 28f, 1.6f, 1.7f),
-                    IconPart.line(-8f, 1f, -2f, -4f),
-                    IconPart.line(-2f, -4f, 8f, -9f)
+                    IconPart.roundRect(-7f, 5f, 4f, 8f, 1.3f),
+                    IconPart.roundRect(0f, 2f, 4f, 14f, 1.3f),
+                    IconPart.roundRect(7f, -1f, 4f, 20f, 1.3f),
+                    IconPart.line(-10f, 10f, -3f, 10f),
+                    IconPart.line(-3f, 10f, 3f, 10f),
+                    IconPart.line(3f, 10f, 10f, 10f)
                 )
             )
 
             fun meal() = IconSpec(
                 listOf(
-                    IconPart.circle(0f, 0f, 10f, 1.7f),
-                    IconPart.arc(0f, 0f, 14f, 14f, 205f, 130f, 1.7f),
-                    IconPart.line(-3f, 5f, 4f, -2f),
-                    IconPart.arc(-4f, -4f, 9f, 7f, 20f, 250f, 1.6f),
-                    IconPart.arc(5f, -4f, 9f, 7f, 190f, 250f, 1.6f),
-                    IconPart.dot(0f, 0f, 1.5f)
+                    IconPart.circle(0f, 0f, 6f),
+                    IconPart.line(-10f, -1f, -10f, 9f),
+                    IconPart.line(-12f, -9f, -12f, -3f),
+                    IconPart.line(-8f, -9f, -8f, -3f),
+                    IconPart.arc(-10f, -3f, 4f, 4f, 0f, 180f),
+                    IconPart.line(10f, -9f, 10f, 9f)
                 )
             )
 
             fun profile() = IconSpec(
                 listOf(
-                    IconPart.circle(0f, -6f, 4.7f, 1.7f),
-                    IconPart.arc(0f, 8f, 17f, 12f, 200f, 140f, 1.8f),
-                    IconPart.line(-6f, 5f, -2f, 9f),
-                    IconPart.line(6f, 5f, 2f, 9f),
-                    IconPart.line(-2f, 9f, 2f, 9f),
-                    IconPart.dot(0f, -6f, 1.2f)
+                    IconPart.circle(0f, -6f, 4f),
+                    IconPart.arc(0f, 7f, 18f, 12f, 180f, 180f),
+                    IconPart.line(-9f, 7f, -9f, 10f),
+                    IconPart.line(9f, 7f, 9f, 10f),
+                    IconPart.line(-9f, 10f, 0f, 10f),
+                    IconPart.line(0f, 10f, 9f, 10f)
                 )
             )
         }

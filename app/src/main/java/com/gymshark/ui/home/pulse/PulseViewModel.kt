@@ -50,6 +50,14 @@ class PulseViewModel(
         _avgBpm.value = _samples.average().toInt()
     }
 
+    fun reset() {
+        _samples.clear()
+        _minBpm.value = null
+        _maxBpm.value = null
+        _avgBpm.value = null
+        _isMeasuring.value = false
+    }
+
     fun setPulse(pulseEntity: PulseEntity){
         viewModelScope.launch {
             runCatching {

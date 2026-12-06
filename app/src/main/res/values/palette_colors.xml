@@ -1,0 +1,17 @@
+<resources>
+    <color name="repaw_primary_button">@color/repaw_primary</color>
+    <!-- Semantic colors shared by themed screens and interaction states. -->
+    <color name="repaw_primary_pressed">#006B5F</color>
+    <color name="repaw_primary_glow">#009C8A</color>
+    <color name="repaw_success_pressed">#13794D</color>
+    <color name="repaw_success_container">#DDF6EA</color>
+    <color name="repaw_text_disabled">#99A9A4</color>
+    <color name="scanner_background">#10151C</color>
+    <color name="scanner_text">#F2F6FA</color>
+    <color name="scanner_scrim_start">#D910151C</color>
+    <color name="scanner_scrim_end">#0010151C</color>
+    <color name="day_selector_checked">#7B61FF</color>
+    <color name="day_selector_idle">#E8E3FF</color>
+    <color name="auth_error_fill">#14D94C5C</color>
+    <color name="auth_error_stroke">#33D94C5C</color>
+</resources>

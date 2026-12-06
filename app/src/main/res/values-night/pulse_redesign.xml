@@ -1,0 +1,7 @@
+<resources>
+    <color name="pulse_heart_light">#FFB39B</color>
+    <color name="pulse_heart">#FF8074</color>
+    <color name="pulse_heart_deep">#D84C64</color>
+    <color name="pulse_heart_aura">#382329</color>
+    <color name="pulse_heart_ring">#614047</color>
+</resources>

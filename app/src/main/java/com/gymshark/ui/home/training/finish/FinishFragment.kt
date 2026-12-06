@@ -10,6 +10,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.gymshark.R
 import com.gymshark.databinding.FragmentFinishBinding
+import com.gymshark.ui.home.training.TrainingViewModel
+import com.gymshark.ui.home.training.TrainingStatViewModel
+import com.gymshark.ui.home.training.WorkoutSaveState
 import com.gymshark.utils.BaseFragment
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
@@ -18,6 +21,9 @@ import org.koin.androidx.viewmodel.ext.android.activityViewModel
 class FinishFragment : BaseFragment<FragmentFinishBinding>(FragmentFinishBinding::inflate) {
 
     private val finishVm: FinishViewModel by activityViewModel()
+    private val trainingVm: TrainingViewModel by activityViewModel()
+    private val statVm: TrainingStatViewModel by activityViewModel()
+    private val pulseVm: com.gymshark.ui.home.pulse.PulseViewModel by activityViewModel()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -36,6 +42,17 @@ class FinishFragment : BaseFragment<FragmentFinishBinding>(FragmentFinishBinding
         binding.btnContinue.setOnClickListener {
             it.pressPulse()
             findNavController().navigate(R.id.pulseFragment)
+        }
+        binding.btnSaveWorkout.setOnClickListener {
+            saveWorkout(trainingVm, statVm, finishVm, pulseVm)
+        }
+        observeWorkoutSave(trainingVm, statVm) { state ->
+            val saving = state == WorkoutSaveState.Saving
+            binding.btnSaveWorkout.isEnabled = !saving
+            binding.btnSaveWorkout.setText(if (saving) R.string.finish_saving else R.string.finish_save_workout)
+            binding.btnContinue.isEnabled = !saving
+            binding.btnBack.isEnabled = !saving
+            listOf(binding.btnBad, binding.btnNeutral, binding.btnGood, binding.btnAmazing).forEach { it.isEnabled = !saving }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -62,15 +79,15 @@ class FinishFragment : BaseFragment<FragmentFinishBinding>(FragmentFinishBinding
         buttons.forEach { (mood, button) ->
             button.applyMoodState(mood == selected)
         }
-        tvSelectedMood.text = "Mood: ${selected.label}"
+        tvSelectedMood.text = getString(R.string.finish_selected_mood, selected.label)
     }
 
     private val Mood.label: String
         get() = when (this) {
-            Mood.BAD -> "Hard"
-            Mood.NEUTRAL -> "Steady"
-            Mood.GOOD -> "Strong"
-            Mood.AMAZING -> "Peak"
+            Mood.BAD -> getString(R.string.finish_mood_hard)
+            Mood.NEUTRAL -> getString(R.string.finish_mood_steady)
+            Mood.GOOD -> getString(R.string.finish_mood_strong)
+            Mood.AMAZING -> getString(R.string.finish_mood_peak)
         }
 
     private fun MaterialButton.applyMoodState(selected: Boolean) {
@@ -83,7 +100,7 @@ class FinishFragment : BaseFragment<FragmentFinishBinding>(FragmentFinishBinding
 
         isChecked = selected
         isSelected = selected
-        androidx.core.view.ViewCompat.setStateDescription(this, if (selected) "Selected" else "Not selected")
+        androidx.core.view.ViewCompat.setStateDescription(this, getString(if (selected) R.string.finish_selected else R.string.finish_not_selected))
         backgroundTintList = ColorStateList.valueOf(if (selected) selectedColor else surface)
         strokeColor = ColorStateList.valueOf(if (selected) selectedColor else stroke)
         setTextColor(if (selected) selectedText else actionText)
@@ -96,7 +113,7 @@ class FinishFragment : BaseFragment<FragmentFinishBinding>(FragmentFinishBinding
 
     private fun playIntro() = with(binding) {
         if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return@with
-        listOf(btnBack, tvKicker, tvTitle, tvSubtitle, moodGrid, cardNext, btnContinue)
+        listOf(btnBack, tvKicker, tvTitle, tvSubtitle, moodGrid, cardNext, btnSaveWorkout, btnContinue)
             .forEachIndexed { index, target ->
                 target.alpha = 0f
                 target.translationY = 24f

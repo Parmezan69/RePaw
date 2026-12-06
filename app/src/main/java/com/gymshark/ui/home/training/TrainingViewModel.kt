@@ -1,6 +1,7 @@
 package com.gymshark.ui.home.training
 
 import android.content.SharedPreferences
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gymshark.data.db.entity.ExercisesEntity
@@ -16,6 +17,7 @@ import com.gymshark.ui.home.training.drafts.SetEntry
 import com.gymshark.ui.home.training.drafts.TrainingDraft
 import com.gymshark.ui.home.training.drafts.isPerformed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +30,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
+
+sealed interface WorkoutSaveState {
+    data object Ready : WorkoutSaveState
+    data object Saving : WorkoutSaveState
+    data class Saved(val trainingId: Long) : WorkoutSaveState
+    data object Failed : WorkoutSaveState
+}
 
 class TrainingViewModel(
     private val trainingRepository: TrainingRepository,
@@ -48,6 +57,15 @@ class TrainingViewModel(
 
     private val _draft = MutableStateFlow(TrainingDraft())
     val draft: StateFlow<TrainingDraft> = _draft.asStateFlow()
+
+    private val _saveState = MutableStateFlow<WorkoutSaveState>(WorkoutSaveState.Ready)
+    val saveState: StateFlow<WorkoutSaveState> = _saveState.asStateFlow()
+
+    fun beginSession() {
+        if (_saveState.value == WorkoutSaveState.Saving) return
+        _saveState.value = WorkoutSaveState.Ready
+        _draft.update { it.copy(startTime = System.currentTimeMillis()) }
+    }
 
     val completedExerciseIdsFlow: StateFlow<Set<Int>> =
         trainingRepository
@@ -183,34 +201,45 @@ class TrainingViewModel(
         minBpm: Int?,
         maxBpm: Int?,
         avgBpm: Int?
-    ) = viewModelScope.launch {
-
-        val cur = _draft.value
-        val startTime = cur.startTime
-
-        val firstExerciseId = cur.exercises.firstOrNull()?.exerciseId?.toInt() ?: 0
-        val performedSets = cur.exercises.sumOf { ex ->
-            ex.sets.count { it.isPerformed() }
+    ) {
+        if (_saveState.value == WorkoutSaveState.Saving || _saveState.value is WorkoutSaveState.Saved) return
+        _saveState.value = WorkoutSaveState.Saving
+        viewModelScope.launch {
+            try {
+                val cur = _draft.value
+                val entity = TrainingsEntity(
+                    name = title,
+                    exerciseId = cur.exercises.firstOrNull()?.exerciseId?.toInt() ?: 0,
+                    time = finishTime,
+                    setsCount = cur.exercises.sumOf { ex -> ex.sets.count { it.isPerformed() } },
+                    startTime = cur.startTime,
+                    finishTime = finishTime,
+                    fullDuration = durationSec,
+                    activeDuration = durationSec,
+                    minBPM = minBpm,
+                    maxBPM = maxBpm,
+                    avgBPM = avgBpm,
+                    calories = 0,
+                    mood = mood
+                )
+                val trainingId = trainingRepository.saveTrainingDraft(entity, cur)
+                // A streak failure must never turn a successful save into a duplicate on retry.
+                try {
+                    userRepository.registerActivity(finishTime)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Log.w("WorkoutSave", "Workout saved; activity streak could not be updated", error)
+                }
+                _draft.value = TrainingDraft()
+                _saveState.value = WorkoutSaveState.Saved(trainingId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.e("WorkoutSave", "Could not save workout", error)
+                _saveState.value = WorkoutSaveState.Failed
+            }
         }
-
-        val entity = TrainingsEntity(
-            name = title,
-            exerciseId = firstExerciseId,
-            time = finishTime,
-            setsCount = performedSets,
-            startTime = startTime,
-            finishTime = finishTime,
-            fullDuration = durationSec,
-            activeDuration = durationSec,
-            minBPM = minBpm,
-            maxBPM = maxBpm,
-            avgBPM = avgBpm,
-            calories = 0,
-            mood = mood
-        )
-
-        trainingRepository.saveTrainingDraft(entity, cur)
-        _draft.value = TrainingDraft()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

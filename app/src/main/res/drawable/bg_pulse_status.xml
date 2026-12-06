@@ -1,0 +1,5 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/repaw_surface_soft" />
+    <corners android:radius="24dp" />
+    <padding android:left="14dp" android:top="8dp" android:right="14dp" android:bottom="8dp" />
+</shape>

@@ -53,6 +53,7 @@ class PulseVisualPreviewTest {
                     activity.findViewById<TextView>(R.id.tvTitle).text = "DEMO · Synthetic pulse"
                     activity.findViewById<TextView>(R.id.tvSubtitle).text = "Test signal and sample BPM. Not a camera measurement."
                     activity.findViewById<android.view.View>(R.id.btnFinish).isEnabled = false
+                    activity.findViewById<TextureView>(R.id.graphTextureView).alpha = 1f
                     ChartDrawer(activity.findViewById(R.id.graphTextureView)).draw(CopyOnWriteArrayList(samples.map { Measurement(Date(), it) }))
                 }
                 Thread.sleep(300)

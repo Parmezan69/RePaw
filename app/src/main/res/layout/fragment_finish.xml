@@ -48,7 +48,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:lineSpacingExtra="3dp"
-        android:text="Choose how your workout felt, then continue to the pulse check."
+        android:text="@string/finish_new_subtitle"
         android:textColor="@color/repaw_text_secondary"
         android:textSize="15sp"
 
@@ -148,7 +148,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Next: pulse check"
+                android:text="@string/finish_summary_title"
                 android:textColor="@color/repaw_text"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -165,14 +165,23 @@
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnContinue"
+        android:id="@+id/btnSaveWorkout"
         style="@style/Widget.Repaw.PrimaryButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="24dp" android:layout_marginBottom="24dp"
-        android:text="Continue"
-        app:icon="@drawable/ic_chevron_right"
-        app:iconGravity="textEnd"
-        app:iconTint="@color/repaw_on_primary"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/finish_save_workout"
+        app:icon="@drawable/ic_check"
+        app:iconGravity="textStart" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnContinue"
+        style="@style/Widget.Repaw.SecondaryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="12dp" android:layout_marginBottom="24dp"
+        android:text="@string/pulse_start_reading"
+        app:icon="@drawable/ic_repaw_redesign_heart"
+        app:iconGravity="textStart"
 
 
          />

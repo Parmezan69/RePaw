@@ -1,4 +1,4 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_checked="true" android:color="#7B61FF"/>
-    <item android:color="#E8E3FF"/>
+    <item android:state_checked="true" android:color="@color/day_selector_checked"/>
+    <item android:color="@color/day_selector_idle"/>
 </selector>

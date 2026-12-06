@@ -94,6 +94,10 @@ interface TrainingsDao {
     FROM TrainingExercises te
     INNER JOIN Trainings t ON t.id = te.trainingId
     WHERE date(t.time / 1000, 'unixepoch') = date(:todayMillis / 1000, 'unixepoch')
+      AND EXISTS (
+          SELECT 1 FROM TrainingSets ts
+          WHERE ts.trainingExerciseId = te.id AND ts.reps > 0
+      )
 """)
     fun observeCompletedExerciseIdsForDay(todayMillis: Long): Flow<List<Int>>
 

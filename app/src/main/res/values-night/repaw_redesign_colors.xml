@@ -1,15 +1,15 @@
 <resources>
-    <color name="repaw_background">#10151C</color>
-    <color name="repaw_surface">#19212B</color>
-    <color name="repaw_surface_soft">#222D39</color>
-    <color name="repaw_text">#F2F6FA</color>
-    <color name="repaw_text_secondary">#B3C0CF</color>
-    <color name="repaw_primary">#38BDF8</color>
-    <color name="repaw_on_primary">#04131D</color>
-    <color name="repaw_primary_container">#153448</color>
-    <color name="repaw_outline">#344252</color>
-    <color name="repaw_success">#6EE7B7</color>
+    <color name="repaw_background">#121416</color>
+    <color name="repaw_surface">#1E2226</color>
+    <color name="repaw_surface_soft">#292E33</color>
+    <color name="repaw_text">#F5F3EF</color>
+    <color name="repaw_text_secondary">#B8B5AF</color>
+    <color name="repaw_primary">#FF9757</color>
+    <color name="repaw_on_primary">#20150E</color>
+    <color name="repaw_primary_container">#3B281E</color>
+    <color name="repaw_outline">#41474E</color>
+    <color name="repaw_success">#79DDB5</color>
     <color name="repaw_warning">#F5C76B</color>
-    <color name="repaw_error">#FDA4AF</color>
-    <color name="repaw_ripple">#2638BDF8</color>
+    <color name="repaw_error">#FF8C96</color>
+    <color name="repaw_ripple">#26FF9757</color>
 </resources>
