@@ -380,10 +380,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding>(FragmentProfileBind
     }
 
     private fun maybeShowFirstUserTour() {
-        val hasDays = currentState.selectedDays.isNotEmpty()
-        val hasMuscleGroups = currentState.trainingSlots.any { it.types.isNotEmpty() }
-        firstUserTour.normalizeForState(hasDays, hasMuscleGroups)
-        if (!firstUserTour.shouldRun(hasDays, hasMuscleGroups)) {
+        if (!firstUserTour.shouldRun()) {
             (activity as? HomeActivity)?.hideCoachMarkTour()
             return
         }

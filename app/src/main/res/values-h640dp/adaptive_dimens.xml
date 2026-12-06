@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="repaw_intro_visual_height">192dp</dimen>
+    <dimen name="repaw_intro_content_padding">24dp</dimen>
+    <dimen name="repaw_intro_section_gap">24dp</dimen>
+    <dimen name="repaw_auth_title_gap">32dp</dimen>
+</resources>

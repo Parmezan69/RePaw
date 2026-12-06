@@ -411,17 +411,23 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
 
     private fun maybeShowFirstUserTour() {
         if (_binding == null) return
-        val hasDays = trainingVm.trainingDaysFlow.value.isNotEmpty()
-        val hasMuscleGroups = trainingVm.trainingSlotsFlow.value.any { it.types.isNotEmpty() }
-        firstUserTour.normalizeForState(hasDays, hasMuscleGroups)
-        if (!firstUserTour.shouldRun(hasDays, hasMuscleGroups)) {
+        if (!firstUserTour.shouldRun()) {
             (activity as? HomeActivity)?.hideCoachMarkTour()
             return
         }
 
         binding.root.post {
             if (_binding == null) return@post
-            renderHomeTourStep(firstUserTour.currentStep())
+            if (findNavController().currentDestination?.id != R.id.navHome) return@post
+            when (firstUserTour.currentStep()) {
+                FirstUserTourStep.HomeProfileTab,
+                FirstUserTourStep.HomeCalendar,
+                FirstUserTourStep.HomeCalendarDrag,
+                FirstUserTourStep.HomeExerciseDetails,
+                FirstUserTourStep.HomeExerciseGestures,
+                FirstUserTourStep.HomeStartWorkout -> renderHomeTourStep(firstUserTour.currentStep())
+                else -> routeForCurrentTourStep()
+            }
         }
     }
 
@@ -474,6 +480,14 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
             FirstUserTourStep.ProfileSplitCard -> {
                 findNavController().navigate(R.id.action_navHome_to_navProfile)
             }
+            FirstUserTourStep.PlanDaysList,
+            FirstUserTourStep.PlanPresets,
+            FirstUserTourStep.PlanMuscles -> findNavController().navigate(R.id.trainingPlanEditorFragment)
+            FirstUserTourStep.SettingsDayGrid,
+            FirstUserTourStep.SettingsSaveDays -> findNavController().navigate(
+                R.id.profileSettingsFragment,
+                Bundle().apply { putString("initialSection", "days") }
+            )
             else -> maybeShowFirstUserTour()
         }
     }

@@ -433,10 +433,7 @@ class TrainingPlanEditorFragment :
     }
 
     private fun maybeShowFirstUserTour() {
-        val hasDays = currentDays.isNotEmpty()
-        val hasMuscleGroups = currentSlots.any { it.types.isNotEmpty() }
-        firstUserTour.normalizeForState(hasDays, hasMuscleGroups)
-        if (!firstUserTour.shouldRun(hasDays, hasMuscleGroups)) {
+        if (!firstUserTour.shouldRun()) {
             (activity as? HomeActivity)?.hideCoachMarkTour()
             return
         }
@@ -472,9 +469,12 @@ class TrainingPlanEditorFragment :
                     }
                     FirstUserTourStep.PlanMuscles -> {
                         ensureDefaultMuscleFocus()
-                        planVm.commitChanges()
-                        firstUserTour.next()
-                        routeForCurrentTourStep()
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            planVm.commitChanges().join()
+                            if (_binding == null) return@launch
+                            firstUserTour.next()
+                            routeForCurrentTourStep()
+                        }
                     }
                     else -> {
                         firstUserTour.next()

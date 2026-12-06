@@ -224,6 +224,7 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(ActivityHomeBinding::infl
         }
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
+            hideCoachMarkTour()
             val selectedIndex = when (destination.id) {
                 R.id.navStats -> 1
                 R.id.prepareMealFragment,

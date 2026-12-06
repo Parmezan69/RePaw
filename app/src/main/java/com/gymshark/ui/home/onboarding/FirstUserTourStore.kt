@@ -102,25 +102,9 @@ class FirstUserTourStore(
         }
     }
 
-    fun shouldRun(hasTrainingDays: Boolean, hasMuscleGroups: Boolean): Boolean {
-        if (isCompleted()) return false
-        return !hasTrainingDays || !hasMuscleGroups || currentStep().index >= FirstUserTourStep.HomeCalendar.index
-    }
-
-    fun normalizeForState(hasTrainingDays: Boolean, hasMuscleGroups: Boolean) {
-        if (isCompleted()) return
-        val step = currentStep()
-        when {
-            !hasTrainingDays && step.index > FirstUserTourStep.SettingsSaveDays.index ->
-                setStep(FirstUserTourStep.HomeProfileTab)
-            hasTrainingDays && !hasMuscleGroups &&
-                step.index < FirstUserTourStep.ProfileSplitCard.index ->
-                setStep(FirstUserTourStep.ProfileSplitCard)
-            hasTrainingDays && hasMuscleGroups &&
-                step.index < FirstUserTourStep.HomeCalendar.index ->
-                setStep(FirstUserTourStep.HomeCalendar)
-        }
-    }
+    // Repository flows initially emit empty values and editors contain unsaved drafts.
+    // Neither is a reliable signal to skip or rewind an explicitly selected step.
+    fun shouldRun(): Boolean = !isCompleted()
 
     private companion object {
         const val KEY_STEP = "first_user_tour_step"

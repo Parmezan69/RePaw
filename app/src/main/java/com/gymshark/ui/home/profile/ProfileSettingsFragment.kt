@@ -336,14 +336,18 @@ class ProfileSettingsFragment :
         btnSavePersonal.hapticConfirm()
     }
 
-    private fun saveDays() {
+    private fun saveDays(onSaved: (() -> Unit)? = null) {
         val pending = selectedDays.toSet()
         val affected = vm.profileState.value.trainingSlots.filter { it.day !in pending && it.types.isNotEmpty() }.sortedBy { it.day.value }
         fun commit() {
             if (_binding == null) return
-            vm.saveTrainingDays(pending)
-            daysDirty = false
-            binding.btnSaveDays.hapticConfirm()
+            viewLifecycleOwner.lifecycleScope.launch {
+                vm.saveTrainingDays(pending).join()
+                if (_binding == null) return@launch
+                daysDirty = false
+                binding.btnSaveDays.hapticConfirm()
+                onSaved?.invoke()
+            }
         }
         if (affected.isEmpty()) { commit(); return }
         if (daysConfirmation?.isShowing == true) return
@@ -509,10 +513,8 @@ class ProfileSettingsFragment :
     }
 
     private fun maybeShowFirstUserTour() {
-        val hasDays = selectedDays.isNotEmpty()
-        val hasMuscleGroups = vm.profileState.value.trainingSlots.any { it.types.isNotEmpty() }
-        firstUserTour.normalizeForState(hasDays, hasMuscleGroups)
-        if (!firstUserTour.shouldRun(hasDays, hasMuscleGroups)) {
+        // The selected days are a draft, not persisted tour progress.
+        if (!firstUserTour.shouldRun()) {
             (activity as? HomeActivity)?.hideCoachMarkTour()
             return
         }
@@ -549,9 +551,10 @@ class ProfileSettingsFragment :
                         maybeShowFirstUserTour()
                     }
                     FirstUserTourStep.SettingsSaveDays -> {
-                        saveDays()
-                        firstUserTour.next()
-                        routeForCurrentTourStep()
+                        saveDays {
+                            firstUserTour.next()
+                            routeForCurrentTourStep()
+                        }
                     }
                     else -> Unit
                 }

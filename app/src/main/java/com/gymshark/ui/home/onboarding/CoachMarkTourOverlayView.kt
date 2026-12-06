@@ -63,13 +63,23 @@ class CoachMarkTourOverlayView @JvmOverloads constructor(
     }
     private val previousButton = action(false).apply {
         setText(R.string.tour_previous)
-        setOnClickListener { state?.onPrevious?.invoke() }
+        setOnClickListener { dispatchAction { it.onPrevious() } }
     }
     private val skipButton = action(false).apply {
         setText(R.string.tour_skip)
-        setOnClickListener { state?.onSkip?.invoke() }
+        setOnClickListener { dispatchAction { it.onSkip() } }
     }
-    private val nextButton = action(true).apply { setOnClickListener { state?.onNext?.invoke() } }
+    private val nextButton = action(true).apply { setOnClickListener { dispatchAction { it.onNext() } } }
+
+    private fun dispatchAction(action: (State) -> Unit) {
+        val current = state ?: return
+        if (!current.target.isAttachedToWindow) return
+        state = null
+        nextButton.isEnabled = false
+        previousButton.isEnabled = false
+        skipButton.isEnabled = false
+        action(current)
+    }
     private val bubbleView = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(20.dp, 20.dp, 20.dp, 20.dp)
@@ -110,6 +120,8 @@ class CoachMarkTourOverlayView @JvmOverloads constructor(
     fun render(nextState: State) {
         val changed = state?.index != nextState.index
         state = nextState
+        nextButton.isEnabled = true
+        skipButton.isEnabled = true
         counterView.text = context.getString(R.string.tour_step_counter, nextState.index + 1, nextState.total)
         titleView.text = nextState.title
         bodyView.text = nextState.body

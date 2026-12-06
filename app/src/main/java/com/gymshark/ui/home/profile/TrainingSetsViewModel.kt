@@ -133,12 +133,11 @@ class TrainingSetsViewModel(
         }
     }
 
-    fun commitChanges() {
+    fun commitChanges(): Job =
         viewModelScope.launch {
             saveJob?.cancel()
             saveNow()
         }
-    }
 
     fun syncWithBase() {
         if (!draftLoaded) return

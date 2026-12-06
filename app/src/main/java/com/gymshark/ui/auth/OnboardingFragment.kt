@@ -23,10 +23,12 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
     private var pageChangeCallback: ViewPager2.OnPageChangeCallback? = null
     private var downX = 0f
     private var finishingOnboarding = false
+    private var currentPage = 0
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         finishingOnboarding = false
+        currentPage = savedInstanceState?.getInt("redesign_page") ?: currentPage
 
         val adapter = OnboardingAdapter(childFragmentManager, viewLifecycleOwner.lifecycle)
         binding.vpOnboarding.adapter = adapter
@@ -41,10 +43,12 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
                 positionOffset: Float,
                 positionOffsetPixels: Int
             ) {
-                binding.wave.setOnboardingProgress(position + positionOffset)
+                _binding?.wave?.setOnboardingProgress(position + positionOffset)
             }
 
             override fun onPageSelected(position: Int) {
+                currentPage = position
+                if (_binding == null) return
                 binding.wave.setOnboardingProgress(position.toFloat())
                 updatePageControls(position, adapter.itemCount)
             }
@@ -59,11 +63,12 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
                 finishOnboarding()
             }
         }
-        binding.vpOnboarding.setCurrentItem(savedInstanceState?.getInt("redesign_page") ?: 0, false)
+        binding.vpOnboarding.setCurrentItem(currentPage, false)
         attachFinishSwipe(adapter)
     }
 
     override fun onDestroyView() {
+        currentPage = binding.vpOnboarding.currentItem
         pageChangeCallback?.let(binding.vpOnboarding::unregisterOnPageChangeCallback)
         pageChangeCallback = null
         binding.vpOnboarding.getChildAt(0)?.setOnTouchListener(null)
@@ -145,7 +150,8 @@ class OnboardingFragment : BaseFragment<FragmentOnboardingBinding>(FragmentOnboa
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putInt("redesign_page", binding.vpOnboarding.currentItem)
+        // Back-stack fragments can save state after their view has been destroyed.
+        outState.putInt("redesign_page", _binding?.vpOnboarding?.currentItem ?: currentPage)
         super.onSaveInstanceState(outState)
     }
 

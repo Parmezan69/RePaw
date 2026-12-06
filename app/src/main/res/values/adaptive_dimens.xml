@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compact defaults preserve text and touch sizes; decoration yields first. -->
+    <dimen name="repaw_intro_visual_height">128dp</dimen>
+    <dimen name="repaw_intro_content_padding">16dp</dimen>
+    <dimen name="repaw_intro_section_gap">16dp</dimen>
+    <dimen name="repaw_auth_title_gap">20dp</dimen>
+</resources>
